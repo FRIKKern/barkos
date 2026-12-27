@@ -253,3 +253,22 @@ test('a browser that can’t blur a picture gets the same look in another way', 
   b.settle();
   assert.equal(b.element.classList.contains('soft'), false);
 });
+
+test('after the desk has been quiet a canvas without a blur still gives way to the style sheet', async () => {
+  const b = await open();
+  const pen = { drawImage() {}, roundRect() {} };
+  b.desk.backdrop.canvas.getContext = () => pen;
+  b.run(2000);
+  b.command('k');
+  assert.ok(b.element.classList.contains('soft'));
+  assert.equal(b.one('.ground').style.visibility, 'hidden');
+  assert.ok(!('filter' in pen));
+});
+
+test('a canvas that cannot draw the rounded windows also leaves search to the style sheet', async () => {
+  const b = await open();
+  b.document.pen.roundRect = undefined;
+  b.command('k');
+  assert.ok(b.element.classList.contains('soft'));
+  assert.equal(b.one('.ground').style.visibility, 'hidden');
+});

@@ -100,7 +100,7 @@ export async function shared({ locks, channel, start }, open) {
     serve(place, channel);
     return here(place);
   };
-  return new Promise((ready) => {
+  return new Promise((ready, reject) => {
     const name = `barkos ${channel.name}`;
     const hold = () => new Promise(() => {});
     locks.request(name, { ifAvailable: true }, (lock) => {
@@ -116,6 +116,6 @@ export async function shared({ locks, channel, start }, open) {
         store.connect(host({ docs: all.filter((doc) => doc.type !== 'change'), changes: all.filter((doc) => doc.type === 'change') }));
         return hold();
       });
-    });
+    })?.catch(reject);
   });
 }

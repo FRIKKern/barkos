@@ -47,7 +47,13 @@ export class Backdrop {
     this.timer = window.setTimeout(() => this.whenQuiet(), QUIET);
   }
 
+  canBlur() {
+    const pen = this.canvas.getContext('2d');
+    return pen?.filter !== undefined && typeof pen.roundRect === 'function';
+  }
+
   whenQuiet() {
+    if (!this.canBlur()) return;
     const { motion, palette, look, window } = this.desk;
     if (this.isPainted || palette.isSeen) return;
     if (motion.busy || look.old) return this.stale();
@@ -74,7 +80,7 @@ export class Backdrop {
 
   /** @returns {boolean} whether it could be shown */
   show() {
-    const can = this.canvas.getContext('2d')?.filter !== undefined;
+    const can = this.canBlur();
     while (can && !this.isPainted) this.brush();
     this.desk.element.classList.toggle('soft', !can);
     this.canvas.style.visibility = can ? 'visible' : 'hidden';

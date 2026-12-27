@@ -28,4 +28,16 @@ export const trial = (plant) => [
     ['an unreadable end is taken for none', 'barkpark ? env.UNTIL : undefined', 'barkpark ? env.UNTIL || undefined : undefined'],
     ['a link can cancel the end', "replace('</head>', mark)", "replace('</head>', new URL(ask.url, 'http://desk').searchParams.has('until') ? mark.replace(end, '') : mark)"],
   ]),
+  ...plant('open', 'main.js', [
+    ['a browser too old to open the desk gets an empty wall', 'if (missing.length)', 'if (false)'],
+    ['the console never says what is missing', "window.console.error('BarkOS needs', missing.join(', '));", ''],
+    ['the local demo asks for the tools of sign-in', "site ? online : ['BroadcastChannel']", "online.concat('BroadcastChannel')"],
+    ['sign-in asks for a channel it never uses', 'site ? online :', "site ? online.concat('BroadcastChannel') :"],
+    ['the desk hides a different failure', 'throw error;', 'return;'],
+    ['the browser refuses a lock and nobody is told', "    warning.hidden = false;\n    throw error;", '    throw error;'],
+  ]),
+  ...plant('open', 'store/lines.js', [['a refused lock leaves the desk waiting forever', '})?.catch(reject);', '});']]),
+  { tests: 'open', file: 'index.html', name: 'without JavaScript the wall is empty', find: 'Turn on JavaScript to open BarkOS.', put: '' },
+  { tests: 'open', file: 'index.html', name: 'the warning shows on every desk', find: 'role="alert" hidden', put: 'role="alert"' },
+  { tests: 'open', file: 'index.html', name: 'a browser that cannot load the desk has nothing to read', find: '    document.getElementById(\'unsupported\').hidden = false;', put: '' },
 ];

@@ -12,9 +12,20 @@
 <link rel="stylesheet" href="styles/apps.css">
 <link rel="stylesheet" href="styles/palette.css">
 <link rel="stylesheet" href="styles/gate.css">
+<style>
+  .advice { position: fixed; z-index: 100000; top: 35%; left: 0; right: 0; margin: auto; width: 90%; max-width: 24em; padding: 24px; border-radius: 14px; background: #242425; color: #fff; font: 16px/1.5 system-ui, sans-serif; }
+</style>
 </head>
 <body>
 <div class="desk"></div>
-<script type="module" src="src/main.js"></script>
+<noscript><p class="advice">Turn on JavaScript to open BarkOS.</p></noscript>
+<p class="advice" id="unsupported" role="alert" hidden>This browser is too old for BarkOS. Try the latest version of Chrome.</p>
+<script nomodule>document.getElementById('unsupported').hidden = false;</script>
+<script type="module">
+  import('./src/main.js').then(({ openDesk }) => openDesk(window), (error) => {
+    document.getElementById('unsupported').hidden = false;
+    throw error;
+  });
+</script>
 </body>
 </html>

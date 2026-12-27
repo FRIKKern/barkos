@@ -166,4 +166,8 @@ export const mac = (plant) => [
     ['a stroke that begins on one line can’t end on another', "this.stroke = Boolean(event.target.closest('.menu'));", 'this.stroke = false;'],
   ]),
   ...plant('hand-and-keys', 'motion/press.js', [['the line that is pressed holds the pointer', ' && !button.dataset.line', '']]),
+  ...plant('question', 'desk/backdrop.js', [
+    ['after a quiet moment search shows bars instead of a blur', 'if (!this.canBlur()) return;', ''],
+    ['search breaks when the canvas cannot draw rounded windows', " && typeof pen.roundRect === 'function'", ''],
+  ]),
 ];
