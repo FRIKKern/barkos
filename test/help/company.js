@@ -7,7 +7,7 @@
  */
 export class Company {
   constructor() {
-    /** @type {Set<{ me: { id: string, name: string }, at: At | null, turn: number, told(list: Face[] | undefined): void }>} */
+    /** @type {Set<{ me: { id: string, name: string }, at: At | null, turn: number, told(list: Face[] | undefined): void, hasLeft: boolean }>} */
     this.tabs = new Set();
     this.turns = 0;
     this.isKnown = true;
@@ -15,7 +15,7 @@ export class Company {
 
   /** @param {{ id: string, name: string }} me @returns {import('../../src/store/faces.js').Faces} */
   join = (me) => {
-    const tab = { me, at: null, turn: 0, told: () => {} };
+    const tab = { me, at: null, turn: 0, told: () => {}, hasLeft: false };
     return {
       listen: (told) => {
         tab.told = told;
@@ -23,10 +23,12 @@ export class Company {
         this.tell();
       },
       look: (at) => {
+        if (tab.hasLeft) throw new Error(`${me.name} has left, and still says where they are`);
         Object.assign(tab, { at, turn: (this.turns += 1) });
         this.tell();
       },
       close: () => {
+        tab.hasLeft = true;
         this.tabs.delete(tab);
         this.tell();
       },

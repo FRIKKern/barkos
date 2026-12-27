@@ -77,7 +77,7 @@ for (const [w, h, markets] of [[375, 667, 4], [390, 844, 7], [480, 960, 7], [480
     assert.ok(page.h >= 48 + 6 + 24 + 8 + 2 * 24, 'there is room for “Where we stand” and the sentence that changes, on two lines');
   });
 
-for (const [w, h, markets] of [[360, 640, 8], [375, 667, 9], [390, 844, 14], [430, 932, 14], [480, 960, 14], [651, 1000, 14]])
+for (const [w, h, markets] of [[360, 640, 8], [360, 740, 11], [375, 667, 9], [390, 844, 14], [430, 932, 14], [480, 960, 14], [651, 1000, 14]])
   test(`on a phone, ${w} × ${h}, the table is as wide as the screen, ${markets} markets are seen whole, and so is the title of the page behind it`, () => {
     const [page, table] = layOut('desk', { w, h }).map(({ place }) => place);
     assert.ok(table.w >= PHONE && table.x >= 8 && table.x + table.w <= w - 8, `it stands from ${table.x} to ${table.x + table.w}`);
