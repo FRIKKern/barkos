@@ -112,13 +112,13 @@ function pageAboveTable(w, h) {
 
 /**
  * On a phone the windows lie one over the other, each as wide as the screen. Of those behind only the title bar is seen, and all
- * of it. A table ends under a whole market, and one line said under the windows covers none of them.
+ * of it. A table ends under a whole market, and a message on two lines covers none of them.
  * @param {string[]} files the one at the back first @param {number} w @param {number} h @returns {Laid[]}
  */
 function pile(files, w, h) {
   const [bar, row] = [56, 28]; // 8 px more than a title bar
   const down = bar * (files.length - 1);
-  const under = h - NOTE - 8;
+  const under = h - NOTE - 22; // the button on its own line adds 18 px of words and a 4 px gap
   const room = under - (TOP + 14) - down;
   const rows = Math.floor((room - HEAD) / row);
   const high = files.at(-1) === 'markets' ? (rows > 0 ? Math.min(tall(28), HEAD + rows * row) : room) : Math.min(777, room);

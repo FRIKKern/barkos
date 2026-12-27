@@ -2,6 +2,17 @@
 
 /** @param {(tests: string, file: string, list: [string, string, string][]) => import('./faults.js').Fault[]} plant */
 export const files = (plant) => [
+  ...plant('touch', 'apps/files/index.js', [
+    ['scrolling Files chooses a file', " && event.pointerType !== 'touch'", ''],
+    ['one tap in Files opens nothing', 'if (!host.press.byFinger || !event.detail) return;', 'return;'],
+  ]),
+  ...plant('touch', 'motion/press.js', [
+    ['after a tap a key is taken for a finger', "    desk.ownerDocument.addEventListener('keydown', () => (this.byFinger = false), true);", ''],
+    ['a mouse is still a finger after a tap', "this.byFinger = event.pointerType === 'touch';", "this.byFinger ||= event.pointerType === 'touch';"],
+  ]),
+  ...plant('touch', 'desk/desk.js', [['a tap puts the keys on a page', 'else if (!this.press.byFinger) window.work.write?.();', 'else window.work.write?.();']]),
+  ...plant('touch', 'desk/windows.js', [['a tap brings the keyboard back with the page', ' && !(this.desk.press.byFinger && window.work.write)', '']]),
+  ...plant('touch', 'desk/palette.js', [['a tap in search sends the keys back to the page', "if (this.desk.press.byFinger && this.before?.closest('[contenteditable]')) this.before = null;", '']]),
   ...plant('file-keys', 'apps/files/index.js', [
     ['Files ignores the letters of the name', 'this.find(event.key.toLowerCase())', 'false'],
     ['only the last letter of the name counts', 'this.typed + letter', 'letter'],

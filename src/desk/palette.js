@@ -98,6 +98,7 @@ export class Palette {
     this.element.classList.add('leaving');
     // the keys go back to where they came from, unless a window has been opened and has them now
     if (this.element.contains(this.desk.document.activeElement)) {
+      if (this.desk.press.byFinger && this.before?.closest('[contenteditable]')) this.before = null;
       if (this.before?.isConnected) focus(this.before);
       else this.field()?.blur();
     }
@@ -161,8 +162,9 @@ export class Palette {
     const { words, file } = this.asked;
     const hint = file ? 'Name a person' : 'Find a file, a person or something to do';
     return html`<div class="veil" data-veil></div>
-      <div class="cmd" role="dialog" aria-label="Search" style="top:${this.top()}px">
-        <div class="in">${icon('search')}<div class="fld"><input value="${words}" placeholder="${hint}" aria-label="Search" spellcheck="false" autocomplete="off"><span class="mir"></span></div><b class="k1">esc</b></div>
+      <div class="cmd" role="dialog" aria-label="Search" style="--top:${this.top()}px">
+        <div class="in">${icon('search')}<div class="fld"><input value="${words}" placeholder="${hint}" aria-label="Search" spellcheck="false" autocomplete="off"><span class="mir"></span></div><b class="k1">esc</b>
+          <button class="ib close" aria-label="Close search">${icon('close', 18)}</button></div>
         <div class="hr"></div>
         <div class="two"><div class="res" role="listbox"><div class="lst">${this.linesHtml()}</div></div><aside class="ans" aria-live="polite">${this.answerHtml()}</aside></div>
       </div>`;
@@ -268,6 +270,7 @@ export class Palette {
   click(event) {
     const button = event.target.closest('button');
     if (!this.isOpen || !button || !this.desk.press.counts(event, button)) return;
+    if (button.classList.contains('close')) return this.leave();
     if (button.dataset.act) return this.press(false);
     this.choose(Number(button.dataset.at));
     this.enterLine();

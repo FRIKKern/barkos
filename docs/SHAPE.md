@@ -44,13 +44,13 @@ An app draws from `value` (what the eye has come to) and never keeps numbers of 
 | `own`, `holds`, `makes` | a window that belongs to the desk and lies in no store; the type of thing a file’s name must have behind it to be shown in Files; and what it can make, `{ name, run(host) }` |
 | `size(low)`, `least` | how large its window is at first, and how small it can be |
 | `resume(host)` | carries on saving a draft after a reload, without opening a window |
-| `mount(host)` | fills a window, and gives back `{ show, focus, write, reopen, viewed, save, writing, unmount }`, whichever it needs. `write` puts the keys on a page somebody made, however it was opened. The launch opens for reading. `save` keeps what is half written before the window goes, or with `{ stay: true }` while the person goes on writing; `writing` is what the Edit menu can do in its words (`src/desk/editing.js`) |
+| `mount(host)` | fills a window, and gives back `{ show, focus, write, reopen, viewed, save, writing, unmount }`, whichever it needs. `write` puts the keys on a page somebody opens with a mouse or the keyboard. A tap opens it for reading until the words are touched. The launch opens for reading. `save` keeps what is half written before the window goes, or with `{ stay: true }` while the person goes on writing; `writing` is what the Edit menu can do in its words (`src/desk/editing.js`) |
 | `lines(desk)` | what it offers in ⌘K, each line with its own answer (`src/desk/lines.js`) |
 | `menu(desk, work)` | its own lines in Edit and View, there while it is in front |
 
 A page somebody makes is a `page` and the `file` that leads to it, saved in one change. Its paragraphs say which page they are on, and its undo and its drafts go by its id, so no page touches another. It is called what stands at its top (`src/desk/content.js`). Others may have written in it, so Undo on the desk leaves it there. If New Page came last, the first Undo explains why the page stays. A second Undo reaches the earlier change.
 
-In Files, arrows or the first letters of a name choose a file. Enter or ⌘↓ opens it. Delete explains why it stays. The browser’s own menu is kept for fields and the words of a page.
+In Files, one tap opens a file. With a mouse one click chooses it and two open it. The arrows or the first letters of a name choose a file. Enter or ⌘↓ opens it. Delete explains why it stays. The browser’s own menu is kept for fields and the words of a page.
 
 The other apps still know the name of their one file (`markets`, `still`, `tasks`); a second table needs that taken out first.
 
@@ -108,7 +108,7 @@ A window's ways go by the clock (`frame.js`): 160 ms for a new one, which comes 
 Not solved: the first change of theme after the page is opened still costs one picture of 50 to 100 ms, measured in Chrome without a graphics card. To paint each piece of the desk once in the other theme beforehand, unseen, was tried and made it no quicker.
 
 ## Which window is in front, and where the keys are
-`src/desk/windows.js`. A press brings a window to the front, except on its three lights (`lights.js`) and with ⌘ on its title bar or an edge. The keys are never left in a window that has come behind: what was half written there is saved, and they go to the one that is in front now, if its app can take them. Whoever was writing on a page goes on at the same letters. A press gives the keys only to something in an app, or to a field: title bars, menus, the Dock and the wall leave them where they are. A window that is closed and opened again stands where it stood.
+`src/desk/windows.js`. A press brings a window to the front, except on its three lights (`lights.js`) and with ⌘ on its title bar or an edge. The keys are never left in a window that has come behind: what was half written there is saved, and they go to the one that is in front now, if its app can take them. With a mouse or the keyboard, whoever was writing on a page goes on at the same letters. A press gives the keys only to something in an app, or to a field: title bars, menus, the Dock and the wall leave them where they are. A window that is closed and opened again stands where it stood.
 
 `media/app.json` says what BarkOS is as an app of its own, so Chrome can install it. ⌘W comes to us only there (`Desk.isInstalled`), and only there it stands in the menu.
 

@@ -82,7 +82,7 @@ for (const [w, h, markets] of [[360, 640, 8], [375, 667, 9], [390, 844, 14], [43
     const [page, table] = layOut('desk', { w, h }).map(({ place }) => place);
     assert.ok(table.w >= PHONE && table.x >= 8 && table.x + table.w <= w - 8, `it stands from ${table.x} to ${table.x + table.w}`);
     assert.ok(page.y >= 32 && page.x === table.x && page.w === table.w && table.y - page.y >= 48);
-    assert.ok(page.y + page.h < table.y + table.h && table.y + table.h <= h - 126, `the table ends at ${table.y + table.h}, and the message begins at ${h - 126}`);
+    assert.ok(page.y + page.h < table.y + table.h && table.y + table.h <= h - 148, `the table ends at ${table.y + table.h}, and the message begins at ${h - 148}`);
     const left = table.h - (48 + 64 + 33 + 6 + markets * 28);
     assert.ok(left >= 0 && left <= 16, `under the last of them there are ${left} px`);
   });
@@ -92,7 +92,7 @@ for (const [w, h] of [[360, 640], [390, 844], [768, 1024]])
     const places = layOut('write', { w, h }).map(({ place }) => place);
     for (const { x, w: wide } of places) assert.ok(x >= 8 && wide === w - 2 * x && wide >= PHONE);
     const [still, tasks, page] = places;
-    assert.ok(tasks.y - still.y >= 48 && page.y - tasks.y >= 48 && page.y + page.h <= h - 126 && still.y >= 32);
+    assert.ok(tasks.y - still.y >= 48 && page.y - tasks.y >= 48 && page.y + page.h <= h - 148 && still.y >= 32);
     assert.ok(page.h >= 300 && still.y + still.h < page.y + page.h && tasks.y + tasks.h < page.y + page.h);
   });
 
@@ -117,16 +117,33 @@ test('on a phone a window doesn’t jump out over the edge when you take hold of
   assert.equal(b.desk.windows.front().frame.place.w, 358);
 });
 
-/** Its words are as wide as Chrome drew them. Nothing here is about more people than you, and that is for pictures. */
-test('on a phone search is never pushed off the edge of the menu bar', () => {
+/** Only the menus and, on a trial, the sign-in warning come before search. */
+test('at 360 px the widest app name and the trial leave room for search', () => {
   const inside = /@media \(max-width: 479px\) \{((?:[^{}]*\{[^{}]*\})*)\s*\}/.exec(css)[1];
-  const each = (selector) => 2 * Number(new RegExp(`${selector.replace(/[.()]/g, '\\$&')} \\{ padding: 0 (\\d+)px`).exec(inside)[1]);
-  const words = [14, 43, 21, 23, 29, 48]; // the dog, Sheets, File, Edit, View and Window
-  const menus = (pad) => 7 + words.reduce((sum, one) => sum + one + pad, 0) + 10;
-  const theme = 28;
-  assert.ok(menus(each('.menubar > .mi')) + 28 + theme <= 360 - 32, 'and there is room for one more person');
-  assert.ok(menus(each('.menubar:has(.lent) > .mi:not(.lent)')) + (4 + 76 + each('.menubar > .mi') + 4) + 28 <= 375);
-  assert.match(inside, /\.clock, \.menubar:has\(\.lent\) > \[data-do="theme"\] \{ display: none; \}/);
+  const each = (selector) => {
+    const rule = rulesOf(inside).find((one) => one.selector === selector);
+    const padding = rule ? /padding: 0 (\d+)px/.exec(rule.body)[1] : numbers(says(selector, 'padding', 360) ?? '0')[1];
+    return 2 * Number(padding);
+  };
+  const words = [14, 54, 21, 23, 29, 48]; // the dog, Pictures, File, Edit, View and Window
+  const menus = (pad) => each('.menubar') / 2 - 9 + words.reduce((sum, one) => sum + one + pad, 0);
+  assert.ok(menus(each('.menubar > .mi')) + 28 <= 360);
+  const trial = each('.menubar:has(.lent) > .mi') || each('.menubar > .mi');
+  assert.ok(menus(trial) + 4 + 76 + trial + 4 + 28 <= 360);
+  assert.match(inside, /\.menubar:has\(\.lent\) > \.pp, \.menubar:has\(\.lent\) > \[data-do="theme"\] \{ display: none; \}/);
+});
+
+const narrowBar = /@media \(max-width: 639px\)[^{]*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/.exec(css)?.[1] ?? '';
+test('search comes before the faces, Offline and Viewing as', () => {
+  assert.match(narrowBar, /\.menubar > \[data-do="search"\] \{ order: -1; \}/);
+});
+
+test('faces without room beside search leave the bar a whole face at a time', () => {
+  assert.match(narrowBar, /\.menubar > \.pp \{ flex-wrap: wrap; align-content: flex-start; height: 20px; overflow: hidden; \}/);
+});
+
+test('at 480 px the clock goes whole', () => {
+  assert.match(narrowBar, /\.clock \{ display: none; \}/);
 });
 
 test('on a phone the message names no keys, for the phone has none', () => {
@@ -225,4 +242,44 @@ test('the summary, the reminder and long words on a page can run to another line
   assert.match(rule('.sum .say'), /white-space: normal; line-height: 20px;/);
   assert.match(rule('.under'), /white-space: normal;/);
   for (const part of ['h1', 'h2', 'p']) assert.match(rule(`.col ${part}`), /overflow-wrap: anywhere;/);
+});
+
+test('in a narrow search the results and the answer stand one above the other, inside both edges', () => {
+  const narrow = /@media \(max-width: 735px\) \{((?:[^{}]*\{[^{}]*\})*)\s*\}/.exec(css)?.[1] ?? '';
+  assert.match(narrow, /\.cmd \{ left: 8px; right: 8px; width: auto; margin-left: 0; \}/);
+  assert.match(narrow, /\.two \{ flex-direction: column; \}/);
+  assert.match(narrow, /\.ans \{ width: auto; height: 50%; \}/);
+});
+
+test('on its side the question stays above the answer and the last button can be scrolled into reach', () => {
+  const small = /@media \(max-width: 735px\), \(max-height: 599px\) \{((?:[^{}]*\{[^{}]*\})*)\s*\}/.exec(css)?.[1] ?? '';
+  assert.match(small, /\.cmd \{ top: 40px; \}/);
+  assert.match(small, /height: min\(436px, calc\(100dvh - 109px\)\)/); // 40 above, 61 for the field and its line, 8 below
+  assert.match(small, /\.av \{ overflow-y: auto;/);
+});
+
+test('one tap on the cross leaves search without opening a result', async () => {
+  const b = await open('#desk', { size: { w: 390, h: 844 } });
+  b.ask('tasks');
+  b.click(b.button(/^Close search$/, '.cmd button'));
+  assert.ok(!b.desk.palette.isOpen);
+  assert.equal(b.desk.windows.front().id, 'markets');
+  assert.match(css, /\.cmd \.close \{ display: flex; width: 44px; height: 44px; \}/);
+});
+
+test('the desk ends above the browser bar when it comes into view', () => {
+  assert.match(css, /\.desk \{[^}]*height: 100vh; height: 100dvh;/);
+});
+
+test('under a finger the sign-in fields, stock and page use letters of 16 px and search keeps its own size', () => {
+  assert.match(css, /@media \(pointer: coarse\) \{\s*\.pair input, \.cell input, \.page \{ font-size: 16px; \}\s*\}/);
+  assert.equal(says('.cmd .in', 'font-size', 390), '20px');
+});
+
+test('a drag belongs to the title bar', () => {
+  assert.equal(says('.tb', 'touch-action', 390), 'none');
+});
+
+test('a list at its end never pulls the desk along', () => {
+  for (const root of ['html', 'body']) assert.equal(says(root, 'overscroll-behavior-y', 390), 'none');
 });

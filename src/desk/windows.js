@@ -75,7 +75,7 @@ export class Windows {
     this.unhide((other) => other.app === window.app);
     if (window.away) this.bringBack(window);
     else this.raise(window);
-    window.work.focus?.();
+    this.focus(window);
     return window;
   }
 
@@ -98,7 +98,7 @@ export class Windows {
       if (!isRunning) desk.dock.bounce(app.id);
       desk.motion.begin('open');
       frame.arrive(() => desk.motion.end('open'));
-      window.work.focus?.();
+      this.focus(window);
     }
     return window;
   }
@@ -176,10 +176,15 @@ export class Windows {
     this.order();
   }
 
+  /** A finger brings the page back for reading. The keyboard waits for a touch on the words. @param {Open | undefined} window */
+  focus(window) {
+    if (window && !(this.desk.press.byFinger && window.work.write)) window.work.focus?.();
+  }
+
   /** The window in front has the keys, unless somebody has taken them somewhere else: to ⌘K, or along the Dock. */
   giveKeys() {
     const { activeElement, body } = this.desk.document;
-    if (activeElement === body || activeElement?.closest('.menu, .told, .note')) this.front()?.work.focus?.();
+    if (activeElement === body || activeElement?.closest('.menu, .told, .note')) this.focus(this.front());
   }
 
   /** An app comes forward with all its windows, in the order they had. If all are in the Dock, the last one put there comes back. @param {any} app */
@@ -191,7 +196,7 @@ export class Windows {
     for (const window of lying) window.z = this.highest() + 1;
     if (lying.length) this.order();
     else this.bringBack(mine.sort((a, b) => b.put - a.put)[0]);
-    this.front().work.focus?.();
+    this.focus(this.front());
   }
 
   /** @param {string} id */

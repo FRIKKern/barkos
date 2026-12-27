@@ -21,6 +21,9 @@ export class Press {
     this.verdict = null;
     /** @type {HTMLButtonElement | null} */
     this.keyed = null;
+    // A tap may end with a click that says nothing about the finger. Hear the next key before a menu or an app does.
+    this.byFinger = false;
+    desk.ownerDocument.addEventListener('keydown', () => (this.byFinger = false), true);
     desk.addEventListener('pointerdown', (event) => this.touch(event));
     desk.addEventListener('pointermove', (event) => this.drag(event));
     desk.addEventListener('pointerup', (event) => this.lift(event, true));
@@ -30,6 +33,7 @@ export class Press {
   }
 
   touch(event) {
+    this.byFinger = event.pointerType === 'touch';
     this.verdict = null;
     const button = event.target.closest('button');
     if (event.button || !button || button.disabled) return;

@@ -6,7 +6,7 @@ import { keys } from '../../keyboard.js';
 /**
  * Files: everything that can be opened, by the name it has now. What has only a name, and nothing behind it, isn’t shown.
  *
- * One press chooses and two open, and so do the arrows and Enter. What somebody else makes or names is seen as they do it.
+ * A tap opens. With a mouse one press chooses and two open, and so do the arrows and Enter. What somebody else makes or names is seen as they do it.
  */
 
 class Files {
@@ -25,8 +25,16 @@ class Files {
     const bar = draw(host.document, html`<div>${makers.map(({ id, makes }) => html`<button class="bt" data-makes="${id}">New ${makes.name}</button>`)}</div>`);
     bar.addEventListener('click', (event) => this.make(event));
     host.bar(bar);
-    this.list.addEventListener('pointerdown', (event) => event.button || this.choose(this.at(event)));
-    this.list.addEventListener('dblclick', (event) => this.open(this.at(event)));
+    this.list.addEventListener('pointerdown', (event) => {
+      if (!event.button && event.pointerType !== 'touch') this.choose(this.at(event));
+    });
+    // A finger may be scrolling. Only a tap ends in a click.
+    this.list.addEventListener('click', (event) => {
+      if (!host.press.byFinger || !event.detail) return;
+      this.choose(this.at(event));
+      this.open(this.chosen);
+    });
+    this.list.addEventListener('dblclick', (event) => !host.press.byFinger && this.open(this.at(event)));
     this.list.addEventListener('keydown', (event) => this.key(event));
   }
 

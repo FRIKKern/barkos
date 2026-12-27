@@ -7,7 +7,7 @@
 .soft .photo { transform: scale(1.04); }
 .veil { position: absolute; inset: 0; background: var(--veil); z-index: 9500; }
 
-.cmd { position: absolute; left: 50%; width: 720px; margin-left: -360px; border-radius: 14px; background: var(--ask); box-shadow: var(--lift); z-index: 9600; overflow: hidden; }
+.cmd { position: absolute; top: var(--top); left: 50%; width: 720px; margin-left: -360px; border-radius: 14px; background: var(--ask); box-shadow: var(--lift); z-index: 9600; overflow: hidden; }
 .cmd .in { position: relative; height: 60px; display: flex; align-items: center; padding: 0 16px 0 20px; font-size: 20px; line-height: 26px; letter-spacing: -.02em; }
 .cmd .in svg { color: var(--fg2); }
 .cmd .fld { position: relative; flex: 1 1 0; height: 60px; margin-left: 12px; }
@@ -65,3 +65,24 @@
 .go.soft { --ground: var(--hover); --pressed: var(--press); background: none; color: var(--fg); box-shadow: inset 0 0 0 1px var(--ring); }
 .go.off { color: var(--fg3); box-shadow: inset 0 0 0 1px var(--line); }
 .so { font-size: 12px; line-height: 16px; color: var(--fg2); margin-top: 8px; white-space: normal; }
+
+/* Leave a finger's way out even when the phone is on its side. The answer scrolls apart from the list. */
+.cmd .close { display: none; }
+@media (max-width: 735px), (max-height: 599px) {
+  .cmd { top: 40px; }
+  .cmd .fld { overflow: hidden; }
+  .cmd .k1 { display: none; }
+  .cmd .close { display: flex; width: 44px; height: 44px; }
+  .two { height: min(436px, calc(100vh - 109px)); height: min(436px, calc(100dvh - 109px)); }
+  .av { overflow-y: auto; scrollbar-width: none; }
+  .av > * { flex-shrink: 0; }
+  .av .go { margin-top: 16px; }
+  .o .nm, .ah > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 735px) {
+  .cmd { left: 8px; right: 8px; width: auto; margin-left: 0; }
+  .two { flex-direction: column; }
+  .ans { width: auto; height: 50%; }
+  .ans:has(.av:empty) { display: none; }
+  .av { box-shadow: inset 0 1px 0 var(--div); }
+}

@@ -2,6 +2,19 @@
 
 /** @param {(tests: string, file: string, list: [string, string, string][]) => import('./faults.js').Fault[]} plant */
 export const fits = (plant) => [
+  ...plant('fits', 'styles/base.css', [
+    ['a sign-in field asks the phone to zoom', '.pair input, .cell input, .page { font-size: 16px;', '.pair input, .cell input, .page { font-size: 13px;'],
+    ['a pull can reload the desk', ' overscroll-behavior-y: none;', ''],
+    ['the Dock stands behind the browser bar', ' height: 100dvh;', ''],
+  ]),
+  ...plant('fits', 'styles/palette.css', [
+    ['search goes out over both edges', 'left: 8px; right: 8px; width: auto; margin-left: 0;', 'width: 720px;'],
+    ['the answer squeezes out the list', '.two { flex-direction: column; }', ''],
+    ['the bottom of search lies below the screen', '100dvh - 109px', '100dvh - 61px'],
+    ['the last button can’t be reached', '.av { overflow-y: auto;', '.av { overflow-y: hidden;'],
+    ['the way out is too small for a finger', '.cmd .close { display: flex; width: 44px;', '.cmd .close { display: flex; width: 16px;'],
+  ]),
+  ...plant('fits', 'desk/palette.js', [['the cross does not close search', "if (button.classList.contains('close')) return this.leave();", '']]),
   ...plant('fits', 'scenes.js', [['on a low screen the button under the still is cut off', 'Math.min(tasks.size(low)[1], high - gap - STILL)', 'tasks.size(low)[1]']]),
   ...plant('fits', 'styles/desk.css', [['“Not saved” pushes its own end out of a narrow window', 'line-height: 16px; white-space: normal; }', 'line-height: 16px; white-space: nowrap; }']]),
   ...plant('fits', 'scenes.js', [['on a laptop the table on the page loses a column', 'Math.max(Math.round(room * 0.46), Math.min(PAGE, room - 480))', 'Math.round(room * 0.46)']]),
@@ -14,7 +27,7 @@ export const fits = (plant) => [
     ['on a phone the page you write on has no width at all', "if (w - side - gap - 80 < LEAST) return pile(['still', 'tasks', 'launch'], w, h);", ''],
     ['on the narrowest phones the status is cut off', '(w < 375 ? 8 : 16)', '16'],
     ['on a phone the last market is cut in half', 'HEAD + rows * row) : room)', 'room) : room)'],
-    ['on a phone what is said lies over the last markets', 'const under = h - NOTE - 8;', 'const under = h - DOCK - 16;'],
+    ['on a phone what is said lies over the last markets', 'const under = h - NOTE - 22;', 'const under = h - NOTE - 8;'],
     ['on a phone the page behind sticks out under the table', 'high + down - bar * i - 40', 'high + down - bar * i'],
   ]),
   ...plant('fits', 'desk/windows.js', [
@@ -23,9 +36,13 @@ export const fits = (plant) => [
     ['on a phone a window that is opened goes in under the Dock', 'Math.min(y + n * 12, size.h - DOCK - high)', 'y + n * 12'],
   ]),
   ...plant('fits', 'styles/desk.css', [
-    ['on a phone search is pushed off the edge where sign-in ends', '  .menubar:has(.lent) > .mi:not(.lent) { padding: 0 4px; }', '  .menubar:has(.lent) > .mi:not(.lent) { padding: 0 6px; }'],
+    ['on a phone search is pushed off the edge where sign-in ends', '  .menubar:has(.lent) > .mi { padding: 0 4px; }', '  .menubar:has(.lent) > .mi { padding: 0 6px; }'],
     ['on a phone the message names keys the phone hasn’t got', '{ .note .k { display: none; } }', '{ .note .k { opacity: .5; } }'],
-    ['on a phone the clock pushes the rest off the edge', '  .clock, .menubar:has(.lent) >', '  .menubar:has(.lent) >'],
+    ['the browser can take a drag away from the title bar', '.tb { touch-action: none;', '.tb {'],
+    ['a face is cut off at the edge', '.menubar > .pp { flex-wrap: wrap;', '.menubar > .pp { flex-wrap: nowrap;'],
+    ['the faces push search out of reach', '.menubar > [data-do="search"] { order: -1; }', ''],
+    ['faces cover part of a trial warning', '.menubar:has(.lent) > .pp, ', ''],
+    ['the date is cut off in the middle of the day', '.clock { display: none; }', ''],
   ]),
   ...plant('fits', 'start.js', [['on a low phone neither Italy nor the sentence that changes is seen', 'if (shows) bring(', 'if (false) bring(']]),
   ...plant('fits', 'scenes.js', [['on a laptop what is said lies over the windows', '(page >= PAGE && clear >= WHOLE ? clear : free - 28)', 'free - 28'],

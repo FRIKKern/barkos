@@ -251,8 +251,8 @@ export class Desk {
   open(file, at) {
     if (!this.content.one('file', file)) return this.notes.say('That file is gone');
     const window = this.windows.open(file);
-    if (at === undefined) window.work.write?.();
-    else window.work.show?.(at);
+    if (at !== undefined) window.work.show?.(at);
+    else if (!this.press.byFinger) window.work.write?.();
     return window;
   }
 

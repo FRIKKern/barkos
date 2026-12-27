@@ -43,10 +43,10 @@
 .dark, .light { --red: #ff5f57; --yellow: #febc2e; --green: #28c840; --sign: rgba(0, 0, 0, .55); }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; overflow: hidden; background: #000; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior-y: none; background: #000; }
 
 .desk {
-  position: relative; width: 100vw; height: 100vh; overflow: hidden;
+  position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden;
   background: var(--desk); color: var(--fg);
   font-family: Geist, system-ui, sans-serif; font-size: 13px; line-height: 18px; font-weight: 400; letter-spacing: -.003em;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision;
@@ -118,3 +118,8 @@ button[aria-disabled="true"]::before, button:disabled::before { display: none; }
 /* only two things go on by themselves: the wall that waits for the store, and the caret */
 @keyframes now { from { opacity: 1; } to { opacity: .55; } }
 @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } }
+
+/* Small fields can make the phone zoom as soon as they take the keys. */
+@media (pointer: coarse) {
+  .pair input, .cell input, .page { font-size: 16px; }
+}
