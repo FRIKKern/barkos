@@ -5,7 +5,8 @@
  *   npm run pictures -- <folder>
  *
  * It opens the desk in the Chrome you have, and does with the mouse and the keys what a person would. A film is the same thing
- * photographed on the desk's own clock, 40 pictures a second, so what moves goes at the speed the desk has. The pace of the keys is ours.
+ * photographed on the desk's own clock, 40 pictures a second, so what moves goes at the speed the desk has. The pace of the hand is ours,
+ * and so is the pointer that is seen on its way to Undo: a photograph has none.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -17,13 +18,15 @@ import { serve } from './serve.js';
 const HEAVIEST = 1_000_000; // bytes, as in check.js
 const STEP = 25; // ms from one picture to the next while something moves
 const MOVES = 700; // ms until everything has come to rest
+const READ = 2000; // ms, so “Short” can be read before anything happens
+const COMES = 600; // ms for the pointer to come to the button
 
 /**
  * Wide for a page, and narrow for a phone, where only the two windows are in the picture.
  */
 const SHAPES = [
   { name: '', size: { width: 1280, height: 840, sharp: 1.5 } },
-  { name: '-narrow', size: { width: 480, height: 1040, sharp: 2 }, clip: { x: 0, y: 36, width: 480, height: 928 } },
+  { name: '-narrow', size: { width: 480, height: 1040, sharp: 2 }, clip: { x: 0, y: 36, width: 480, height: 928 }, isPhone: true },
 ];
 
 const ITALY = '.win.sheets [data-market="IT"]';
@@ -77,23 +80,46 @@ async function change(hand, see = async () => {}) {
   await mustStand('when it was saved');
 }
 
-/** @param {Hand} hand @param {Hand} cutter @param {object} [clip] @returns {Promise<Buffer>} */
-async function takeFilm(hand, cutter, clip) {
+/** Undo is pressed, and it is seen what presses it, so nobody thinks the numbers go back by themselves. The pointer comes from the free ground under the last market. A finger is put down. @param {Hand} hand @param {(ms: number) => Promise<void>} see @param {boolean} isFinger */
+async function takeBack(hand, see, isFinger) {
+  const to = await hand.middle('.note button');
+  const from = await hand.ask("(() => { const r = document.querySelector('.win.sheets').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.bottom - 60 }; })()");
+  const point = (place, light, size = 1) => hand.call('point', { ...place, light, size, isFinger });
+  for (let ms = STEP; ms <= COMES && !isFinger; ms += STEP) {
+    const part = ms / COMES;
+    const way = part * part * (3 - 2 * part);
+    const place = { x: from.x + (to.x - from.x) * way, y: from.y + (to.y - from.y) * way };
+    await hand.move(place);
+    await point(place, Math.min(1, ms / 150));
+    await see(STEP);
+  }
+  await hand.press('.note button', async (on) => {
+    if (on === 'over') return isFinger ? undefined : see(450);
+    await point(to, 1, 0.9);
+    await rest(hand, see, 100);
+    await see(isFinger ? 350 : 200);
+  });
+  // then it goes: a finger at once, and the pointer when the numbers are back
+  const gone = isFinger ? 200 : 600;
+  let ms = 0;
+  await rest(hand, async (more) => {
+    ms += more;
+    await point(to, Math.max(0, Math.min(1, (gone - ms) / 200)));
+    await see(more);
+  });
+}
+
+/** @param {Hand} hand @param {Hand} cutter @param {{ clip?: object, isPhone?: boolean }} shape @returns {Promise<Buffer>} */
+async function takeFilm(hand, cutter, { clip, isPhone = false }) {
   /** @type {{ png: string, ms: number }[]} */
   const seen = [];
   const see = async (ms) => void seen.push({ png: await hand.look({ format: 'png', clip }), ms });
-  await see(1100);
+  await see(READ);
   await change(hand, see);
   await mustBeClear(hand, 'after');
-  await see(2900);
+  await see(2400);
   const end = { png: seen.at(-1).png, ms: seen.reduce((sum, one) => sum + one.ms, 0) - 1000 };
-  // the button is pressed as slowly as a person would, so it can be seen what takes it all back
-  await hand.press('.note button', async (on) => {
-    if (on === 'over') return see(450);
-    await rest(hand, see, 100);
-    await see(200);
-  });
-  await rest(hand, see);
+  await takeBack(hand, see, isPhone);
   await mustSay(hand, BEFORE);
   await mustBeClear(hand, 'after the undo');
 
@@ -128,7 +154,8 @@ const { port } = /** @type {import('node:net').AddressInfo} */ (server.address()
 const home = `http://127.0.0.1:${port}/`;
 const chrome = await begin();
 try {
-  for (const { name, size, clip } of SHAPES)
+  const runs = (/** @type {string} */ file) => `${readFileSync(join(import.meta.dirname, 'pictures', file), 'utf8')};void 0`;
+  for (const { name, size, clip, isPhone } of SHAPES)
     for (const theme of ['light', 'dark']) {
       const hand = await chrome.page(`${home}?theme=${theme}&camera=1#beside`, size);
       await hand.until("document.documentElement.dataset.ready === '1'", 'the desk is ready');
@@ -140,8 +167,9 @@ try {
       await mustBeClear(hand, 'before');
 
       const cutter = await chrome.page(`${home}cutting-room`); // an empty page of ours, with nothing in it
-      await cutter.ask(`${readFileSync(join(import.meta.dirname, 'pictures/cutting.js'), 'utf8')};void 0`);
-      keep(`change${name}-${theme}.webp`, await takeFilm(hand, cutter, clip));
+      await cutter.ask(runs('cutting.js'));
+      await hand.ask(runs('pointer.js'));
+      keep(`change${name}-${theme}.webp`, await takeFilm(hand, cutter, { clip, isPhone }));
       await cutter.close();
 
       // For those who want nothing to move: the same change made, and the number opened again, so the eye goes to it

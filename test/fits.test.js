@@ -77,6 +77,62 @@ for (const [w, h, markets] of [[375, 667, 4], [390, 844, 7], [480, 960, 7], [480
     assert.ok(page.h >= 48 + 6 + 24 + 8 + 2 * 24, 'there is room for “Where we stand” and the sentence that changes, on two lines');
   });
 
+for (const [w, h, markets] of [[360, 640, 8], [375, 667, 9], [390, 844, 14], [430, 932, 14], [480, 960, 14], [651, 1000, 14]])
+  test(`on a phone, ${w} × ${h}, the table is as wide as the screen, ${markets} markets are seen whole, and so is the title of the page behind it`, () => {
+    const [page, table] = layOut('desk', { w, h }).map(({ place }) => place);
+    assert.ok(table.w >= PHONE && table.x >= 8 && table.x + table.w <= w - 8, `it stands from ${table.x} to ${table.x + table.w}`);
+    assert.ok(page.y >= 32 && page.x === table.x && page.w === table.w && table.y - page.y >= 48);
+    assert.ok(page.y + page.h < table.y + table.h && table.y + table.h <= h - 126, `the table ends at ${table.y + table.h}, and the message begins at ${h - 126}`);
+    const left = table.h - (48 + 64 + 33 + 6 + markets * 28);
+    assert.ok(left >= 0 && left <= 16, `under the last of them there are ${left} px`);
+  });
+
+for (const [w, h] of [[360, 640], [390, 844], [768, 1024]])
+  test(`what you write on, at ${w} × ${h}, is as wide as the screen too, and the two behind show their titles`, () => {
+    const places = layOut('write', { w, h }).map(({ place }) => place);
+    for (const { x, w: wide } of places) assert.ok(x >= 8 && wide === w - 2 * x && wide >= PHONE);
+    const [still, tasks, page] = places;
+    assert.ok(tasks.y - still.y >= 48 && page.y - tasks.y >= 48 && page.y + page.h <= h - 126 && still.y >= 32);
+    assert.ok(page.h >= 300 && still.y + still.h < page.y + page.h && tasks.y + tasks.h < page.y + page.h);
+  });
+
+for (const h of [844, 480])
+  test(`on a phone ${h} px high, what is opened from the Dock lies on the screen, whole`, async () => {
+    const b = await open('#desk', { size: { w: 390, h } });
+    for (const file of ['tasks', 'still']) {
+      b.desk.open(file);
+      b.settle();
+      const { left, top, right, bottom } = b.win(file).getBoundingClientRect();
+      assert.ok(left >= 8 && right <= 382 && top >= 32 && bottom <= h - 76, `${file} stands from ${left}, ${top} to ${right}, ${bottom}`);
+    }
+  });
+
+test('on a phone a window doesn’t jump out over the edge when you take hold of its side', async () => {
+  const b = await open('#desk', { size: { w: 390, h: 844 } });
+  const side = b.win('markets').querySelector('[data-edge="e"]');
+  const from = b.middle(side);
+  b.fire(side, 'pointerdown', from);
+  for (const type of ['pointermove', 'pointerup']) b.fire(side, type, { ...from, clientX: from.clientX - 4 });
+  b.settle();
+  assert.equal(b.desk.windows.front().frame.place.w, 358);
+});
+
+/** Its words are as wide as Chrome drew them. Nothing here is about more people than you, and that is for pictures. */
+test('on a phone search is never pushed off the edge of the menu bar', () => {
+  const inside = /@media \(max-width: 479px\) \{((?:[^{}]*\{[^{}]*\})*)\s*\}/.exec(css)[1];
+  const each = (selector) => 2 * Number(new RegExp(`${selector.replace(/[.()]/g, '\\$&')} \\{ padding: 0 (\\d+)px`).exec(inside)[1]);
+  const words = [14, 43, 21, 23, 29, 48]; // the dog, Sheets, File, Edit, View and Window
+  const menus = (pad) => 7 + words.reduce((sum, one) => sum + one + pad, 0) + 10;
+  const theme = 28;
+  assert.ok(menus(each('.menubar > .mi')) + 28 + theme <= 360 - 32, 'and there is room for one more person');
+  assert.ok(menus(each('.menubar:has(.lent) > .mi:not(.lent)')) + (4 + 76 + each('.menubar > .mi') + 4) + 28 <= 375);
+  assert.match(inside, /\.clock, \.menubar:has\(\.lent\) > \[data-do="theme"\] \{ display: none; \}/);
+});
+
+test('on a phone the message names no keys, for the phone has none', () => {
+  assert.match(css, /@media \(pointer: coarse\), \(max-width: 480px\) \{ \.note \.k \{ display: none; \} \}/);
+});
+
 /** The stand-in is only roughly right about heights, so this phone is lower than any. That Italy is seen whole is measured in Chrome. */
 test('on a low phone both windows are scrolled to what the scene is about, and on a large screen neither is', async () => {
   const down = async (size) => {

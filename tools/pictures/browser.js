@@ -98,16 +98,27 @@ export class Hand {
     throw new Error(`it never happened: ${what}`);
   }
 
-  /** Presses in the middle of what is seen, and takes the pointer away, so nothing is lit under it. @param {string} selector @param {(on: 'over' | 'down') => Promise<void>} [see] called while the pointer is over it, and while it is pressed */
-  async press(selector, see = async () => {}) {
+  /** @param {string} selector @returns {Promise<{ x: number, y: number }>} */
+  async middle(selector) {
     const place = await this.ask(`(() => { const r = document.querySelector(${JSON.stringify(selector)})?.getBoundingClientRect(); return r && { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
     if (!place) throw new Error(`there is no ${selector}`);
-    await this.tell('Input.dispatchMouseEvent', { type: 'mouseMoved', ...place });
+    return place;
+  }
+
+  /** @param {{ x: number, y: number }} place */
+  move(place) {
+    return this.tell('Input.dispatchMouseEvent', { type: 'mouseMoved', ...place });
+  }
+
+  /** Presses in the middle of what is seen, and takes the pointer away, so nothing is lit under it. @param {string} selector @param {(on: 'over' | 'down') => Promise<void>} [see] called while the pointer is over it, and while it is pressed */
+  async press(selector, see = async () => {}) {
+    const place = await this.middle(selector);
+    await this.move(place);
     await see('over');
     await this.tell('Input.dispatchMouseEvent', { type: 'mousePressed', ...place, button: 'left', buttons: 1, clickCount: 1 });
     await see('down');
     await this.tell('Input.dispatchMouseEvent', { type: 'mouseReleased', ...place, button: 'left', buttons: 0, clickCount: 1 });
-    await this.tell('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 4, y: 400 });
+    await this.move({ x: 4, y: 400 });
   }
 
   /** @param {string} letter */

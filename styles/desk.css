@@ -76,9 +76,12 @@
   .lent { margin: 0 0 0 10px; }
   .lent .dim, .lent ~ .clock .dim { display: none; }
 }
-/* On a phone there isn't room for all the menus and the words, so the words stand first, right after the dog, and the menus closer */
+/* On a phone the menus stand closer, and the clock goes: the phone has its own. Where sign-in ends, the words about it stand first,
+   right after the dog, and light and dark is only in the View menu. So search, the way to everything else, isn't pushed off the edge when you are alone */
 @media (max-width: 479px) {
-  .menubar:has(.lent) > .mi { padding: 0 6px; }
+  .menubar > .mi { padding: 0 6px; }
+  .menubar:has(.lent) > .mi:not(.lent) { padding: 0 4px; }
+  .clock, .menubar:has(.lent) > [data-do="theme"] { display: none; }
   .menubar > .mi:first-child { order: -3; }
   .menubar > .lent { order: -2; margin: 0 4px; }
 }
@@ -131,6 +134,8 @@
 .note .bt + .bt { margin-left: -8px; }
 .note .bt { display: flex; align-items: center; gap: 8px; padding: 0 9px; }
 .note .k, .go .k { display: flex; align-items: center; gap: 1px; opacity: .62; font-weight: 400; }
+/* under a finger there are no keys to name */
+@media (pointer: coarse), (max-width: 480px) { .note .k { display: none; } }
 
 /* ---------- Dock ---------- */
 .dock { position: absolute; bottom: 12px; left: 50%; height: 64px; padding: 8px; border-radius: 18px; display: flex; gap: 8px; background: var(--dockbg); z-index: 8000; }

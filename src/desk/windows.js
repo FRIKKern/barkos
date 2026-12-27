@@ -134,9 +134,11 @@ export class Windows {
   freePlace([w, h]) {
     const { size } = this.desk;
     const n = this.list.length;
-    const wide = Math.min(w, size.w - 48);
+    const wide = Math.min(w, size.w - (size.w < 480 ? 16 : 48)); // on a phone it needs all there is
     const high = Math.min(h, size.h - TOP - DOCK - 32);
-    return { x: Math.round((size.w - wide) / 2) + n * 24, y: TOP + Math.round((size.h - TOP - DOCK - high) / 2) + n * 12, w: wide, h: high };
+    const x = Math.round((size.w - wide) / 2);
+    const y = TOP + Math.round((size.h - TOP - DOCK - high) / 2);
+    return { x: Math.min(x + n * 24, size.w - wide - 8), y: Math.min(y + n * 12, size.h - DOCK - high), w: wide, h: high };
   }
 
   /** Nothing can be where no hand gets hold of it. @param {import('./frame.js').Place} place */
@@ -316,7 +318,7 @@ export class Windows {
     this.desk.motion.pressed(edge ? 'edge' : 'title bar');
     const moved = () => (window.before = null);
     const laid = () => this.desk.notes.giveWay();
-    if (edge) resizeWindow(event, window.frame, window.app.least ?? { w: 420, h: 240 }, moved, laid);
+    if (edge) resizeWindow(event, window.frame, window.app.least ?? { w: Math.min(420, this.desk.size.w - 32), h: 240 }, moved, laid);
     else dragWindow(event, window.frame, this.desk.size, moved, laid);
   }
 

@@ -9,10 +9,32 @@ export const fits = (plant) => [
     ['on a phone what is said lies over the last markets in the table', 'const both = h - NOTE - 8 - gap - top;', 'const both = h - DOCK - 14 - gap - top;'],
     ['on a phone Italy is cut off by the edge of its window', 'const HEAD = 156;', 'const HEAD = 134;'],
   ]),
+  ...plant('fits', 'scenes.js', [
+    ['on a phone the table is as narrow as if there were room beside it', "if (wide < LEAST) return pile(['launch', 'markets'], w, h);", ''],
+    ['on a phone the page you write on has no width at all', "if (w - side - gap - 80 < LEAST) return pile(['still', 'tasks', 'launch'], w, h);", ''],
+    ['on the narrowest phones the status is cut off', '(w < 375 ? 8 : 16)', '16'],
+    ['on a phone the last market is cut in half', 'HEAD + rows * row) : room)', 'room) : room)'],
+    ['on a phone what is said lies over the last markets', 'const under = h - NOTE - 8;', 'const under = h - DOCK - 16;'],
+    ['on a phone the page behind sticks out under the table', 'high + down - bar * i - 40', 'high + down - bar * i'],
+  ]),
+  ...plant('fits', 'desk/windows.js', [
+    ['on a phone a window that is opened goes out over the edge', 'Math.min(x + n * 24, size.w - wide - 8)', 'x + n * 24'],
+    ['on a phone a window jumps out over the edge when its side is taken', 'Math.min(420, this.desk.size.w - 32)', '420'],
+    ['on a phone a window that is opened goes in under the Dock', 'Math.min(y + n * 12, size.h - DOCK - high)', 'y + n * 12'],
+  ]),
+  ...plant('fits', 'styles/desk.css', [
+    ['on a phone search is pushed off the edge where sign-in ends', '  .menubar:has(.lent) > .mi:not(.lent) { padding: 0 4px; }', '  .menubar:has(.lent) > .mi:not(.lent) { padding: 0 6px; }'],
+    ['on a phone the message names keys the phone hasn’t got', '{ .note .k { display: none; } }', '{ .note .k { opacity: .5; } }'],
+    ['on a phone the clock pushes the rest off the edge', '  .clock, .menubar:has(.lent) >', '  .menubar:has(.lent) >'],
+  ]),
   ...plant('fits', 'start.js', [['on a low phone neither Italy nor the sentence that changes is seen', 'if (shows) bring(', 'if (false) bring(']]),
   ...plant('fits', 'scenes.js', [['on a laptop what is said lies over the windows', '(page >= PAGE && clear >= WHOLE ? clear : free - 28)', 'free - 28'],
     ['on a narrow page, where the words need more lines, the two buttons are pushed out of sight', 'page >= PAGE && ', ''],
     ['on a low laptop the two buttons on the page are pushed out of sight', 'const WHOLE = 650;', 'const WHOLE = 559;'],
+  ]),
+  ...plant('table', 'apps/sheets/sheet.js', [
+    ['everybody else goes out of the table while you write a number', 'this.editing === id ? undefined :', 'this.editing ? undefined :'],
+    ['somebody’s letter lies over the number you write', 'this.editing === id ? undefined :', 'false ? undefined :'],
   ]),
   ...plant('webp', 'tools/pictures/webp.js', [
     ['a part of a picture wipes out the rest', 'i ? 0 : INSTEAD', 'INSTEAD'],

@@ -218,6 +218,19 @@ test('while a number is being written no row moves, and what waited comes afterw
   assert.deepEqual(stocks(b), stocks(b).toSorted((one, other) => other - one));
 });
 
+test('while you write a number, whoever is in another row stays there, and nobody’s colour is in your field', async () => {
+  const b = await open();
+  const mateo = () => row(b, 'GB').querySelector('.who')?.dataset.person;
+  assert.equal(mateo(), 'mateo');
+  b.double(cell(b, 'IT'));
+  assert.equal(mateo(), 'mateo', 'he hasn’t gone anywhere');
+  b.key('Escape');
+  b.double(cell(b, 'GB'));
+  assert.equal(mateo(), undefined, 'his letter would lie over your number');
+  b.key('Escape');
+  assert.equal(mateo(), 'mateo');
+});
+
 test('⌘Z in the field belongs to the words in it', async () => {
   const b = await open();
   change(b, 'GB', '7000');

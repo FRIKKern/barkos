@@ -16,6 +16,10 @@ const NOTE = 126; // from the bottom of the screen to the top of what is said th
 const PAGE = 664; // so wide the table on the page has all its columns
 const HEAD = 156; // of a table: all that stands above its markets, and 5 px under the last one, so no words of the next are seen
 const WHOLE = 650; // so high a page of that width shows all it says, down to its two buttons
+const LEAST = 420; // so narrow a window can be made by hand: see windows.js
+
+/** What is free on each side of a window that is as wide as the screen. On the narrowest phones the table needs the rest. @param {number} w */
+const aside = (w) => (w < 375 ? 8 : 16);
 
 /** @param {{ w: number, h: number }} size @returns {Laid[]} the window at the back first */
 export function layOut(scene, size) {
@@ -30,6 +34,7 @@ function workspace({ w, h }) {
   const density = low ? 28 : 36;
   const gap = 16;
   const side = w < 1400 ? 380 : 400;
+  if (w - side - gap - 80 < LEAST) return pile(['still', 'tasks', 'launch'], w, h);
   const wide = Math.min(816, w - side - gap - 80);
   const high = low ? free - 28 : 777; // the page ends 64 px under its last button
   const list = Math.min(tasks.size(low)[1], high - gap - STILL); // on a very low screen the tasks are scrolled
@@ -51,14 +56,15 @@ function tableOverPage({ w, h }) {
   const free = h - TOP - DOCK;
   const low = isLow(h);
   const density = low ? 28 : h < 1040 ? 32 : 36;
-  const aside = low ? 64 : 92;
+  const out = low ? 64 : 92;
   const down = low ? 68 : 176 + measures(density).pt;
-  const wide = Math.min(1112, w - 48 - aside * 2);
+  const wide = Math.min(1112, w - 48 - out * 2);
+  if (wide < LEAST) return pile(['launch', 'markets'], w, h);
   const high = Math.min(tall(density), free - 32 - down);
   const x = Math.round((w - wide) / 2);
   const y = TOP + Math.max(16, Math.round((free - high - down) / 2));
   return [
-    { file: 'launch', density, behind: aside + 24, place: { x: x - aside, y, w: Math.min(816, wide), h: Math.min(729, high + down - 40) } },
+    { file: 'launch', density, behind: out + 24, place: { x: x - out, y, w: Math.min(816, wide), h: Math.min(729, high + down - 40) } },
     { file: 'markets', density, place: { x, y: y + down, w: wide, h: high } },
   ];
 }
@@ -92,7 +98,7 @@ function pageBesideTable({ w, h }) {
  * markets down to Italy, the seventh, and on a low phone only the last of those: the page needs room for the sentence that changes.
  * @param {number} w @param {number} h */
 function pageAboveTable(w, h) {
-  const [side, gap, top, row] = [16, 16, TOP + 14, 28];
+  const [side, gap, top, row] = [aside(w), 16, TOP + 14, 28];
   const both = h - NOTE - 8 - gap - top;
   const rows = Math.max(1, Math.min(7, Math.floor((both * 0.6 - HEAD) / row)));
   const page = Math.min(500, both - HEAD - rows * row);
@@ -102,4 +108,23 @@ function pageAboveTable(w, h) {
     { file: 'launch', density: 28, shows: { first: '[data-para="headline"]', last: '[data-para="launch-stand"]' }, place: { ...place, h: page } },
     { file: 'markets', density: 28, shows: { last: '[data-market="IT"]' }, place: { ...place, y: place.y + page + gap, h: both - page } },
   ];
+}
+
+/**
+ * On a phone the windows lie one over the other, each as wide as the screen. Of those behind only the title bar is seen, and all
+ * of it. A table ends under a whole market, and one line said under the windows covers none of them.
+ * @param {string[]} files the one at the back first @param {number} w @param {number} h @returns {Laid[]}
+ */
+function pile(files, w, h) {
+  const [bar, row] = [56, 28]; // 8 px more than a title bar
+  const down = bar * (files.length - 1);
+  const under = h - NOTE - 8;
+  const room = under - (TOP + 14) - down;
+  const rows = Math.floor((room - HEAD) / row);
+  const high = files.at(-1) === 'markets' ? (rows > 0 ? Math.min(tall(28), HEAD + rows * row) : room) : Math.min(777, room);
+  const wide = Math.min(816, w - 2 * aside(w));
+  const x = Math.round((w - wide) / 2);
+  const y = Math.min(under - high - down, TOP + Math.round((h - TOP - DOCK - high - down) / 2));
+  // those behind end higher up, so that no edge of theirs is seen under the one in front
+  return files.map((file, i) => ({ file, density: 28, place: { x, y: y + bar * i, w: wide, h: file === files.at(-1) ? high : high + down - bar * i - 40 } }));
 }

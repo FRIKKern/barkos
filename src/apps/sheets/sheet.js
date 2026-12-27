@@ -116,9 +116,9 @@ export class Sheet {
     field.setSelectionRange(half.selectionStart, half.selectionEnd);
   }
 
-  /** Whoever is in a row. While you write a number yourself, nobody else's colour is in your way. @param {string} id */
+  /** Whoever is in a row. In the one where you write a number, nobody else's colour is in your way. The others stay where they are. @param {string} id */
   visitor(id) {
-    return this.editing ? undefined : this.host.here.inFile(this.host.file).find(({ at }) => at.row === id);
+    return this.editing === id ? undefined : this.host.here.inFile(this.host.file).find(({ at }) => at.row === id);
   }
 
   showVisitors() {
