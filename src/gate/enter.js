@@ -3,7 +3,7 @@ import { signIn, signOut } from '../store/barkpark/session.js';
 import { draftsIn } from '../store/drafts.js';
 import { TYPES } from '../start.js';
 import { Gate } from './gate.js';
-import { ENDS, OVER, TRIAL } from './trial.js';
+import { trialUntil } from './trial.js';
 
 /**
  * From nobody to somebody with their content. Whoever has signed in stays so for as long as this tab lives, also through a
@@ -17,18 +17,16 @@ const ENDED = 'Your sign-in has ended. Sign in again, and what you did is still 
 const NO_ANSWER = 'Barkpark doesn’t answer yet. The desk opens by itself when it does.';
 
 /**
- * @param {import('../start.js').Room & { site: string, net?: typeof fetch, now?: () => number, tempo?: { patience?: number, pace?: any, faces?: (me: { id: string, name: string }) => import('../store/faces.js').Faces } }} room
- *   `site`: where Barkpark is. The rest is there for the tests, which own their net and their time
+ * @param {import('../start.js').Room & { site: string, until?: string | null, net?: typeof fetch, now?: () => number, tempo?: { patience?: number, pace?: any, faces?: (me: { id: string, name: string }) => import('../store/faces.js').Faces } }} room
+ *   `site`: where Barkpark is. `until`: when a loan ends. The rest is there for the tests, which own their net and their time
  * @returns {Promise<import('../start.js').Opened>}
  */
-export async function enter({ site, net, now = Date.now, tempo, ...room }) {
+export async function enter({ site, until, net, now = Date.now, tempo, ...room }) {
   const { window } = room;
   const place = { site, fetch: net };
-  const gate = new Gate({ ...room, trial: TRIAL });
-  if (now() >= ENDS) {
-    gate.waits(OVER, true);
-    return new Promise(() => {}); // there is nothing to open any more
-  }
+  const trial = trialUntil(until);
+  const gate = new Gate({ ...room, trial, now });
+  if (gate.ended()) return new Promise(() => {});
 
   const kept = window.sessionStorage;
   let session = JSON.parse(kept.getItem(KEPT) ?? 'null');
@@ -38,7 +36,7 @@ export async function enter({ site, net, now = Date.now, tempo, ...room }) {
     gate.waits('Getting Kelvin from Barkpark');
     // a list of its own for every load: a tab that opens takes on what waits in the others (see keep.js)
     const tab = crypto.randomUUID();
-    const store = await openBarkpark({ place, session, types: TYPES, storage: window.localStorage, tab, trial: TRIAL, ...tempo });
+    const store = await openBarkpark({ place, session, types: TYPES, storage: window.localStorage, tab, trial, ...tempo });
     if (await comes(store, gate)) {
       const mine = session;
       const leave = async () => {

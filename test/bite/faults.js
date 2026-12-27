@@ -8,6 +8,7 @@ import { fields } from './fields.js';
 import { fits } from './fits.js';
 import { mac } from './mac.js';
 import { theme } from './theme.js';
+import { trial } from './trial.js';
 import { writing } from './writing.js';
 
 /** @typedef {{ name: string, tests: string, file: string, find: string, put: string }} Fault */
@@ -191,11 +192,7 @@ export const faults = [
   ]),
 
   // ---------- the lent Barkpark ----------
-  ...plant('gate', 'gate/trial.js', [
-    ['nobody is told when everything disappears', 'on ${WHEN}. Don’t', 'soon. Don’t'],
-    ['the way in stands open after everything is gone', 'T23:55:00', 'T23:59:00'],
-    ['nobody is told to keep private files away', ' Don’t put private files here.', ''],
-  ]),
+  ...trial(plant),
   ...plant('gate', 'gate/gate.js', [
     ['the password stays in the page', "    password.value = '';\n", ''],
     ['a password that was shown stays shown', '    this.show(false);\n', ''],
@@ -209,7 +206,6 @@ export const faults = [
     ['signing out signs nobody out', '        kept.removeItem(KEPT);\n        const within', '        const within'],
     ['an ended sign-in waits for ever', "if (state === 'stuck') yes(false);", "if (state === 'stuck') return;"],
     ['the page is silent while Barkpark doesn’t answer', "else if (state === 'offline') gate.waits(NO_ANSWER, true);", ''],
-    ['it still asks for a password when the trial is over', 'if (now() >= ENDS)', 'if (false)'],
   ]),
   ...plant('gate', 'desk/menubar.js', [['the menu bar is silent about the trial', "const lent = trial ? ", "const lent = false ? "]]),
   ...plant('gate', 'gate/gate.js', [['there is no dog at the gate', '<path d="${DOG}"/>', '<path d="BarkOS"/>']]),

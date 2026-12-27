@@ -30,7 +30,7 @@ export class MenuBar {
     const menu = (name, look, words) => html`<button class="${look}" data-press="none" data-menu="${name}" aria-expanded="false">${words}</button>`;
     const menus = MENUS.slice(2).map((name) => menu(name, 'mi', name));
     // a place that is only lent says so here, from the first second and for as long as it is so
-    const lent = trial ? menu(TRIAL, 'mi lent', html`Trial<span class="dim">gone ${trial.until}</span>`) : '';
+    const lent = trial ? menu(TRIAL, 'mi lent', html`Trial<span class="dim">ends ${trial.until}</span>`) : '';
     this.element = draw(
       desk.document,
       html`<nav class="menubar" aria-label="Menu bar">

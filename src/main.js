@@ -7,8 +7,8 @@ import { MemoryStore } from './store/memory.js';
 /**
  * The desk in a browser. Which content it stands on is decided here and nowhere else.
  *
- * Usually that is the page's own memory, and all the windows of this browser share it. The server of the trial writes in the
- * page where its Barkpark is (tools/serve.js), and then the way goes through signing in.
+ * Usually that is the page's own memory, and all the windows of this browser share it. For sign-in, tools/serve.js writes
+ * the address of Barkpark in the page, and when the trial ends if there is one.
  */
 
 const inMemory = async () => {
@@ -17,5 +17,6 @@ const inMemory = async () => {
   return { store: await shared({ locks: navigator.locks, channel, start: { docs: kelvin(), changes: [] } }, (line) => new MemoryStore({ line, me })) };
 };
 
-const site = document.querySelector('meta[name="barkpark"]')?.getAttribute('content');
-await start({ window, element: document.querySelector('.desk'), open: site ? (room) => enter({ ...room, site }) : inMemory });
+const meta = (name) => document.querySelector(`meta[name="${name}"]`)?.getAttribute('content');
+const site = meta('barkpark');
+await start({ window, element: document.querySelector('.desk'), open: site ? (room) => enter({ ...room, site, until: meta('until') }) : inMemory });

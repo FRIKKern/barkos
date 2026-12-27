@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ENDS } from '../src/gate/trial.js';
 import { comeIn, lend, move, set, signIn, stock, until, visit } from './help/lent.js';
 import { browserNet } from './store/browser-net.js';
 import { No } from './store/fake-documents.js';
@@ -8,7 +7,9 @@ import { open } from './stand-in/browser.js';
 
 /** The desk on a lent Barkpark: signing in, what is said about the trial, two people, and a net that goes. The Barkpark is a stand-in. */
 
-const FACTS = [/This is a trial/, /disappears on 29 December at 23:55/, /Don’t put private files here/];
+const FACTS = [/This is a trial/, /Sign-in ends on 29 February 2032 at 00:15 \(UTC\+05:30\)/, /Don’t put private files here/];
+/** BarkOS deletes nothing when the trial ends, and doesn’t know what whoever lends the server will do. */
+const DELETED = /disappear|gone|delet|remov|eras|wipe|lost/i;
 
 // ---------- the way in ----------
 
@@ -17,6 +18,7 @@ test('what the trial is stands there before anybody goes in, and a wrong passwor
   const b = visit(barkpark);
   const card = b.gate().querySelector('.card');
   for (const fact of FACTS) assert.match(card.textContent, fact);
+  assert.doesNotMatch(card.textContent, DELETED);
   assert.equal(b.document.activeElement, b.field('email'), 'it can be written in at once');
   b.press('Enter');
   assert.match(b.gate().querySelector('.why').textContent, /Write both your email and your password/);
@@ -117,10 +119,11 @@ test('the dog at the gate is the one in the menu bar', async () => {
 
 test('on the desk it says so in the menu bar, and the whole sentence is one press away', async () => {
   const b = await comeIn(await lend(), 'nora');
-  assert.equal(b.text('.lent'), 'Trialgone 29 Dec 23:55');
+  assert.equal(b.text('.lent'), 'Trialends 29 Feb 2032 00:15 UTC+05:30');
   assert.equal(b.light(b.one('.lent')), 1);
   b.click('.lent');
   for (const fact of FACTS) assert.match(b.text('.menu'), fact);
+  assert.doesNotMatch(b.text('.menu'), DELETED);
   assert.match(b.text('.menu'), /people and the numbers are invented\. Only those who sign in are really here/);
   assert.match(b.text('.menu'), /signed in as Nora Lind/);
   assert.equal(b.has('.menu .ic'), false, '“Sign Out” stands on the line of the words above it, with no room kept for an icon');
@@ -131,14 +134,85 @@ test('on the desk it says so in the menu bar, and the whole sentence is one pres
 test('a desk on its own memory never speaks of a trial', async () => {
   const b = await open('#write');
   assert.equal(b.has('.lent'), false);
-  assert.doesNotMatch(b.document.body.textContent, /trial|29 Dec|Offline/i);
+  assert.doesNotMatch(b.document.body.textContent, /trial|sign-in ends|Offline/i);
 });
 
-test('after the trial has ended it says that, and asks nobody for a password', async () => {
-  assert.equal(new Date(ENDS).toISOString(), '2026-12-29T22:55:00.000Z', 'five to midnight, where the people are');
-  const b = visit(await lend(), { now: () => ENDS });
-  await until(b, () => /ended on 29 December at 23:55/.test(b.gate().textContent), 'it says so');
-  assert.equal(b.gate().querySelector('.card'), null);
+test('on your own Barkpark there is no end, even if the address names one', async () => {
+  const b = visit(await lend(), { end: null, now: () => Date.UTC(2050, 0), address: '?until=2000-01-01T00:00:00Z#desk' });
+  const warning = /trial|gone|ended|\bends\b|private files/i;
+  assert.doesNotMatch(b.gate().textContent, warning);
+  assert.equal(b.gate().querySelector('.lease'), null);
+  signIn(b, 'nora@kelvin.example', 'nora-in-the-test');
+  await until(b, () => b.desk && !b.gate(), 'Nora is in');
+  assert.equal(b.has('.lent'), false);
+  assert.doesNotMatch(b.text('.menubar'), warning);
+  for (const title of b.all('.menubar .mi')) {
+    b.click(title);
+    assert.doesNotMatch(b.text('.menu'), warning);
+    if (title.dataset.menu === 'BarkOS') assert.match(b.text('.menu'), /Sign Out/);
+    b.key('Escape');
+  }
+});
+
+const end = Date.parse('2032-02-28T18:45:00Z'); // a quarter past midnight at +05:30
+const over = /This trial ended on 29 February 2032 at 00:15 \(UTC\+05:30\)\./;
+
+test('from the very instant the trial ends, nobody is asked for a password', async () => {
+  const barkpark = await lend();
+  const before = visit(barkpark, { now: () => end - 1 });
+  assert.ok(before.field('password'));
+  for (const now of [end, end + 1]) {
+    const b = visit(barkpark, { now: () => now, address: '?until=2099-01-01T00:00:00Z' });
+    assert.match(b.gate().textContent, over);
+    assert.doesNotMatch(b.gate().textContent, DELETED);
+    assert.equal(b.gate().querySelector('.card'), null);
+    assert.equal(b.field('password'), null);
+  }
+  assert.equal(barkpark.asked.length, 0);
+});
+
+test('even a sign-in left open stops asking when the trial ends', async () => {
+  let now = end - 1;
+  const b = visit(await lend(), { now: () => now });
+  assert.ok(b.field('password'));
+  now = end;
+  b.frame();
+  assert.equal(b.field('password'), null);
+  assert.match(b.gate().textContent, over);
+});
+
+test('if the clock has passed the end before the timer rings, a password goes nowhere', async () => {
+  const barkpark = await lend();
+  let now = end - 1;
+  const b = visit(barkpark, { now: () => now });
+  now = end;
+  signIn(b, 'nora@kelvin.example', 'nora-in-the-test');
+  assert.match(b.gate().textContent, over);
+  assert.equal(b.field('password'), null);
+  assert.equal(barkpark.asked.length, 0);
+});
+
+for (const [password, what] of [['nora-in-the-test', 'the right'], ['wrong', 'a wrong']])
+  test(`if the trial ends while ${what} password is on its way, nobody is let in, and nothing more is asked`, async () => {
+    const barkpark = await lend();
+    let now = end - 1;
+    const b = visit(barkpark, { now: () => now });
+    signIn(b, 'nora@kelvin.example', password);
+    now = end; // it has been sent, and no answer can have come yet
+    await until(b, () => over.test(b.gate().textContent), 'it says so');
+    for (let i = 0; i < 40; i++) {
+      b.frame();
+      await new Promise((go) => setTimeout(go, 5)); // long enough for the answer
+    }
+    assert.ok(barkpark.asked.length > 0, 'the password was sent');
+    assert.match(b.gate().textContent, over, 'and it says the same afterwards');
+    assert.equal(b.window.sessionStorage.getItem('barkos sign-in'), null, 'nobody is signed in');
+    assert.equal(b.field('password'), null);
+  });
+
+test('the words follow the time that was given, also in another month and offset', async () => {
+  const b = visit(await lend(), { end: '2035-07-03T18:10:30-04:00' });
+  assert.match(b.gate().textContent, /Sign-in ends on 3 July 2035 at 18:10:30 \(UTC-04:00\)/);
 });
 
 // ---------- two people ----------

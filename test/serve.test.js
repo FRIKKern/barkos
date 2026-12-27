@@ -10,8 +10,8 @@ const servers = [];
 after(() => servers.forEach((server) => server.close()));
 
 /** Asks as a browser would that was sent to `host`. */
-async function asker(how) {
-  const server = serve(how);
+async function asker(how, env = {}) {
+  const server = serve(how, env);
   servers.push(server);
   await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
   return (path, host = `127.0.0.1:${how.port}`) =>
@@ -32,6 +32,26 @@ test('served for the trial, the page knows its Barkpark; served as usual it know
   assert.equal(page.size, Buffer.byteLength(page.text), 'the whole page comes');
   const usual = await asker({ port: 8970 });
   assert.equal(named((await usual('/?barkpark=1&trial=1')).text), undefined);
+});
+
+test('only the person starting BarkOS on Barkpark can give it an end', async () => {
+  const env = { UNTIL: '2032-02-29T00:15:00+05:30' };
+  const path = '/?until=2000-01-01T00:00:00Z&UNTIL=2099-01-01T00:00:00Z';
+  const own = await asker(TRIAL);
+  const local = await asker({ port: 8970 }, env);
+  for (const ask of [own, local]) assert.doesNotMatch((await ask(path)).text, /name="until"/);
+  const lent = await asker(TRIAL, env);
+  for (const address of ['/', path, '/index.html?until=']) {
+    const { text } = await lent(address);
+    assert.deepEqual(text.match(/<meta name="until"[^>]*>/g), [`<meta name="until" content="${env.UNTIL}">`]);
+    assert.equal(named(text), TRIAL.barkpark);
+  }
+});
+
+test('an unreadable end stops the server before it listens and says how to write one', () => {
+  for (const UNTIL of ['', 'tomorrow', '2031-02-29T00:00:00Z', '2032-01-01T25:00:00Z', '2032-01-01T12:00+25:00', '2032-01-01T12:00', '2032-01-01T12:00Z">']) {
+    assert.throws(() => serve(TRIAL, { UNTIL }), /UNTIL.*2030-01-01T12:00:00\+01:00/);
+  }
 });
 
 test('the trial is opened on one address, whichever of its names was asked for', async () => {

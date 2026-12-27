@@ -10,6 +10,10 @@ Read from Barkpark at `b40239d92c0893021a74c691e4fcf125dd43c7a4`. What reading c
 
 Short paths: `W/` = `api/lib/barkpark_web/`, `B/` = `api/lib/barkpark/`, `R:` = `W/router.ex:`. `S` = `/w/kelvin/p/default`. The dataset is `production`.
 
+## Before sign-in
+
+`npm run trial` opens your own Barkpark without an end date. For a [server on loan](../tools/barkpark/README.md#if-you-lend-the-server), `tools/serve.js` checks `UNTIL` before it listens and writes it beside the Barkpark address in the page. Neither comes from the URL. The browser checks its clock at sign-in and each time the page is loaded. Barkpark itself receives no deadline and keeps its data.
+
 ## Every door
 
 | Door | Sent | Back | Who | Read at |

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { after } from 'node:test';
 import { enter } from '../../src/gate/enter.js';
-import { ENDS } from '../../src/gate/trial.js';
 import { content } from '../../tools/barkpark/make-content.js';
 import { browserNet } from '../store/browser-net.js';
 import { FakeBarkpark } from '../store/fake-barkpark.js';
@@ -10,6 +9,7 @@ import { Company } from './company.js';
 
 /** Whole desks on a lent Barkpark, each with a net of its own that can go. The Barkpark is a stand-in, and the passwords are invented. */
 
+const END = '2032-02-29T00:15:00+05:30';
 const tempo = { patience: 150, pace: { again: 20, together: 150, echo: 60 } };
 const places = [];
 const desks = [];
@@ -31,7 +31,10 @@ export async function lend({ empty = false, hasAiko = false } = {}) {
 /** A browser that asks for the page. It has a net of its own, and what it kept from before a reload. */
 export function visit(barkpark, how = {}) {
   const net = how.net ?? browserNet();
-  const { browser, opened } = begin(how, (room) => enter({ ...room, site: barkpark.site, net: (...all) => net.fetch(...all), tempo: { ...tempo, faces: barkpark.company.join }, now: how.now ?? (() => ENDS - 1) }));
+  const { end = END, now = () => Date.parse(END) - 60000 } = how;
+  const { browser, opened } = begin(how, (room) =>
+    enter({ ...room, site: barkpark.site, until: end, net: (...all) => net.fetch(...all), tempo: { ...tempo, faces: barkpark.company.join }, now }),
+  );
   desks.push(browser);
   const gate = () => browser.document.body.querySelector('.gate');
   return Object.assign(browser, { net, opened, gate, field: (name) => gate().querySelector(`[name="${name}"]`), kept: browser.window.kept });

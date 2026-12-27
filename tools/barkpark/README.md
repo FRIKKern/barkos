@@ -38,6 +38,18 @@ These scripts turn an empty machine into a [Barkpark](https://github.com/FRIKKer
 
 The ports belong together: change one, and the others stop working.
 
+## If you lend the server
+
+There is no end date by default. If you lend the sample desk for a while, you can choose when sign-in ends. Give the time when you start BarkOS in step 4. For example:
+
+```sh
+UNTIL=2030-01-01T12:00:00+01:00 npm run trial
+```
+
+Use a date and time with a UTC offset or `Z`. BarkOS shows the time as you wrote it, with its offset. From that instant nobody can sign in through this BarkOS, and whoever loads the page again is out. Desks that are already open are left alone.
+
+**BarkOS deletes nothing, and tells people only that sign-in ends.** If you will delete what they have saved, tell them so yourself, and when.
+
 ## Take it down
 
 ```sh

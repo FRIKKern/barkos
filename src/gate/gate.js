@@ -15,12 +15,13 @@ import { Press } from '../motion/press.js';
 const SOON = 600;
 
 export class Gate {
-  /** @param {{ window: Window, motion: import('../motion/motion.js').Motion, theme: import('../desk/look.js').Theme, trial: import('../store/contract.js').Trial }} room */
-  constructor({ window, motion, theme, trial }) {
+  /** @param {{ window: Window, motion: import('../motion/motion.js').Motion, theme: import('../desk/look.js').Theme, trial: ReturnType<typeof import('./trial.js').trialUntil>, now: () => number }} room */
+  constructor({ window, motion, theme, trial, now }) {
     const { document } = window;
     this.window = window;
     this.document = document;
     this.trial = trial;
+    this.now = now;
     this.T = motion.T;
     this.moves = new Moves(motion);
     this.element = draw(document, html`<div class="desk ${theme} gate">${wallHtml(theme, 'sync')}</div>`);
@@ -39,6 +40,24 @@ export class Gate {
 
   // ---------- the way in ----------
 
+  ended() {
+    if (!this.trial || this.now() < this.trial.ends) return false;
+    this.enter = undefined;
+    this.card?.remove();
+    this.card = null;
+    this.waits(this.trial.over, true);
+    return true;
+  }
+
+  /** A sign-in can stand open past the end. A browser timer can only count about 25 days. */
+  watchEnd() {
+    if (!this.trial) return;
+    const check = () => {
+      if (!this.ended()) this.watchEnd();
+    };
+    this.timer = this.window.setTimeout(check, Math.min(this.trial.ends - this.now(), 2_147_483_647));
+  }
+
   /**
    * Asks until somebody is let in. The password is handed over and forgotten in the same breath: the field is empty before
    * the answer comes.
@@ -47,7 +66,9 @@ export class Gate {
    * @returns {Promise<S>}
    */
   ask(letIn, why) {
+    if (this.ended()) return new Promise(() => {});
     this.quiet();
+    this.watchEnd();
     if (this.card) this.part('.go').replaceWith(draw(this.document, this.buttonHtml()));
     else this.drawCard();
     if (why) say(this.part('.why'), why);
@@ -69,7 +90,7 @@ export class Gate {
           </div>
           ${this.buttonHtml()}
         </div>
-        <p class="lease">${this.trial.says}</p>
+        ${this.trial && html`<p class="lease">${this.trial.says}</p>`}
       </form>`,
     );
     this.element.append(this.card);
@@ -101,6 +122,7 @@ export class Gate {
   }
 
   async tryIt(letIn, yes) {
+    if (this.ended()) return;
     const [email, password] = [this.part('[name="email"]'), this.part('[name="password"]')];
     const empty = [email, password].find((field) => !field.value.trim());
     if (empty) return this.no('Write both your email and your password.', empty);
@@ -112,9 +134,11 @@ export class Gate {
     say(words, 'Signing in');
     try {
       const session = await letIn(written.email, written.password);
+      if (this.ended()) return;
       this.press.says(this.part('.go'), 'Signed in');
       yes(session);
     } catch (no) {
+      if (this.ended()) return;
       say(words, 'Sign in');
       this.enter = () => this.tryIt(letIn, yes);
       this.no(no.say ?? 'That did not work. Try again.', password);

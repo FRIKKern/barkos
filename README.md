@@ -35,9 +35,9 @@ BarkOS runs on its own, or on [Barkpark](https://github.com/FRIKKern/barkpark), 
 | **Start** | `npm start` | `npm run trial`, after [setting up a server](tools/barkpark/) |
 | **Your changes** | Kept until you close the last tab | Saved on the server |
 | **Who sees them** | Your other tabs in the same browser | Everyone signed in, as they happen |
-| **End date** | None | 29 December 2026. After that, `npm run trial` will not open in this version |
+| **End date** | None | None, unless you [set one](tools/barkpark/#if-you-lend-the-server) |
 
-**Why “not yet”:** saving, and two people changing things at once, have been tested against a real server, but in Chrome only against a simulated one. Nobody has followed the setup guide from start to finish. The end date was set for our own test server, and will be removed. Nothing is deleted from your server on that date, whatever the message on the screen says.
+**Why “not yet”:** saving, and two people changing things at once, have been tested against a real server, but in Chrome only against a simulated one. Nobody has followed the setup guide from start to finish.
 
 **What you get:** windows, a menu bar, a Dock, search with ⌘K, and light and dark mode. There is one page, one table, a task list and a picture viewer.
 
