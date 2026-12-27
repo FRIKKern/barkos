@@ -1,0 +1,26 @@
+/** Faults in what can be taken back in a field, and what must stand behind it. */
+
+/** @param {(tests: string, file: string, list: [string, string, string][]) => import('./faults.js').Fault[]} plant */
+export const fields = (plant) => [
+  ...plant('fields', 'desk/fields.js', [
+    ['undo in a field takes words from the page', 'Boolean(isMine) && ', ''],
+    ['redo in a field does again what was undone on the page', "last !== 'undo') : last;", "last !== 'undo') : true;"],
+    ['what she emptied herself can’t be had back', " || (last && last !== 'undo')", ''],
+    ['back at the beginning, the next ⌘Z takes words from the page', " && last !== 'undo'", ''],
+    ['emptied once more with ⇧⌘Z, it can’t be had back', "last !== 'undo'", "last === 'write'"],
+    ['a helper writes in the field she has come to, and undo goes on into the page', "on('focusin', (_, field) => field && this.see(field));", ''],
+    ['she has been away and written on the page, and undo in the field takes that', '(this.at = null)', 'false'],
+    ['⌘Z in a field goes on into the page', "event.key.toLowerCase() === 'z'", 'false'],
+    ['the browser’s own Undo goes on into the page', 'if (mine && mine !== field) this.stop(event);', 'if (false) this.stop(event);'],
+    ['the page hears of an undo that was stopped in a field', '    event.stopPropagation();\n', ''],
+    ['the browser’s own Undo in a field isn’t watched', 'else if (field) this.guard(event, field, what);', 'else if (field) this.see(field);'],
+    ['what the browser filled in is taken for something written', ' && event.inputType !== undefined', ''],
+    ['what is taken back in a field can’t be done again', 'is: field.value, last }', 'is: field.value }'],
+    ['⌘Z breaks a letter that is being put together', 'event.isComposing || ', ''],
+  ]),
+  ...plant('fields', 'desk/editing.js', [
+    ['Undo in the menu goes on into the page', "canUndo: fields.can(field, 'undo')", "canUndo: document.queryCommandEnabled('undo')"],
+  ]),
+  ...plant('gate', 'start.js', [['undo in the password takes letters from the email', '  const fields = new Fields(window.document); // before anybody signs in, for those are fields too\n  const { store, lift, leave, others, drafts } = await open({ window, motion, theme });', '  const { store, lift, leave, others, drafts } = await open({ window, motion, theme });\n  const fields = new Fields(window.document);']]),
+  ...plant('gate', 'desk/fields.js', [['undo gives a sent password back', ' || this.at.is !== value', '']]),
+];

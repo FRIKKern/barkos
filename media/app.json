@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "BarkOS",
+  "short_name": "BarkOS",
+  "description": "A desk where people work on the same things at the same time",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101011",
+  "theme_color": "#101011",
+  "icons": [
+    { "src": "app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "app-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "app-whole-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

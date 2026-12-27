@@ -1,0 +1,30 @@
+/* What stands in front of the desk until there is one: the way in, and a word about what is being waited for. */
+.gate { position: fixed; left: 0; top: 0; z-index: 99990; display: flex; align-items: center; justify-content: center; padding-bottom: 5vh; }
+
+/* one sheet, of the same make as ⌘K */
+.card { position: relative; width: 368px; max-width: calc(100vw - 32px); border-radius: 14px; background: var(--ask); box-shadow: var(--lift); overflow: hidden; }
+.way { padding: 28px 28px 24px; }
+.card .dog { width: 20px; height: 24px; margin: 0; }
+.card h1 { font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -.03em; margin-top: 16px; }
+/* two lines high whatever it says, so what goes wrong moves nothing */
+.why { min-height: 36px; margin-top: 4px; color: var(--fg2); }
+.why.no { color: var(--fg); }
+.pair { margin-top: 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--ring); }
+.pair label { position: relative; display: flex; align-items: center; height: 40px; padding: 0 6px 0 12px; border-radius: 8px; }
+.pair label + label { box-shadow: 0 -1px 0 var(--line); }
+.pair label:focus-within { box-shadow: inset 0 0 0 1.5px var(--lit); }
+.pair span { width: 76px; flex: none; color: var(--fg2); }
+.pair input { flex: 1 1 0; min-width: 0; height: 40px; caret-color: var(--lit); user-select: text; -webkit-user-select: text; }
+.pair input::placeholder { color: var(--fg3); }
+.pair input::selection { background: var(--sel); }
+/* a browser that fills it in by itself paints the field blue, unless it is painted over */
+.pair input:-webkit-autofill { -webkit-text-fill-color: var(--fg); box-shadow: inset 0 0 0 40px var(--ask); }
+.pair .bt { box-shadow: none; color: var(--fg2); }
+.way .go { margin-top: 16px; }
+/* what this place is, said before anybody goes in, in the full light of the words above it */
+.lease { padding: 16px 28px 20px; background: var(--pane); border-top: 1px solid var(--line); }
+
+/* something is on its way: the same small light as on an agent at work */
+.alive { width: 6px; height: 6px; border-radius: 3px; background: var(--lit); flex: none; }
+.gate:not(.calm) .alive { animation: now 1.6s ease-in-out infinite alternate; }
+.gate .note { padding-right: 16px; gap: 10px; }

@@ -1,0 +1,101 @@
+/**
+ * Moving a window by its title bar, and changing its size by its edges.
+ *
+ * One to one with the hand from where the picture is, also when it is caught in flight. It stands where it is let go.
+ *
+ * @typedef {import('./frame.js').Frame} Frame
+ * @typedef {{ w: number, h: number }} Size
+ */
+
+/** The menu bar's height: no window goes above it. */
+export const TOP = 32;
+const KEEP_IN_REACH = { x: 80, y: 48 }; // px of a window that always stays on the desk
+
+/** Calls back for every move until the finger lets go, wherever it is by then. */
+function follow(event, element, { move, end }) {
+  element.setPointerCapture?.(event.pointerId);
+  const lift = (last) => {
+    if (last.type === 'pointerup') move(last);
+    element.removeEventListener('pointermove', move);
+    element.removeEventListener('pointerup', lift);
+    element.removeEventListener('pointercancel', lift);
+    end();
+  };
+  element.addEventListener('pointermove', move);
+  element.addEventListener('pointerup', lift);
+  element.addEventListener('pointercancel', lift);
+}
+
+const between = (low, x, high) => Math.max(low, Math.min(high, x));
+
+/** @param {PointerEvent} event @param {Frame} frame @param {Size} desk @param {() => void} moved */
+export function dragWindow(event, frame, desk, moved) {
+  const { motion, place } = frame;
+  frame.x.stop();
+  frame.y.stop();
+  const { x: left, y: top } = frame.seen();
+  motion.begin('drag');
+
+  const move = ({ clientX, clientY }) => {
+    const [across, down] = [clientX - event.clientX, clientY - event.clientY];
+    if (Math.abs(across) + Math.abs(down) > 2) moved();
+    frame.x.set(between(KEEP_IN_REACH.x - place.w, left + across, desk.w - KEEP_IN_REACH.x) - place.x);
+    frame.y.set(between(TOP, top + down, desk.h - KEEP_IN_REACH.y) - place.y);
+  };
+  const end = () => {
+    frame.stay();
+    motion.end('drag');
+  };
+  follow(event, /** @type {HTMLElement} */ (event.target.closest('[data-drag]')), { move, end });
+}
+
+/**
+ * A press alone changes nothing, and a window on its way goes on. It is caught when the hand first moves.
+ * @param {PointerEvent} event @param {Frame} frame @param {Size} least @param {() => void} moved
+ */
+export function resizeWindow(event, frame, least, moved) {
+  const handle = event.target.closest('[data-edge]');
+  const edge = handle.dataset.edge;
+  const { window } = frame.motion.clock;
+  let last = event;
+  let asked = 0;
+  /** @type {import('./frame.js').Place | null} what was seen when it was caught */
+  let from = null;
+
+  const caught = () => {
+    const { place } = frame;
+    const seen = frame.seen();
+    // on its way out of the Dock it can be smaller than any window may stay
+    const whole = (side) => Math.round(Math.max(seen[side], Math.min(least[side], place[side])));
+    const now = { x: Math.round(seen.x), y: Math.round(seen.y), w: whole('w'), h: whole('h') };
+    frame.holdAt(now);
+    return now;
+  };
+  const draw = () => {
+    asked = 0;
+    from ??= caught();
+    const { x, y, w, h } = from;
+    const across = last.clientX - event.clientX;
+    const down = last.clientY - event.clientY;
+    const place = { x, y, w, h };
+    if (edge.includes('e')) place.w = Math.max(least.w, w + across);
+    if (edge.includes('s')) place.h = Math.max(least.h, h + down);
+    if (edge.includes('w')) place.w = Math.max(least.w, w - across);
+    if (edge.includes('n')) place.h = Math.max(least.h, Math.min(y + h - TOP, h - down));
+    place.x = edge.includes('w') ? x + w - place.w : x;
+    place.y = edge.includes('n') ? y + h - place.h : y;
+    frame.place = place;
+    frame.put();
+  };
+  const move = (now) => {
+    if (last === event && now.clientX === event.clientX && now.clientY === event.clientY) return;
+    last = now;
+    moved();
+    asked ||= window.requestAnimationFrame(draw); // laid out once for each picture, however fast the hand is
+  };
+  const end = () => {
+    if (asked) window.cancelAnimationFrame(asked);
+    if (last !== event) draw();
+  };
+  follow(event, handle, { move, end });
+}

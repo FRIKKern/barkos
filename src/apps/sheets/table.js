@@ -1,0 +1,81 @@
+import { hue } from '../../desk/people.js';
+import { html, icon } from '../../html.js';
+import { headline, standing, sums, waiting } from '../../launch/markets.js';
+import { number, percent } from '../../launch/words.js';
+import { cover, fortnight, status } from '../shared/stock.js';
+
+/** The markup of the table, and the order of its rows. */
+
+const LINE = 168; // px to the 100 % line
+
+/** @typedef {import('../../launch/markets.js').Market & { order: number }} Market */
+/** @typedef {{ by: string, down: boolean }} Sort */
+
+const COLUMNS = [
+  { id: 'country', name: 'Market', of: (market) => market.title, words: true },
+  { id: 'days', name: '14 days', of: (market) => market.days.at(-1) / market.orders },
+  { id: 'orders', name: 'Pre-orders', of: (market) => market.orders, right: true },
+  { id: 'stock', name: 'In stock', of: (market) => market.stock, right: true },
+  { id: 'cover', name: 'Cover', of: (market) => market.stock / market.orders },
+  { id: 'week', name: 'Ships', of: (market) => market.week, words: true },
+  { id: 'owner', name: 'Owner', of: (market, names) => names(market.owner), words: true },
+  { id: 'status', name: 'Status', of: (market) => ['ready', 'short', 'customs'].indexOf(standing(market)) },
+];
+
+/** @type {Sort} */
+export const FIRST = { by: 'orders', down: true };
+
+/** Pressed again, a column turns round. Words begin at the start of the alphabet, and numbers with the largest. @param {Sort} sort @param {string} by @returns {Sort} */
+export function sortBy(sort, by) {
+  if (sort.by === by) return { by, down: !sort.down };
+  return { by, down: !COLUMNS.find((column) => column.id === by).words };
+}
+
+/** @param {Market[]} markets @param {Sort} sort @param {(id: string) => string} names */
+export function inOrder(markets, { by, down }, names) {
+  const { of } = COLUMNS.find((column) => column.id === by);
+  const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  return [...markets].sort((a, b) => compare(of(a, names), of(b, names)) * (down ? -1 : 1) || a.order - b.order);
+}
+
+/** @param {Sort} sort */
+export const headHtml = (sort) => {
+  const heads = COLUMNS.map(({ id, name, right }) => {
+    const on = sort.by === id;
+    const arrow = on && icon(sort.down ? 'sort-down' : 'sort-up', 12);
+    const line = id === 'cover' && html`<span class="hun n">100%</span>`;
+    return html`<button class="th${right && ' r'}${on && ' on'}" data-press="none" data-sort="${id}">${right && arrow}${name}${line}${!right && arrow}</button>`;
+  });
+  return html`${heads}`;
+};
+
+/** Somebody has their cursor in this cell. @param {{ id: string, title: string } | undefined} somebody */
+export const visitorHtml = (somebody) => (somebody ? html`<span class="who" data-person="${somebody.id}" style="--c:${hue(somebody.id)}"><b>${somebody.title[0]}</b></span>` : '');
+
+/**
+ * @param {Market} market
+ * @param {{ chosen: boolean, editing: boolean, owner: string, here?: { id: string, title: string } }} how `here`: somebody has their cursor in this cell
+ */
+export function rowHtml(market, { chosen, editing, owner, here }) {
+  const hot = standing(market) !== 'ready' && ' hot';
+  const stock = editing
+    ? html`<input inputmode="numeric" value="${market.stock}" aria-label="In stock, ${market.title}">`
+    : html`<span data-stock-now>${number(market.stock)}</span>`;
+  return html`<div class="row tr${hot}${chosen && ' on'}" role="row" data-market="${market.id}"${chosen && html` aria-selected="true"`}>
+    <span class="co"><span class="code">${market.id}</span>${market.title}</span>${fortnight(market, 16)}<span class="n r">${number(market.orders)}</span>
+    <span class="n r cell" data-stock>${visitorHtml(here)}${stock}</span>${cover(market, LINE)}
+    <span class="n q">Week ${market.week}</span><span class="q">${owner}</span>${status(market)}</div>`;
+}
+
+/** @param {Market[]} markets none of which is shown */
+export const emptyHtml = (markets) => html`<div class="empty">${markets.length ? 'Every market has the stock it needs' : 'There are no markets here'}</div>`;
+
+/** The one thing the eye meets first: the sum of the gaps you see at the line. @param {Market[]} markets */
+export function summary(markets) {
+  const { orders, covered, missing, spare } = sums(markets);
+  const figure = waiting(markets).length ? missing : spare;
+  return { figure: number(figure), words: headline(markets), covered: number(covered), orders: number(orders), share: percent(orders ? covered / orders : 0) };
+}
+
+export const summaryHtml = ({ figure, words, covered, orders, share }) =>
+  html`<span class="fig" data-figure>${figure}</span><span class="say">${words}</span><span class="grow"></span><span class="tot"><b data-covered>${covered}</b> of ${orders} orders covered · <b data-share>${share}</b></span>`;

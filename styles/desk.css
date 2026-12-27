@@ -1,0 +1,128 @@
+/* The desk itself: windows, menu bar, menus, notes and Dock. */
+
+/* ---------- windows ----------
+   Every one lies over the photograph, and the front one is the brightest. Two sheets lie under the words: far away (.dn) and
+   in front (.up). Coming to the front, one takes the place of the other at once. */
+.win { transform-origin: 0 0; position: absolute; color: var(--fg); border-radius: 12px; background: var(--back); }
+.win > i { position: absolute; inset: 0; border-radius: 12px; opacity: 0; pointer-events: none; }
+.win > .dn { opacity: 1; box-shadow: var(--far); }
+.win > .up { background: var(--face); box-shadow: var(--near); border-top: 1px solid var(--edge); }
+.win.on > .dn { opacity: 0; }
+.win.on > .up { opacity: 1; }
+.win:not(.on) { --win: var(--back); }
+.win.gone { will-change: transform, opacity; }
+.clip { container-type: inline-size; position: absolute; inset: 0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+.app { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+
+.tb { height: 48px; flex: none; display: flex; align-items: center; padding: 0 var(--side, 16px); }
+.tb .title { font-weight: 500; margin-left: 4px; white-space: nowrap; }
+.tb .sub:empty { display: none; }
+.tb .sub { color: var(--fg3); margin-left: 8px; font-size: 12px; line-height: 16px; white-space: nowrap; }
+.tb .bt { margin-left: 12px; }
+.slot { display: none; }
+/* Three lights, 12 px each and 20 from one to the next, on buttons that meet and never overlap. Behind they are grey; near
+   the pointer or the keyboard all three have their colour and their sign. */
+.ctl { display: flex; margin: 0 20px 0 -3px; color: var(--sign); }
+.ctl button { width: 20px; height: 28px; display: flex; align-items: center; justify-content: center; }
+.ctl button::before { inset: 8px 4px; border-radius: 50%; background: var(--unlit); opacity: 1; }
+.ctl button::after { inset: 4px 0; border-radius: 50%; }
+.ctl button.press::before { filter: brightness(.8); }
+.ctl svg { opacity: 0; }
+.ctl:hover svg, .ctl:has(:focus-visible) svg { opacity: 1; }
+.win.on .ctl button::before, .ctl:hover button::before, .ctl:has(:focus-visible) button::before { background: var(--light); }
+.ctl [data-window-act="close"] { --light: var(--red); }
+.ctl [data-window-act="away"] { --light: var(--yellow); }
+.ctl [data-window-act="fill"] { --light: var(--green); }
+/* a window that waits is as clear as ever; only its title bar steps back */
+.win:not(.on) .title { color: var(--fg2); }
+.win:not(.on) .tb .bt { color: var(--fg2); box-shadow: inset 0 0 0 1px var(--line); }
+
+.h { position: absolute; z-index: 5; touch-action: none; }
+.h.n, .h.s { left: 10px; right: 10px; height: 7px; cursor: ns-resize; }
+.h.w, .h.e { top: 10px; bottom: 10px; width: 7px; cursor: ew-resize; }
+.h.n { top: -4px; }
+.h.s { bottom: -4px; }
+.h.w { left: -4px; }
+.h.e { right: -4px; }
+.h.nw, .h.se, .h.ne, .h.sw { width: 15px; height: 15px; }
+.h.nw { left: -5px; top: -5px; cursor: nwse-resize; }
+.h.se { right: -5px; bottom: -5px; cursor: nwse-resize; }
+.h.ne { right: -5px; top: -5px; cursor: nesw-resize; }
+.h.sw { left: -5px; bottom: -5px; cursor: nesw-resize; }
+
+/* ---------- menu bar ---------- */
+.menubar { position: absolute; left: 0; top: 0; right: 0; height: 32px; padding: 0 16px; display: flex; align-items: center; z-index: 9000; white-space: nowrap; }
+.dog { width: 14px; height: 17px; color: var(--fg); }
+.menubar > .mi:first-child { margin-left: -9px; }
+.menubar .pp { margin-right: 10px; }
+/* 24 px to the eye, 28 to the finger */
+.mi::before, .as::before, .net::before { inset: 2px 0; }
+.mi { --ground: transparent; height: 28px; padding: 0 9px; color: var(--fg2); }
+.mi:hover { color: var(--fg); }
+.mi.app-name { font-weight: 600; color: var(--fg); }
+.mi.open { color: var(--fg); }
+.mi.open::before { background: var(--on); opacity: 1; }
+.as, .lent, .net { height: 28px; padding: 0 9px; display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.as { margin-left: 10px; }
+.lent .dim, .net .dim { font-weight: 400; }
+.as::before, .lent::before, button.net::before { background: var(--on); opacity: 1; }
+.as:hover::before, .lent:hover::before, button.net:hover::before { background: var(--press); }
+/* a place that is only lent says so for as long as it is, on a ground of its own */
+.lent { color: var(--fg); margin-right: 14px; }
+.net { margin-right: 6px; }
+.ib { --ground: var(--on); width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: var(--fg2); }
+.ib:hover { color: var(--fg); }
+.clock { margin-left: 12px; font-variant-numeric: tabular-nums; }
+.clock .dim { margin-right: 8px; }
+
+/* ---------- menus ---------- */
+.menu { position: absolute; top: 32px; min-width: 224px; padding: 4px; border-radius: 10px; background: var(--menu); box-shadow: var(--lift); z-index: 9100; }
+/* over an icon in the Dock */
+.menu.above { top: auto; bottom: 82px; }
+.menu button { --ground: transparent; --ring-x: 1; --ring-y: 1; width: 100%; height: 28px; padding: 0 8px; display: flex; align-items: center; gap: 8px; text-align: left; }
+.menu button.at { background: var(--on); }
+.menu button:focus-visible::after { opacity: 0; }
+.menu button:disabled { color: var(--fg3); }
+.menu .ic { width: 16px; color: var(--fg2); }
+.menu .k { margin-left: auto; color: var(--fg3); display: flex; align-items: center; }
+.menu .says { width: 288px; padding: 6px 8px; }
+.menu hr { border: 0; height: 1px; background: var(--line); margin: 4px 8px; }
+.about { position: absolute; left: 0; right: 0; top: 0; bottom: 0; margin: auto; width: 320px; height: fit-content; padding: 32px 24px 24px; border-radius: 12px; background: var(--menu); box-shadow: var(--lift); z-index: 9100; text-align: center; }
+.about .dog { width: 40px; height: 48px; margin: 0 auto 12px; }
+.about h2 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+.about p { margin: 8px 0 0; }
+.about .ib { position: absolute; left: 8px; top: 8px; }
+
+/* ---------- what just happened, in the gap between the windows and the Dock ---------- */
+.note { position: absolute; left: 0; right: 0; bottom: 86px; width: fit-content; margin: 0 auto; height: 40px; padding: 0 6px 0 16px; border-radius: 10px; background: var(--menu); box-shadow: var(--lift); display: flex; align-items: center; gap: 14px; white-space: nowrap; z-index: 8500; }
+.note:not(:has(button)) { padding-right: 16px; }
+/* a question has the gap until it is answered, and what else is said meanwhile stands one step up */
+.note.above { bottom: 134px; }
+.note .bt + .bt { margin-left: -8px; }
+.note .bt { display: flex; align-items: center; gap: 8px; padding: 0 9px; }
+.note .k, .go .k { display: flex; align-items: center; gap: 1px; opacity: .62; font-weight: 400; }
+
+/* ---------- Dock ---------- */
+.dock { position: absolute; bottom: 12px; left: 50%; height: 64px; padding: 8px; border-radius: 18px; display: flex; gap: 8px; background: var(--dockbg); z-index: 8000; }
+.dark .dock { box-shadow: 0 0 0 1px rgba(255, 255, 255, .09), 0 16px 32px -8px rgba(0, 0, 0, .5); }
+.light .dock { box-shadow: 0 0 0 1px rgba(0, 0, 0, .07), 0 1px 2px rgba(0, 0, 0, .05), 0 12px 32px -8px rgba(0, 0, 0, .14); }
+.di { --r: 12px; width: 48px; height: 48px; }
+.di::before { display: none; }
+/* objects of matt metal with their own soft shadow, always at full strength; the mark below says which app is in front */
+.di.press img { filter: brightness(.86); }
+.di .ic { display: flex; width: 48px; height: 48px; margin-top: -3px; align-items: center; justify-content: center; transform-origin: 50% 90%; }
+.di img { display: block; }
+/* open: a dot. In front: a bar. The same two ends, drawn apart */
+.di u { position: absolute; left: 16px; bottom: -1px; width: 16px; height: 4px; opacity: 0; text-decoration: none; }
+.di u.run { opacity: .42; }
+.di u.f { opacity: 1; }
+.di u > * { position: absolute; top: 0; height: 4px; background: var(--fg); }
+.di u b { left: 6px; width: 4px; border-radius: 2px; }
+.di u i { left: 2px; width: 12px; transform: scaleX(0); }
+.di u.f b:first-child { transform: translateX(-6px); }
+.di u.f b:last-child { transform: translateX(6px); }
+.di u.f i { transform: none; }
+/* the name stands in the 26 px between the windows and the tray, on neither edge */
+.tip { position: absolute; bottom: 59px; left: -80px; right: -80px; width: fit-content; margin: 0 auto; height: 20px; padding: 0 8px; border-radius: 5px; background: var(--menu); box-shadow: var(--lift); font-size: 12px; line-height: 20px; opacity: 0; pointer-events: none; white-space: nowrap; }
+.di.named .tip, .di:focus-visible .tip { opacity: 1; }
+.dock:has(.named) .di:not(.named) .tip, .di[aria-expanded="true"] .tip { opacity: 0; }

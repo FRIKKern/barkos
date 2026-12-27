@@ -1,0 +1,153 @@
+# The shape of the code
+
+Read this first, then the file you came for. Everything is plain ES modules, and nothing is built or installed.
+
+```
+index.html ── src/main.js        chooses the content: this page's memory, or the Barkpark the server names
+                 │
+              src/start.js       reads the address, lays the desk
+   src/gate/     │   the way in to a Barkpark: signing in, and a calm wall while it waits
+   src/desk/     │   windows, Dock, menu bar, ⌘K, theme, backdrop. Knows no app by name
+   src/apps/     │   sheets, document, tasks, pictures. Each knows only its host
+   src/launch/   │   what a launch is: pure functions from content to words, numbers and changes
+   src/store/    │   the door to the content, and the pace at which the eye follows it
+   src/motion/   │   one clock, one spring, one place for every duration, the press of a finger
+   src/icons/    │   the Dock's pictures and the small line icons
+   styles/  media/  fonts/  test/  tools/
+```
+
+## Three ideas carry it
+
+**1. True at once, the picture follows.** `store.commit(change)` is true in the same frame, for everybody. What is *seen* is another thing, and it lives in one place, `src/store/pace.js`:
+
+| moment | what happens | who uses it |
+|---|---|---|
+| `clear` | the button has said what it did, the way is clear | long texts change |
+| `count` | amounts travel, once for each picture | figures, bars |
+| `near` | it lands in a moment | what will turn steps back a little |
+| `land` | the last twentieth is left: the amounts are there, and every word in the change turns **in the same picture** | everything else |
+
+An app draws from `value` (what the eye has come to) and never keeps numbers of its own. So two windows, or two browsers, can't disagree on the way. An undo turns its words at once and lets the amounts follow.
+
+**2. Everything can be turned round.** A `Value` (`src/motion/value.js`) is solved, not stepped: place and speed are known at any moment, so a movement is taken over where it is. Nothing queues, nothing locks.
+
+**3. Nothing is kept outside.** No file holds anything between calls: a class or a function is given what it needs, the window and the clock too. That is why the tests can run two whole desks beside each other and watch them follow one another.
+
+## An app
+`src/apps/index.js` lists the apps in the order they stand in the Dock. One is an object:
+
+| | |
+|---|---|
+| `id`, `name`, `icon`, `opens` | what it is called, and which kinds of file it opens |
+| `size(low)`, `least` | how large its window is at first, and how small it can be |
+| `mount(host)` | fills a window, and gives back `{ show, focus, reopen, viewed, save, writing, unmount }`, whichever it needs. `save` keeps what is half written before the window goes; `writing` is what the Edit menu can do in its words (`src/desk/editing.js`) |
+| `lines(desk)` | what it offers in ⌘K, each line with its own answer (`src/desk/lines.js`) |
+| `menu(desk, work)` | its own lines in Edit and View, there while it is in front |
+
+For now each app also knows the name of its one file (`markets`, `launch`, `still`, `tasks`); a second table needs that taken out first.
+
+`host` is all it knows of the rest:
+
+| | |
+|---|---|
+| `element`, `file`, `document` | its place, and the file it opened |
+| `watch(query, listen)` | the content at the pace of the eye: `listen({ value, truth, moment })` |
+| `content.all(type)`, `content.one(type, id)` | what is true right now, for a question asked once |
+| `commit(change)`, `undo()` | change something, and take it back |
+| `perform(button, word, change, landed)` | the same, but the button says so first |
+| `motion`, `moves`, `press` | the clock, the movements, and what a finger does |
+| `me`, `who()`, `person(id)`, `others(ids)` | you, whoever you look as, anybody, and everybody but you |
+| `here`, `at(row)` | who is here and what they have in front of them, and where in the file you are yourself |
+| `open(file, at)`, `note(text, button)`, `bar(control)` | ask the desk for something |
+| `lasting(key, make)`, `writing`, `saved(words)` | for what people write: something that outlives the window, the way to the store, and the words beside the title |
+
+Rows change places only when somebody asks for it. When a number has landed, the table takes out those that don't belong there any more and puts new ones where they belong. An order chosen while a number was on its way is put right once.
+
+## The store
+`src/store/contract.js` says what a store is, and `test/store/contract.js` proves it for each of them. They promise the same:
+
+- **One change is one thing a person did.** "Move 1,700 units" is one change and one undo, also when it touches several documents.
+- **Nobody's words are written over in silence.** A change carries the version it was made from. If somebody was there first, the two are joined, or somebody is asked.
+- **Being offline is a state, not an error.** What is done meanwhile waits, is seen to wait, and is sent once and only once.
+
+There are two of them:
+
+- **Without a server**, `memory.js` shows a change at once and sends it to a `Place`, which takes one change at a time, whole or not at all, and can say no. The first window of a browser keeps the place and the others talk to it (`lines.js`); when it closes, the next one takes over.
+- **On Barkpark**, the same store stands on another line. See [BARKPARK.md](BARKPARK.md).
+
+Which of them it is comes from how the page is served: `npm start` or `npm run trial` (`tools/serve.js`).
+
+## Menus, and taking back
+`src/desk/commands.js` says what stands in each menu, and `menus.js` how a menu behaves. The keys stay where the person was, so nothing is lost by looking in a menu. `editing.js` finds whom Undo, Cut and Paste are for: the words of a page, a field, or the desk.
+
+The browser keeps one list of what can be undone for the whole page and all its fields. `fields.js` stops when an undo has brought back what the field held when the person came to it, from the menu and from ⌘Z, so a field never takes words from the page behind. What they emptied themselves can be had back.
+
+An undo is a change that can itself be undone, so the list of changes holds redo as well (`done.js`): ⇧⌘Z undoes the last undo, until something new is done.
+
+The Dock's menus are the same ones, over an icon instead of under a title. `keys.js` has the keys that belong to the desk.
+
+## How long things take
+Never longer than on a Mac, counted to the last pixel, and what a Mac does at once has no time here: light under the pointer, a menu that opens, a window that comes to the front. Every time stands in `src/motion/tokens.js`.
+
+A window's ways go by the clock (`frame.js`): 160 ms for a new one, which comes up where it stands; 300 into and out of the Dock; and by Apple's rule when it changes size, 0.2 s for each 150 px, from 120 to 300 ms. Rows go by the spring, which takes a little longer the farther they have to go. One movement of them, with those that go and those that come, is over within 250 ms up to 600 px, and within 270 at 1400.
+
+## Light and dark
+`look.js` dresses the desk once, and `old.js` keeps the old one on top as a second desk that lets go of its light in 240 ms. It can be turned round on the way. Presses and keys go through it to the desk itself, which keeps the caret, an open menu and what is scrolled. The browser could take a picture of the old desk instead (`document.startViewTransition`), but it loses every press while it shows one, and it was no quicker.
+
+Not solved: the first change of theme after the page is opened still costs one picture of 50 to 100 ms, measured in Chrome without a graphics card. To paint each piece of the desk once in the other theme beforehand, unseen, was tried and made it no quicker.
+
+## Which window is in front, and where the keys are
+`src/desk/windows.js`. A press brings a window to the front, except on its three lights (`lights.js`) and with ⌘ on its title bar. The keys are never left in a window that has come behind: what was half written there is saved, and they go to the one that is in front now, if its app can take them.
+
+`media/app.json` says what BarkOS is as an app of its own, so Chrome can install it. ⌘W comes to us only there (`Desk.isInstalled`), and only there it stands in the menu.
+
+## The time
+`time.js` is the only clock on the wall. With `?camera=1` it stands still at the time in the content. What is done is kept with its date (`moment()`), and is said as "12:04", "yesterday 12:04" or "24 Dec" (`said()`).
+
+## What reaches you
+When somebody shares a window with you or reminds you of something, a note on your own desk says who and what, and opens it (`src/desk/told.js`). It is read from the list of what has been done, so nothing more is saved for it. An app says what else is meant for you with `tells(desk, edit)`. You are told once in each browser. Somebody without an account can't be told, and nobody can where nobody else can be: then Share and Remind say so.
+
+A question has the gap over the Dock for itself. A window that reaches down there goes in under it, and its lowest row can be covered. A note that was there gives way, and what is said meanwhile stands above it. Neither moves once it is there.
+
+## Who is here
+`src/desk/here.js` is the only place that knows. Where nobody else can be, as with `npm start`, the people in the content stand in for them. Where others can be, a face is somebody who has the desk open right now, and nobody the content speaks of is ever drawn as if they were. When it isn't known there are no faces, and nothing says that nobody is here. On a Barkpark it isn't known yet, so the faces and the cursors of others are only seen in the tests (`test/help/company.js`).
+
+## Writing
+`src/apps/document/writing/`. A page is a list of paragraphs, each a document of its own (`passage`). The desk never deletes one: what somebody takes away says `gone`. Other tools write here too, and one rule holds whatever they do: a paragraph is on this page, or it is not. See `there.js`.
+
+```
+ a key ──► hand.js ──► paper.js ──► drafts.js   every letter, at once, in this browser
+             ▲            │
+          face.js ◄───────┴──► the store        when the hand has rested 400 ms, and at least once a second
+ what others write, around the line you are on
+```
+
+| | |
+|---|---|
+| `hand.js`, `caret.js`, `letters.js` | The browser writes the letters itself, and they are read afterwards. Only splitting, joining, paste and undo are done here. Where you are is kept in letters, not in the browser's own pieces |
+| `paper.js`, `paras.js` | What has been written, what it comes from (`base`), what is on its way, and what others have done |
+| `there.js` | What the store has of the page. A paragraph that is deleted, on no page or on another one leaves the screens. What you are writing in it stays and is saved whole: in its old place if nobody else has it, or else as a new one, under an id everybody comes to (`one--2`) |
+| `tries.js` | What goes in the next save. All that is new goes together; what was refused is divided until what can't be saved stands alone. It is asked about more and more seldom, once a minute in the end, and holds back nothing but what is tied to it |
+| `merge.js` | Two people's changes put together, sentence by sentence and then word by word. If they touch, both versions stand as two paragraphs, saved at once, and one of the two people is asked |
+| `whose.js` | Whose each letter is, remembered from the moment it comes. Two people use the same words, so it can't be read out of the text afterwards |
+| `history.js` | What *you* did, step by step. ⌘Z takes your letters and nobody else's. What somebody has changed the words of is left alone, and the first ⌘Z says so. When both versions are kept, a sentence the other has changed or ended is theirs whole, also the beginning you had saved: they may have written the same, and nobody can tell. Yours goes from the paragraph it was given. Left alone is also a title, a lead or a headline where somebody was asked and kept their own words: the paragraph those had been given says `gone`, and in `from` where they went, so every desk is told |
+| `face.js` | An element for each paragraph, and the page kept still around you |
+| `places.js` | A number for where each paragraph stands, with room between them |
+| `cursors.js` | Where the others are. Their cursors lie in a layer over the words, never among them. What is told is a paragraph's id and two numbers, at most once a second; while somebody writes, their words carry their cursor along |
+
+- **A sentence from the content follows the content until somebody writes in it.** Then a passage stands over it. If they take that back, the passage says `gone` with `from: ''`, and the sentence follows again. No desk ever saves the content's own words.
+- **What you move in one stroke is saved in one go, or not at all.** A line joined to the one above is two paragraphs, and if only one were saved, the words would stand twice or nowhere. So paragraphs that changed in one stroke have the same `tie`, until nothing in them is unsaved. They are sent, refused, held back and tried again together, also after a reload. Lines that are only put in take nothing from anybody. So a long paste gets through in parts, also over a chosen word: only the line the word stood in and the one its other half has come to stand in are tied. It is taken back in parts too. Words that were cut a moment ago, and not saved as gone yet, are tied to where they went if that is a line the cut touched. Whole lines put into another line are not: if their first saves fail, they stand only on the screen of the one who pasted them until one gets through.
+- **A line both have taken away stays away.** What it says then is what was saved, and nobody saves their own words over it. If one of the two brings it back, it says that for both.
+- **The words, whether they stand and which page they are on are said together.** Otherwise somebody could write in a line that is already gone, and be told that it is saved.
+- **When the page itself is gone, the title bar says so, and never "Saved".** Its paragraphs are still saved, since that outlives the browser, and the title and the lead wait in the draft. All of it is there if the page comes back.
+- The paper goes on when its window is closed (`host.lasting`), until everything is saved.
+- An app that names the types it `writes` keeps its own undo and its own questions; ⌘Z on the desk leaves them alone.
+
+`test/letters.test.js` lets two whole desks write by chance while the net goes, pages are loaded again and saves are refused, and follows every letter to the end. `test/paper.test.js` does the same without a screen, many more times. In `test/elsewhere.test.js` other tools take their paragraphs and their page. In `test/sentences.test.js` the two use the same everyday words and take things back, and in `test/tabs.test.js` one of them has the page in two tabs. In `test/same-beginning.test.js` they begin a sentence with the same words and end it in two ways. In `test/keep-mine.test.js` one keeps their own words over the other's in the title, the lead and the headline. In `test/one-stroke.test.js` lines are joined and split while saves are refused, and after every single save the words must be saved somewhere. So they must in `test/both-away.test.js`, where the two take the same line away at the same moment, and in `test/long-paste.test.js`, where the store takes only a little at a time. In `test/half-letter.test.js` the browser itself joins two lines in the middle of a letter.
+
+## Tests
+- `test/stand-in/` is a small browser that runs the whole desk on a clock the tests own. `pen.js` is a hand on its keys: it asks, writes and tells as a browser does, and stops where a browser would have split, joined or pasted in a way of its own. It is not Chrome: it knows what is true, what is on the screen, where it stands, how much of it is seen, and when. How it looks and whether it keeps an even pace, only a real browser can say.
+- `npm run bite` plants one fault at a time, in memory only, and the tests must notice (`test/bite/faults.js`). Add the fault when you add the test.
+
+## Why apps never watch the store themselves
+They watch it through the pace. The reason is the table near the top: otherwise every app must know by itself when a word may turn. Only the writing goes straight to it: somebody's words should be there as soon as they come, and they keep a pace of their own.

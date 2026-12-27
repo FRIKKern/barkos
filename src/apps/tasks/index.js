@@ -1,0 +1,137 @@
+import { all, become, carrying, looksLike } from '../../desk/dom.js';
+import { big, go, top } from '../../desk/answer.js';
+import { draw, fill, html, icon } from '../../html.js';
+import { capital } from '../../launch/words.js';
+import { onTopOf } from '../../store/edits.js';
+import { tickedBy } from '../shared/ticked.js';
+
+/**
+ * Tasks: what is open, and what is done.
+ *
+ * A task you tick yourself travels to its new place. One that is done by something you did elsewhere is ticked where it
+ * stands, and the list is sorted when it is opened again: nothing moves that you didn't move.
+ */
+
+/** The height the seven tasks need. */
+const tall = (low) => (low ? 356 : 386);
+
+class Tasks {
+  /** @param {any} host */
+  constructor(host) {
+    this.host = host;
+    this.tasks = [];
+    /** The task that has just been ticked here. @type {string | null} */
+    this.ticked = null;
+    fill(host.element, html`<div class="list"></div>`);
+    host.watch({ type: 'task' }, (seen) => this.see(seen));
+    host.element.addEventListener('click', (event) => this.click(event));
+  }
+
+  /** @param {import('../../store/pace.js').Seen} seen */
+  see({ value, truth, moment }) {
+    this.tasks = moment === 'near' ? truth : value;
+    if (moment === 'start') return this.draw();
+    if (moment === 'near') return this.host.moves.near(this.outdated().map(({ line }) => line));
+    if (moment !== 'land') return;
+    if (this.ticked) this.move(this.ticked);
+    else this.follow();
+    this.ticked = null;
+  }
+
+  draw() {
+    const box = this.host.element.firstElementChild;
+    fill(box, html`<div class="todo">${this.listHtml()}</div>`);
+    this.list = /** @type {HTMLElement} */ (box.firstElementChild);
+  }
+
+  listHtml() {
+    const group = (name, state) => {
+      const tasks = this.tasks.filter((task) => (task.state === 'done') === (state === 'done'));
+      const head = html`<div class="gl" data-task="${state}"><span>${name}</span><span class="n">${tasks.length}</span></div>`;
+      return tasks.length > 0 && [head, ...tasks.map((task) => this.taskHtml(task))];
+    };
+    return html`${group('Open', 'open')}${group('Done', 'done')}`;
+  }
+
+  /** What is done carries the name of whoever did it, as far as anybody knows, and what is open the one it is for. */
+  taskHtml({ id, title, who, state }) {
+    const done = state === 'done';
+    const by = done && tickedBy(this.host, id);
+    const mine = (by ? by === 'you' && this.host.who() === this.host.me : this.host.isYours(who)) && ' me';
+    return html`<button class="tk1${done && ' done'}" data-task="${id}" data-name="task"><span class="ic">${icon(done ? 'task' : 'circle')}</span><span class="tx">${title}</span><span class="ow${mine}">${by ? capital(by) : this.host.nameOf(who)}</span></button>`;
+  }
+
+  /** Lines that no longer say what is so, each with what it should look like. */
+  outdated() {
+    const fresh = draw(this.host.document, html`<div>${this.listHtml()}</div>`);
+    const now = (line) => carrying(fresh, 'task', line.dataset.task);
+    return all(this.list, '[data-task]')
+      .map((line) => ({ line, now: now(line) }))
+      .filter(({ line, now }) => now && !looksLike(line, now));
+  }
+
+  /** Every line says what is true, where it stands. */
+  follow() {
+    for (const line of all(this.list, '.tk1')) if (!this.tasks.some(({ id }) => id === line.dataset.task)) line.remove(); // deleted, and there is nothing left to tick
+    const lines = this.outdated();
+    for (const { line, now } of lines) become(line, now);
+    this.host.moves.turned(lines.map(({ line }) => line));
+  }
+
+  /** @param {string} id */
+  move(id) {
+    const list = { box: this.list, rows: '[data-task]', key: (line) => line.dataset.task };
+    this.host.moves.rows.shift(list, () => fill(this.list, this.listHtml()), { name: 'task', lead: id });
+  }
+
+  click(event) {
+    const button = event.target.closest('button');
+    if (!button || !this.host.press.counts(event, button)) return;
+    const task = this.tasks.find(({ id }) => id === button.dataset.task);
+    const done = task.state === 'done';
+    this.ticked = task.id;
+    this.host.commit({ label: done ? `Open “${task.title}” again` : `Tick “${task.title}”`, edits: [onTopOf(task, { state: done ? 'open' : 'done' })] });
+  }
+}
+
+/** One has ticked what the other has opened. @param {any} desk @param {import('../../desk/clash.js').Met} met */
+function met(desk, { type, id, field, mine, theirs, who, isUndo, again }) {
+  if (type !== 'task' || field !== 'state' || mine === theirs) return;
+  return {
+    says: `${who} ${theirs === 'done' ? 'ticked' : 'opened'} “${desk.content.one('task', id).title}” ${isUndo ? `after you. Undo would ${mine === 'done' ? 'tick it' : 'open it'} again.` : 'while you did the opposite.'}`,
+    choices: [{ text: 'Leave it so' }, { text: mine === 'done' ? 'Tick it' : 'Open it', run: again }],
+  };
+}
+
+/** @param {any} desk @returns {import('../../desk/lines.js').Line[]} */
+function lines(desk) {
+  const file = desk.content.one('file', 'tasks');
+  if (!file) return [];
+  const tasks = desk.content.all('task');
+  const answer = () => [
+    top('Tasks'),
+    big(tasks.filter((task) => task.state !== 'done').length, 'open'),
+    go('enter', 'Open Tasks', { soft: true }),
+  ];
+  return [{ group: 'Files', order: file.order, title: file.title, about: `${tasks.length} tasks`, icon: 'task', first: true, answer, enter: () => desk.open(file.id) }];
+}
+
+export const tasks = {
+  id: 'tasks',
+  name: 'Tasks',
+  icon: 'tasks',
+  mark: 'task',
+  opens: ['tasks'],
+  size: (low) => [400, tall(low)],
+  least: { w: 320, h: 240 },
+  lines,
+  met,
+  mount(host) {
+    const list = new Tasks(host);
+    return {
+      reopen: () => list.draw(),
+      viewed: () => list.follow(),
+      unmount: () => host.stop(),
+    };
+  },
+};

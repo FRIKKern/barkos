@@ -1,0 +1,82 @@
+import { apps } from './apps/index.js';
+import { Desk } from './desk/desk.js';
+import { Fields } from './desk/fields.js';
+import { createMotion } from './motion/motion.js';
+import { layOut } from './scenes.js';
+
+/** What the desk is made of. */
+export const TYPES = ['workspace', 'market', 'file', 'person', 'task', 'decision', 'picture', 'page', 'passage'];
+
+/**
+ * @typedef {{ window: Window & typeof globalThis, motion: import('./motion/motion.js').Motion, theme: import('./desk/look.js').Theme }} Room
+ * @typedef {object} Opened
+ * @property {import('./store/contract.js').Store} store
+ * @property {() => void} [lift] takes away what stands in front of the desk, once it is ready
+ * @property {() => void} [leave] signs out
+ * @property {boolean} [others] whether others than you can be here
+ * @property {(page: string) => import('./store/drafts.js').Drafts} [drafts] keeps in this browser what has been written and not saved
+ */
+
+/**
+ * Lays the desk. Everything it needs from the outside is given to it, so a page and a test start it in the same way.
+ *
+ * The address says how: `?theme=light`, `?calm=1` for reduced motion, `?camera=1` for the camera's clock, and `#desk`,
+ * `#write`, `#beside` or `#command` for the opening scene.
+ *
+ * @param {object} options
+ * @param {Window & typeof globalThis} options.window
+ * @param {HTMLElement} options.element
+ * @param {(room: Room) => Promise<Opened>} options.open gives the store the desk stands on
+ */
+export async function start({ window, element, open }) {
+  const address = new URL(window.location.href);
+  const asks = (name) => address.searchParams.get(name);
+  const scene = address.hash.slice(1);
+  const theme = asks('theme') === 'light' ? 'light' : 'dark';
+  element.classList.add(theme); // its own quiet ground, until the store knows what stands on it
+  const motion = createMotion(window, { calm: asks('calm') === '1', camera: asks('camera') === '1' });
+  const fields = new Fields(window.document); // before anybody signs in, for those are fields too
+  const { store, lift, leave, others, drafts } = await open({ window, motion, theme });
+  const types = [...TYPES, 'change'];
+  await known(store, types);
+
+  const remember = (now) => {
+    address.searchParams.set('theme', now);
+    window.history.replaceState(null, '', address);
+  };
+  const desk = new Desk({ window, element, store, types, apps, motion, theme, fields, remember, leave, others, drafts });
+  for (const { file, ...how } of layOut(scene, desk.size)) if (desk.content.one('file', file)) desk.windows.open(file, { ...how, instantly: true });
+
+  await settled(desk);
+  lift?.();
+  if (scene === 'command') desk.palette.open('uk');
+  wake(desk);
+  return desk;
+}
+
+/** Waits until the store knows what the desk is drawn from. */
+async function known(store, types) {
+  const stops = [];
+  await Promise.all(types.map((type) => new Promise((yes) => stops.push(store.watch({ type }, ({ value }) => value !== undefined && yes(undefined))))));
+  for (const stop of stops) stop();
+}
+
+/** The words and the pictures that are seen first. */
+async function settled({ document, element, backdrop }) {
+  const faces = ['400 13px Geist', '500 13px Geist', '600 32px Geist', '400 12px "Geist Mono"'].map((face) => document.fonts.load(face));
+  const pictures = [...element.querySelectorAll('img')].map((image) => image.decode());
+  await Promise.allSettled([...faces, ...pictures, backdrop.readCopies()]);
+}
+
+/** From the second picture on, what goes on by itself may go on, and what comes next is made ready. */
+function wake(desk) {
+  const { document, element, window } = desk;
+  desk.backdrop.stale();
+  window.requestAnimationFrame(() =>
+    window.requestAnimationFrame(() => {
+      element.classList.add('awake');
+      document.documentElement.dataset.ready = '1';
+      desk.look.prepare();
+    }),
+  );
+}

@@ -1,0 +1,96 @@
+/**
+ * Undo, Redo, Cut, Copy, Paste and Select All, for whatever the person is in: words on a page have a way of their own, a
+ * field has the browser's, and everywhere else ⌘Z belongs to the desk.
+ *
+ * @typedef {object} Hand what can be done where the person is. Without `cut`, `paste` or `all`, that can't be done there
+ * @property {() => boolean} isHere still there, a moment later
+ * @property {boolean} canUndo
+ * @property {boolean} canRedo
+ * @property {() => void} undo
+ * @property {() => void} redo
+ * @property {boolean} hasChosen some words are chosen
+ * @property {() => boolean} [cut] whether it could
+ * @property {(words: string) => void} [paste]
+ * @property {() => void} [all]
+ */
+
+/** The field the keys belong to, if they belong to one. @param {Element | null} element */
+export const fieldOf = (element) => /** @type {HTMLInputElement | null} */ (element?.closest?.('input') ?? null);
+
+/** Whether the keys belong to words, and not to the desk. @param {Element | null} element */
+export const isWriting = (element) => Boolean(fieldOf(element)) || element?.closest?.('[contenteditable]')?.getAttribute('contenteditable') === 'true';
+
+export class Editing {
+  /** @param {import('./desk.js').Desk} desk */
+  constructor(desk) {
+    this.desk = desk;
+  }
+
+  /** @returns {Hand} */
+  hand() {
+    const { document, windows } = this.desk;
+    const field = fieldOf(document.activeElement);
+    if (field) return this.inField(field);
+    const written = windows.at(document.activeElement)?.work.writing;
+    return written?.isHere() ? written : this.onDesk();
+  }
+
+  /** @returns {Hand} */
+  onDesk() {
+    const { desk } = this;
+    const chosen = desk.window.getSelection();
+    return {
+      isHere: () => true,
+      canUndo: Boolean(desk.lastDone()),
+      canRedo: Boolean(desk.lastUndone()),
+      undo: () => desk.undo(),
+      redo: () => desk.redo(),
+      hasChosen: Boolean(chosen?.rangeCount) && !chosen.isCollapsed,
+    };
+  }
+
+  /** The browser remembers what was written in a field, so it is asked to do all of it, but not to take back more than that (fields.js). @param {HTMLInputElement} field @returns {Hand} */
+  inField(field) {
+    const { document, fields } = this.desk;
+    const does = (command, words) => document.execCommand(command, false, words);
+    return {
+      isHere: () => document.activeElement === field,
+      canUndo: fields.can(field, 'undo'),
+      canRedo: fields.can(field, 'redo'),
+      undo: () => fields.turn(field, 'undo'),
+      redo: () => fields.turn(field, 'redo'),
+      hasChosen: field.selectionStart !== field.selectionEnd,
+      cut: () => does('cut'),
+      paste: (words) => does('insertText', words),
+      all: () => field.select(),
+    };
+  }
+
+  copy() {
+    if (!this.desk.document.execCommand('copy')) this.refused('copy', 'C');
+  }
+
+  cut() {
+    if (!this.hand().cut?.()) this.refused('cut', 'X');
+  }
+
+  /** The browser may ask the person first, and what was in front of them can be gone by then. */
+  async paste() {
+    const { notes, window } = this.desk;
+    const hand = this.hand();
+    let words = '';
+    try {
+      words = await window.navigator.clipboard.readText();
+    } catch {
+      return this.refused('paste', 'V');
+    }
+    if (!words) return notes.say('There are no words to paste');
+    if (hand.isHere()) hand.paste?.(words);
+    else notes.say('Nothing was pasted: you are not where you were');
+  }
+
+  /** @param {string} what @param {string} key */
+  refused(what, key) {
+    this.desk.notes.say(`The browser doesn’t let the menu ${what}. ⌘${key} does it`);
+  }
+}

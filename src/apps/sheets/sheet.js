@@ -1,0 +1,307 @@
+import { all, carrying, focus, say } from '../../desk/dom.js';
+import { draw, fill, html } from '../../html.js';
+import { headline, waiting } from '../../launch/markets.js';
+import { number } from '../../launch/words.js';
+import { onTopOf, sameContent } from '../../store/edits.js';
+import { followStock, turning, wordsOf } from '../shared/stock.js';
+import { emptyHtml, FIRST, headHtml, inOrder, rowHtml, sortBy, summary, summaryHtml, visitorHtml } from './table.js';
+
+/**
+ * One table of markets. It holds what is chosen, how it is sorted and filtered, and which cell is being written in; every
+ * number comes from the store, at the pace of the eye.
+ *
+ * @typedef {import('./table.js').Market} Market
+ */
+export class Sheet {
+  /** @param {any} host */
+  constructor(host) {
+    this.host = host;
+    /** @type {Market[]} */
+    this.markets = [];
+    this.chosen = 'GB';
+    this.only = 'all';
+    this.sort = FIRST;
+    /** The markets that are shown, in their order. They stand still until somebody asks for another order. @type {string[]} */
+    this.ids = [];
+    /** They were picked while a number was on its way, and it may change which they are, or their order. */
+    this.isEarly = false;
+    /** @type {string | null} the market whose stock is being written */
+    this.editing = null;
+    /** @type {Market | null} that market as it was when the writing began */
+    this.began = null;
+
+    const { element, document } = host;
+    fill(element, html`<div class="sum"></div><div class="row thead"></div><div class="hr"></div><div class="rows" tabindex="0" role="grid" data-scrolls></div>`);
+    [this.sum, this.head, , this.rows] = /** @type {HTMLElement[]} */ ([...element.children]);
+    this.rows.setAttribute('aria-label', host.file.title);
+    this.filter = draw(document, html`<div class="seg" role="group" aria-label="Which markets"><button data-only="all">All<span class="n"></span></button><button data-only="late">Not ready<span class="n"></span></button></div>`);
+    host.bar(this.filter);
+
+    this.filter.addEventListener('click', (event) => this.click(event));
+    element.addEventListener('click', (event) => this.click(event));
+    element.addEventListener('pointerdown', (event) => this.touch(event));
+    element.addEventListener('dblclick', (event) => event.target.closest('[data-stock]') && this.edit(event.target.closest('.tr').dataset.market));
+    element.addEventListener('keydown', (event) => this.key(event));
+    this.elsewhere = (event) => !event.target.closest('.cell input, .mi, .menu') && this.finish(true);
+    host.watch({ type: 'market' }, (seen) => this.see(seen));
+    this.deaf = host.here.listen(() => this.showVisitors());
+  }
+
+  // ---------- drawing ----------
+
+  /** @param {import('../../store/pace.js').Seen} seen */
+  see({ value, truth, moment }) {
+    const { moves } = this.host;
+    const before = new Map(this.markets.map((market) => [market.id, market]));
+    this.markets = value;
+    if (moment === 'start') return this.draw();
+    if (moment === 'land' && this.editing && !value.some(({ id }) => id === this.editing)) this.giveUp();
+    if (moment === 'near') {
+      const rows = turning(value, truth).map((market) => this.row(market.id)).filter(Boolean);
+      return moves.near([...rows.flatMap(wordsOf), headline(value) === headline(truth) ? null : this.sum.querySelector('.say')]);
+    }
+    if (moment === 'land') this.putRight();
+    for (const market of this.markets) {
+      if (before.get(market.id) === market || this.editing === market.id) continue;
+      const row = this.row(market.id);
+      if (row) followStock(row, market, moves);
+    }
+    this.drawSums();
+  }
+
+  draw() {
+    fill(this.head, headHtml(this.sort));
+    fill(this.sum, summaryHtml(summary(this.markets)));
+    this.pick();
+    this.drawRows();
+    this.drawSums();
+  }
+
+  drawSums() {
+    const { figure, words, covered, share } = summary(this.markets);
+    say(this.sum.querySelector('[data-figure]'), figure);
+    const sentence = /** @type {HTMLElement} */ (this.sum.querySelector('.say'));
+    if (say(sentence, words)) this.host.moves.turned([sentence]);
+    say(this.sum.querySelector('[data-covered]'), covered);
+    say(this.sum.querySelector('[data-share]'), share);
+    for (const button of all(this.filter, 'button')) {
+      const on = button.dataset.only === this.only;
+      button.classList.toggle('on', on);
+      button.setAttribute('aria-pressed', String(on));
+      say(button.querySelector('.n'), String(button.dataset.only === 'all' ? this.markets.length : waiting(this.markets).length));
+    }
+  }
+
+  /** The markets that belong here by these numbers, in their order. @param {Market[]} markets */
+  wanted(markets) {
+    const names = (id) => this.host.person(id).short;
+    return inOrder(this.only === 'all' ? markets : waiting(markets), this.sort, names).map(({ id }) => id);
+  }
+
+  drawRows() {
+    const row = (market) =>
+      rowHtml(market, {
+        chosen: market.id === this.chosen,
+        editing: market.id === this.editing,
+        owner: this.host.person(market.owner).short,
+        here: this.visitor(market.id),
+      });
+    const shown = this.ids.map((id) => this.markets.find((market) => market.id === id)).filter(Boolean);
+    const half = this.field();
+    fill(this.rows, shown.length ? html`${shown.map(row)}` : emptyHtml(this.markets));
+    const field = this.field();
+    if (!half || !field) return;
+    field.value = half.value; // somebody else has changed the table, and what is half written stays as it is
+    field.focus();
+    field.setSelectionRange(half.selectionStart, half.selectionEnd);
+  }
+
+  /** Whoever is in a row. While you write a number yourself, nobody else's colour is in your way. @param {string} id */
+  visitor(id) {
+    return this.editing ? undefined : this.host.here.inFile(this.host.file).find(({ at }) => at.row === id);
+  }
+
+  showVisitors() {
+    for (const row of all(this.rows, '.tr')) {
+      const cell = row.querySelector('.cell');
+      const [old, somebody] = [cell.querySelector('.who'), this.visitor(row.dataset.market)];
+      if (old?.dataset.person === somebody?.id) continue;
+      old?.remove();
+      if (!somebody) continue;
+      const fresh = draw(this.host.document, visitorHtml(somebody));
+      cell.insertBefore(fresh, cell.firstChild);
+      this.host.moves.fade(fresh, 0, 1, this.host.moves.T.light.come);
+    }
+  }
+
+  /** Where a number is being written. */
+  field() {
+    return /** @type {HTMLInputElement | null} */ (this.rows.querySelector('input'));
+  }
+
+  /** @param {string} id */
+  row(id) {
+    return carrying(this.rows, 'market', id);
+  }
+
+  // ---------- choosing, sorting, filtering ----------
+
+  /** @param {string} id @param {boolean} [stepped] with the arrows: the ring shows where you are */
+  choose(id, stepped = false) {
+    const to = this.row(id);
+    this.chosen = id;
+    this.host.at(id);
+    this.rows.classList.toggle('quiet', !stepped);
+    for (const row of all(this.rows, '.tr')) {
+      row.classList.toggle('on', row === to);
+      if (row === to) row.setAttribute('aria-selected', 'true');
+      else row.removeAttribute('aria-selected');
+    }
+    focus(this.rows);
+    to?.scrollIntoView({ block: 'nearest' });
+  }
+
+  /** By the numbers that can be seen. */
+  pick() {
+    this.ids = this.wanted(this.markets);
+    this.isEarly = this.isBehind();
+  }
+
+  /** Whether other markets belong here, or in another order, by what is true than by what can be seen yet. */
+  isBehind() {
+    return !sameContent(this.wanted(this.markets), this.wanted(this.host.content.all('market')));
+  }
+
+  /** Somebody has asked for other rows, or for another order. @param {string} name */
+  arrange(name) {
+    this.pick();
+    this.rearrange(name);
+    this.rows.classList.add('quiet');
+    focus(this.rows);
+  }
+
+  /**
+   * The numbers have landed, and the rows are looked at once more. Those that don't belong here any more go, and new ones come in
+   * where they belong. The others keep their places, unless they got them while a number was on its way. While a number is being
+   * written, only a market that is gone goes. Wherever the keys are, they stay.
+   */
+  putRight() {
+    const right = this.wanted(this.markets);
+    let ids = this.ids.filter((id) => right.includes(id));
+    for (const id of this.editing ? [] : right.filter((one) => !this.ids.includes(one))) {
+      const next = ids.findIndex((one) => right.indexOf(one) > right.indexOf(id));
+      ids.splice(next < 0 ? ids.length : next, 0, id);
+    }
+    if (this.isEarly && !this.editing && !this.isBehind()) {
+      ids = right;
+      this.isEarly = false;
+    }
+    if (sameContent(ids, this.ids)) return;
+    this.ids = ids;
+    this.rearrange('gone');
+  }
+
+  /** Rows that stay close up; new ones come when there is room. @param {string} name */
+  rearrange(name) {
+    const { ids } = this;
+    if (ids.length && !ids.includes(this.chosen)) this.chosen = ids[0];
+    const key = (row) => row.dataset.market ?? 'empty';
+    const list = { box: this.rows, rows: '.tr, .empty', key };
+    this.host.moves.rows.change(list, (row) => !ids.includes(key(row)), () => this.drawRows(), { name });
+  }
+
+  /** @param {string} which */
+  show(which) {
+    if (this.only === which) return;
+    this.finish(true); // a press in a menu hasn't saved the number, and neither have the keys
+    this.only = which;
+    this.drawSums();
+    this.arrange('filter');
+  }
+
+  /** Every market in sight, and this one chosen. @param {string} id */
+  goTo(id) {
+    this.finish(true);
+    if (this.only !== 'all') this.show('all');
+    this.choose(id);
+  }
+
+  click(event) {
+    const button = event.target.closest('button');
+    if (!button || !this.host.press.counts(event, button)) return;
+    if (button.dataset.only) this.show(button.dataset.only);
+    if (button.dataset.sort) {
+      this.finish(true);
+      this.sort = sortBy(this.sort, button.dataset.sort);
+      fill(this.head, headHtml(this.sort));
+      this.arrange('sort');
+    }
+  }
+
+  touch(event) {
+    const row = event.target.closest('.tr');
+    if (event.button || !row || event.target.closest('input')) return;
+    this.host.motion.pressed(`row ${row.dataset.market}`);
+    this.choose(row.dataset.market);
+  }
+
+  key(event) {
+    if (event.metaKey || event.ctrlKey) return;
+    if (this.editing) {
+      if (event.key !== 'Enter' && event.key !== 'Escape') return;
+      event.preventDefault();
+      return this.finish(event.key === 'Enter');
+    }
+    if (event.key === 'Tab') return void this.rows.classList.remove('quiet');
+    if (!event.target.closest('.rows')) return;
+    const { ids } = this;
+    const at = ids.indexOf(this.chosen);
+    const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: ids.length - 1 }[event.key];
+    if (event.key === 'Enter') this.edit(this.chosen);
+    else if (to === undefined || !ids.length) return;
+    event.preventDefault();
+    const next = ids[Math.max(0, Math.min(ids.length - 1, to ?? at))];
+    if (next === this.chosen || event.key === 'Enter') return;
+    this.host.motion.pressed(event.key);
+    this.choose(next, true);
+  }
+
+  // ---------- writing a number ----------
+
+  /** @param {string} id */
+  edit(id) {
+    this.goTo(id);
+    this.began = this.host.content.one('market', id);
+    if (!this.began) return;
+    this.editing = id;
+    this.drawRows();
+    const field = this.field();
+    field.focus();
+    field.select();
+    // a press anywhere else on the desk saves it, before that press does what it was meant for
+    this.host.document.addEventListener('pointerdown', this.elsewhere, true);
+  }
+
+  /** Somebody has deleted the market while a number was being written in it. */
+  giveUp() {
+    const { title } = this.began;
+    this.finish(false);
+    this.host.note(`${title} is gone, so your number was not saved`);
+  }
+
+  /** @param {boolean} save */
+  finish(save) {
+    if (!this.editing) return;
+    const written = parseInt(this.field().value.replace(/[^\d]/g, ''), 10);
+    this.editing = null;
+    this.host.document.removeEventListener('pointerdown', this.elsewhere, true);
+    this.drawRows();
+    this.putRight(); // what waited while it was being written
+    focus(this.rows);
+    const market = this.began;
+    const stock = Math.min(99999, written);
+    if (!save || Number.isNaN(written) || stock === market.stock) return;
+    this.host.commit({ label: `Change stock in ${market.title}`, edits: [onTopOf(market, { stock })] });
+    this.host.note(`${market.title} changed from ${number(market.stock)} to ${number(stock)}`, { text: 'Undo', undo: true, run: () => this.host.undo() });
+  }
+}

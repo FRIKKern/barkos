@@ -1,0 +1,161 @@
+import { focus, say } from '../desk/dom.js';
+import { wallHtml } from '../desk/look.js';
+import { DOG } from '../desk/menubar.js';
+import { draw, html, icon } from '../html.js';
+import { Moves } from '../motion/moves.js';
+import { Press } from '../motion/press.js';
+
+/**
+ * What stands in front of the desk until there is one: the same photograph, and on it either the way in or a quiet word
+ * about what is being waited for. When the desk is ready behind it, it lets go of its light and is gone, so windows, menu
+ * bar and Dock come up together on a wall that never moved.
+ */
+
+/** ms. What is there within this needs no word about being waited for. */
+const SOON = 600;
+
+export class Gate {
+  /** @param {{ window: Window, motion: import('../motion/motion.js').Motion, theme: import('../desk/look.js').Theme, trial: import('../store/contract.js').Trial }} room */
+  constructor({ window, motion, theme, trial }) {
+    const { document } = window;
+    this.window = window;
+    this.document = document;
+    this.trial = trial;
+    this.T = motion.T;
+    this.moves = new Moves(motion);
+    this.element = draw(document, html`<div class="desk ${theme} gate">${wallHtml(theme, 'sync')}</div>`);
+    this.press = new Press(this.element, this.moves);
+    /** @type {HTMLElement | null} */
+    this.card = null;
+    /** @type {HTMLElement | null} */
+    this.word = null;
+    document.body.append(this.element);
+  }
+
+  /** @param {string} name */
+  part(name) {
+    return /** @type {any} */ (this.element.querySelector(name));
+  }
+
+  // ---------- the way in ----------
+
+  /**
+   * Asks until somebody is let in. The password is handed over and forgotten in the same breath: the field is empty before
+   * the answer comes.
+   * @template S @param {(email: string, password: string) => Promise<S>} letIn
+   * @param {string} [why] why it is asked, when it isn't the first time
+   * @returns {Promise<S>}
+   */
+  ask(letIn, why) {
+    this.quiet();
+    if (this.card) this.part('.go').replaceWith(draw(this.document, this.buttonHtml()));
+    else this.drawCard();
+    if (why) say(this.part('.why'), why);
+    focus(this.part('[name="email"]').value ? this.part('[name="password"]') : this.part('[name="email"]'));
+    return new Promise((yes) => (this.enter = () => this.tryIt(letIn, yes)));
+  }
+
+  drawCard() {
+    this.card = draw(
+      this.document,
+      html`<form class="card" aria-labelledby="gate-title">
+        <div class="way">
+          <svg class="dog" width="20" height="24" viewBox="0 0 100 120" fill="currentColor" aria-hidden="true"><path d="${DOG}"/></svg>
+          <h1 id="gate-title">Sign in to Kelvin</h1>
+          <p class="why" role="alert">Use the email and password you were given.</p>
+          <div class="pair">
+            <label><span>Email</span><input name="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nora@kelvin.example"></label>
+            <label><span>Password</span><input name="password" type="password" autocomplete="current-password"><button class="bt" type="button" data-name="show">Show</button></label>
+          </div>
+          ${this.buttonHtml()}
+        </div>
+        <p class="lease">${this.trial.says}</p>
+      </form>`,
+    );
+    this.element.append(this.card);
+    this.card.addEventListener('click', (event) => this.click(event));
+    this.card.addEventListener('submit', (event) => {
+      event.preventDefault();
+      this.enter?.();
+    });
+    this.moves.fade(this.card, 0, 1, this.T.light.open);
+  }
+
+  buttonHtml() {
+    return html`<button class="go" type="submit"><span>Sign in</span><span class="k">${icon('arrow-return', 13)}</span></button>`;
+  }
+
+  click(event) {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (!this.press.counts(event, button)) return event.preventDefault(); // let go somewhere else: nothing is sent
+    if (button.type === 'button') this.show(this.part('[name="password"]').type === 'password');
+  }
+
+  /** A password somebody else made up is easier to write when it can be seen. @param {boolean} on */
+  show(on) {
+    const field = this.part('[name="password"]');
+    field.type = on ? 'text' : 'password';
+    say(this.part('.pair button'), on ? 'Hide' : 'Show');
+    focus(field);
+  }
+
+  async tryIt(letIn, yes) {
+    const [email, password] = [this.part('[name="email"]'), this.part('[name="password"]')];
+    const empty = [email, password].find((field) => !field.value.trim());
+    if (empty) return this.no('Write both your email and your password.', empty);
+    const written = { email: email.value.trim(), password: password.value };
+    password.value = '';
+    this.show(false);
+    this.enter = undefined;
+    const words = this.part('.go').firstElementChild;
+    say(words, 'Signing in');
+    try {
+      const session = await letIn(written.email, written.password);
+      this.press.says(this.part('.go'), 'Signed in');
+      yes(session);
+    } catch (no) {
+      say(words, 'Sign in');
+      this.enter = () => this.tryIt(letIn, yes);
+      this.no(no.say ?? 'That did not work. Try again.', password);
+    }
+  }
+
+  /** What went wrong stands where it said what to do, so nothing else moves. @param {string} words @param {HTMLElement} [field] */
+  no(words, field) {
+    const why = this.part('.why');
+    say(why, words);
+    why.classList.add('no');
+    this.moves.rise(why);
+    this.press.refuse(this.part('.go'));
+    focus(field);
+  }
+
+  // ---------- waiting ----------
+
+  /** @param {string} words @param {boolean} [atOnce] */
+  waits(words, atOnce = false) {
+    this.quiet();
+    const come = () => {
+      this.word = draw(this.document, html`<div class="note" role="status"><i class="alive"></i><span>${words}</span></div>`);
+      this.element.append(this.word);
+      this.moves.fade(this.word, 0, 1, this.T.light.come);
+    };
+    if (atOnce) come();
+    else this.timer = this.window.setTimeout(come, SOON);
+  }
+
+  quiet() {
+    this.window.clearTimeout(this.timer);
+    this.word?.remove();
+    this.word = null;
+  }
+
+  /** The desk is ready behind it. */
+  lift() {
+    this.window.clearTimeout(this.timer);
+    this.element.style.pointerEvents = 'none';
+    if (this.element.contains(this.document.activeElement)) /** @type {HTMLElement} */ (this.document.activeElement).blur();
+    this.moves.fade(this.element, null, 0, this.T.light.theme, () => this.element.remove());
+  }
+}

@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { get } from 'node:http';
+import { after, test } from 'node:test';
+import { serve, TRIAL } from '../tools/serve.js';
+
+/** What the desk stands on is chosen by how it is served, never by something in the address. */
+
+const servers = [];
+after(() => servers.forEach((server) => server.close()));
+
+/** Asks as a browser would that was sent to `host`. */
+async function asker(how) {
+  const server = serve(how);
+  servers.push(server);
+  await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
+  return (path, host = `127.0.0.1:${how.port}`) =>
+    new Promise((yes, no) => {
+      get({ port: server.address().port, host: '127.0.0.1', path, headers: { host }, agent: false }, async (answer) => {
+        let text = '';
+        for await (const piece of answer) text += piece;
+        yes({ status: answer.statusCode, text, to: answer.headers.location, type: answer.headers['content-type'], size: Number(answer.headers['content-length']) });
+      }).on('error', no);
+    });
+}
+const named = (text) => /<meta name="barkpark" content="([^"]+)">/.exec(text)?.[1];
+
+test('served for the trial, the page knows its Barkpark; served as usual it knows of none, whatever the address says', async () => {
+  const trial = await asker(TRIAL);
+  const page = await trial('/');
+  assert.equal(named(page.text), 'http://127.0.0.1:18400');
+  assert.equal(page.size, Buffer.byteLength(page.text), 'the whole page comes');
+  const usual = await asker({ port: 8970 });
+  assert.equal(named((await usual('/?barkpark=1&trial=1')).text), undefined);
+});
+
+test('the trial is opened on one address, whichever of its names was asked for', async () => {
+  const ask = await asker(TRIAL);
+  const { status, to } = await ask('/?theme=light', 'localhost:18960');
+  assert.equal(status, 302);
+  assert.equal(to, 'http://127.0.0.1:18960/?theme=light');
+});
+
+test('no question stops the server, however strange', async () => {
+  for (const how of [TRIAL, { port: 8970 }]) {
+    const ask = await asker(how);
+    for (const path of ['/%', '//', '///', '/%E0%A4%A', '/src/%00.js', `/src/${'a'.repeat(5000)}.js`, '/src/main.js/x.js', '/src', '/src/..%2f..%2f..%2fhosts.js'])
+      assert.ok([400, 404].includes((await ask(path)).status), path.slice(0, 40));
+    assert.equal((await ask('/')).status, 200, 'and it lives on');
+  }
+});
+
+test('a file that goes away while it is read isn’t here, and the server lives on', async () => {
+  const read = async (file) => {
+    if (file.endsWith('main.js')) throw Object.assign(new Error('gone'), { code: 'ENOENT' });
+    return Buffer.from('<head></head>');
+  };
+  const ask = await asker({ port: 8970, read });
+  assert.equal((await ask('/src/main.js')).status, 404);
+  assert.equal((await ask('/')).status, 200);
+});
+
+test('Chrome is told what BarkOS is as an app of its own, and every picture of it is there', async () => {
+  const ask = await asker({ port: 8970 });
+  const [, where] = /<link rel="manifest" href="([^"]+)">/.exec((await ask('/')).text);
+  const { type, text } = await ask(`/${where}`);
+  assert.match(type, /^application\/manifest\+json/);
+  const app = JSON.parse(text);
+  assert.deepEqual([app.name, app.display, app.start_url], ['BarkOS', 'standalone', '/']);
+  assert.ok(['192x192', '512x512'].every((size) => app.icons.some(({ sizes }) => sizes === size)), 'without these two Chrome doesn’t offer it');
+  for (const { src, sizes } of app.icons) {
+    const picture = readFileSync(new URL(`../media/${src}`, import.meta.url));
+    assert.equal(`${picture.readUInt32BE(16)}x${picture.readUInt32BE(20)}`, sizes, src);
+    assert.equal((await ask(`/media/${src}`)).type, 'image/png');
+  }
+});
+
+test('the desk’s own files are served, and nothing else in the folder', async () => {
+  const ask = await asker({ port: 8970 });
+  assert.match((await ask('/src/main.js')).type, /^text\/javascript/);
+  assert.equal((await ask('/media/desk-dark-480.jpg')).type, 'image/jpeg');
+  for (const path of ['/.git/config', '/src/../package.json', '/package.json', '/tools/serve.js', '/docs/SHAPE.md', '/test/gate.test.js', '/src/%2e%2e/tools/serve.js', '/..%2f..%2fetc/passwd'])
+    assert.equal((await ask(path)).status, 404, path);
+});

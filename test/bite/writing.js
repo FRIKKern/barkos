@@ -1,0 +1,221 @@
+/** Faults in how people write together. The rest of them, and what they are, in faults.js. */
+
+/** @param {(tests: string, file: string, list: [string, string, string][]) => import('./faults.js').Fault[]} plant */
+export const writing = (plant) => [
+  // ---------- writing that stays ----------
+  ...plant('merge', 'apps/document/writing/merge.js', [
+    ['two changes side by side are put together as if nobody had met', 'a.at <= b.end && b.at <= a.end', 'a.at < b.end && b.at < a.end'],
+    ['sentences with the same words are taken for each other', 'if (isOne || a.length * b.length < 2 ||', 'if (true ||'],
+    ['one sentence that has become two is taken for another', 'const WAYS = [[1, 1], [1, 2], [2, 1], ', 'const WAYS = [[1, 1], '],
+    ['what both have written stands twice', 'const ground = withBoth(base, theirs, mine);', 'const ground = { base, both: [] };'],
+  ]),
+  ...plant('paper', 'apps/document/writing/paper.js', [
+    ['words lost with the window, since nothing was kept', '    this.keep();\n    this.unsavedSince', '    this.unsavedSince'],
+    ['theirs is written over when we meet', 'else if (theirs) this.part(para, base, theirs);', ''],
+    ['a refused save is never tried again', 'if (ms < Infinity) this.later(ms);', 'if (ms <= 0) this.later(ms);'],
+    ['“Saved” before anybody has said yes', 'return !this.sent.length && !this.unsaved().length;', 'return !this.unsaved().length;'],
+    ['a line somebody writes in goes when the other takes it away', 'para.gone = gone && !isWritten;', 'para.gone = gone;'],
+    ['a line taken back while it was on its way comes back after a reload', 'isChanged(para) || !isAsSent(para)', 'isChanged(para)'],
+    ['a draft is left lying when there is nothing more to save', '    if (isNews && !this.sent.length) this.keep();', '    if (isNews && !this.sent.length && this.unsaved().length) this.keep();'],
+  ]),
+  ...plant('paper', 'apps/document/writing/history.js', [['⌘Z takes back words in a line that is gone, and nobody sees it', 'isShown && isChanged))) return', 'isChanged))) return']]),
+  ...plant('writing', 'apps/document/writing/face.js', [['with the line taken away, the caret stands nowhere', ' : this.hand.caret.nearest(theirs);', ' : null;']]),
+  ...plant('paper', 'apps/document/writing/places.js', [['new lines run out of room', 'const gap = Math.min(step, (high - low) / (n + 1));', 'const gap = step;']]),
+  ...plant('writing', 'apps/document/writing/paper.js', [
+    ['a letter made of several keys is disturbed', 'this.isOnItsWay(doc.id) || this.composing === doc.id', 'this.isOnItsWay(doc.id)'],
+    ['the others wait longer than a second', 'const REST = 400;', 'const REST = 1400;'],
+  ]),
+  ...plant('in-step', 'apps/document/page.js', [['a page on its way out takes in the news, and the new one never says it', 'if (paper.view !== this.face) return undefined;', '']]),
+  ...plant('in-step', 'apps/document/writing/paper.js', [['opened again before it has quite closed, the page is deaf, and writes over the others', 'if (this.view === view) this.view = nobody;', 'this.view = nobody;']]),
+  ...plant('in-step', 'apps/document/writing/face.js', [['their words go when we clash in the middle of a letter', '      this.hand.drawn.delete(theirs.id);', '      ']]),
+  ...plant('in-step', 'apps/document/writing/hand.js', [['old words on the screen are taken for new ones, over what the other wrote', 'const was = para && (this.drawn.get(para.id) ?? para.text);', 'const was = para?.text;']]),
+  ...plant('writing', 'apps/document/writing/paras.js', [
+    ['an empty line is left where the headline was', "para.gone = para.id !== 'title';", "para.gone = para.type !== 'page';"],
+    ['an emptied headline stays when you have moved on', 'if (!para.base.text) para.base.gone = true;', 'para.gone = false;'],
+    ['a paragraph that only claims to be the content’s takes your words with it', 'isFree && this.content.has(id) && text === this.content.get(id)', 'text === (this.content.get(id) ?? text)'],
+  ]),
+  ...plant('writing', 'apps/document/writing/caret.js', [
+    ['the caret is lost when theirs comes in', 'this.place(wanted[0], wanted[1]);', '{}'],
+    ['pressed three times, the next paragraph goes too', 'end: this.wholeLines(start, end)', 'end'],
+  ]),
+  ...plant('chosen', 'apps/document/writing/places.js', [['words chosen in one line are read backwards, and what is pasted over them doubles them', 'Number(a.id > b.id)', '1']]),
+  ...plant('chosen', 'apps/document/writing/paras.js', [['a new line over the first words leaves them standing', '      start.para.text = tail;\n', '']]),
+  ...plant('chosen', 'apps/document/writing/hand.js', [
+    ['words let go of over the page take what is chosen', 'spot && { start: spot, end: spot }', 'undefined'],
+    ['one kind of browser can’t say where words are let go of', 'document.caretPositionFromPoint?.(x, y) ?? ', ''],
+  ]),
+  ...plant('writing', 'apps/document/writing/letters.js', [['their words are drawn anew, and the caret with them', 'if (!text || !isPlain(element) || apply(piece.data, hunks) !== text) return', 'return']]),
+  ...plant('writing', 'apps/document/writing/face.js', [
+    ['what I read moves when somebody writes between it and where I wrote', 'if (line && line.bottom > top && line.top < bottom) return', 'if (line) return'],
+    ['the line I am on moves when somebody writes above it', 'this.box.scrollTop += after - before;', '{}'],
+    ['their words stand where mine did, and mine move away', 'element.dataset.para = mine.id;', ''],
+    ['a sentence given back says what it said before', 'if (this.paper.isTheContents(para) && !this.paper.composing) return this.redraw();', ''],
+  ]),
+  ...plant('writing', 'apps/document/writing/hand.js', [
+    ['paste brings its looks along', "    on('paste', (event) => this.bringIn(event, event.clipboardData));\n", ''],
+    ['the browser splits the paragraph in its own way', "if (what === 'insertParagraph' || what === 'insertLineBreak') return", "if (what === 'insertLineBreak') return"],
+    ['written over a choice, one ⌘Z gives back all but the first letter', "this.replace(event, range, [words], what === 'insertText');", 'this.replace(event, range, [words]);'],
+    ['⌘Z in the text is left to the browser', "if (event.key.toLowerCase() === 'z') this.turn(event, !event.shiftKey);", ''],
+    ['on the way out of the page nothing is saved', "on('focusout', () => paper.save(true));", ''],
+  ]),
+  ...plant('writing', 'apps/document/writing/begin.js', [
+    ['the tab is put away, and the last words are not saved', "window.document.hidden && save()", 'undefined'],
+  ]),
+  ...plant('writing', 'desk/desk.js', [
+    ['⌘Z on the desk takes back words', ' && !this.isWriting(change));', ');'],
+    ['the page is left, and the last words are not saved', '      this.saveAll();\n      this.store.close();', '      this.store.close();'],
+  ]),
+  ...plant('keeping', 'apps/document/writing/paper.js', [
+    ['words are written into a line that is gone', '...(isWritten && { text, gone })', "...(text !== base.text && { text }), ...(gone !== base.gone && { gone })"],
+    ['it waits for the net when it is the sign-in that has ended', "this.store.state === 'stuck' ? 'locked' : 'kept'", "'kept'"],
+  ]),
+  ...plant('keeping', 'apps/document/writing/paper.js', [['a save that never got as far as the store is never tried again', '    this.keep();\n    this.goOn();', '    this.keep();\n    if (yes) this.goOn();']]),
+  ...plant('keeping', 'apps/document/writing/paper.js', [['a fault in the store, and nothing is saved ever after', "this.landed(one, false, { say: fault.message });", '']]),
+  ...plant('paper', 'apps/document/writing/paras.js', [['what somebody has saved is taken for the content’s, when it says the same', "base.rev === NEW || base.isGivenBack || text !== base.text;", 'true;']]),
+  ...plant('keeping', 'apps/document/writing/letters.js', [['a page doesn’t open with a draft that others have written in', ' || apply(piece.data, hunks) !== text', '']]),
+  ...plant('keeping', 'store/drafts.js', [['with no room left in the browser, writing stops', '      } catch {\n        return false;', '      } catch (no) {\n        throw no;']]),
+  ...plant('writing', 'apps/document/writing/paper.js', [['what a helper put on the page is drawn over', 'if (!this.composing) this.view.read();', '']]),
+  ...plant('keeping', 'store/barkpark/usable.js', [['an emptied title comes back with a name nobody has written', 'page: { title: text,', 'page: { title: name,']]),
+  ...plant('keeping', 'apps/document/page.js', [['a page without a title is silent to who can’t see it', 'written.title || host.file.title', 'written.title']]),
+  ...plant('keeping', 'desk/desk.js', [['signing out forgets the last words', '      this.saveAll();\n      leave();', '      leave();']]),
+  ...plant('letters', 'store/drafts.js', [['a page loaded again forgets what wasn’t saved', '          take(JSON.parse(text));\n', '']]),
+  ...plant('letters', 'gate/enter.js', [['nothing keeps what is written on Barkpark', 'return { store, leave, drafts, ', 'return { store, leave, ']]),
+
+  // ---------- taken back, with somebody else there ----------
+  ...plant('clash', 'apps/document/writing/history.js', [
+    ['what somebody else has changed is taken back without a word', "const can = step.shared ? 'shared' : this.can(step, isUndo);", 'const can = this.can(step, isUndo);'],
+    ['⌘Z leaves something alone, and doesn’t say why', '        step.isTold = true;\n        return { why: step.shared };', '        step.isTold = true;'],
+    ['⌘Z after a clash leaves an empty question behind', 'if (hasPart(this.runs.get(id), step)) this.follow(paras.get(id), copy);', ''],
+    ['a line is split, half of it goes, and ⌘Z takes the other half along', 'const isMoved = lost && ', 'const isMoved = false && '],
+    ['however long you write, one ⌘Z takes it all', 'isEnd(before.trimEnd()) ? null : last;', 'isEnd(before.trimEnd()) ? last : last;'],
+    ['what both have written goes when one takes it back', 'run.by.shared ??= { id, isSame: true };', ';'],
+  ]),
+  ...plant('clash', 'apps/document/writing/whose.js', [
+    ['what somebody writes beside my sentence is read as if it were in it', 'const best = all.find((one) => putIn(runs.map(copy), one, new Set())) ?? least(all);', 'const best = all[0];'],
+    ['what I took away and somebody has put back comes back twice', 'weave(runs, from, to, text, changed);\n}', '(runs.splice(to, 0, ...plain(text)), false);\n}'],
+    ['what I took away comes back in the middle of somebody’s sentence', 'if (!isEnd(end) || isAfterSpace) {', 'if (false) {'],
+    ['after a clash, what isn’t seen comes back in both versions', 'mine: runs.filter((run) => !isLeft(run)) };', 'mine: runs };'],
+  ]),
+  ...plant('clash', 'apps/document/writing/history.js', [['after a clash, what I wrote before it is no longer known as mine', 'while (moment && wordsOf(runs, moment) !== base) moment -= 1;', 'moment = 0;']]),
+  ...plant('same-beginning', 'apps/document/writing/history.js', [
+    ['they began with the same words, and her ⌘Z leaves him with only the end of his', '    leaveWhole(old, base, theirs, isOnlyPut);\n', ''],
+    ['a line she had joined to it is taken back, and stands twice', 'leaveWhole(old, base, theirs, isOnlyPut);', 'leaveWhole(old, base, theirs, () => true);'],
+    ['the beginning stays with his ending, and nobody says why', 'isMoved ? lost.id : [...this.runs.keys()].find((one) => isLeftWhole(this.runs.get(one), step));', 'isMoved ? lost.id : undefined;'],
+  ]),
+  ...plant('same-beginning', 'apps/document/writing/whose.js', [['after a clash she can’t take back a sentence he never touched', 'of bySentence(from, theirs)) {', 'of [{ at: 0, end: from.length, text: theirs }]) {']]),
+  ...plant('accents', 'apps/document/writing/hand.js', [
+    ['´ over a choice takes the block of markets along', "if (chosen && chosen.start.para !== chosen.end.para) this.replace(null, chosen, [''], true);", ''],
+    ['the browser takes a line away, and what somebody had just written in it goes too', 'text !== this.drawn.get(id);', 'false;'],
+  ]),
+  ...plant('accents', 'apps/document/writing/face.js', [['what the browser took off the page is never put back', 'elements: [this.blocks.live] },', "elements: [column.querySelector('.live')].filter(Boolean) },"]]),
+  ...plant('accents', 'apps/document/writing/paper.js', [['they emptied what I was writing in, and nobody is asked', 'else if (base) this.view.cameBack(para, true);', '']]),
+  ...plant('accents', 'apps/document/writing/whose.js', [['taken back, a line stands there twice, once as it was and once as she has changed it', 'if (!isNearly(says, text)) continue;', 'continue;']]),
+  ...plant('merge', 'apps/document/writing/whose.js', [['a word of mine that has come to stand in his sentence is taken out of it', '...mine.slice(best.end, goesOnTo(best, hunks[i + 1]))];', '];']]),
+  ...plant('merge', 'apps/document/writing/whose.js', [['a sentence comes back, and its full stop lands behind the next one', ' || !runs[to].text)) to += 1;', ')) to += 1;']]),
+  ...plant('paper', 'apps/document/writing/paper.js', [['a page that is loaded again goes on saying what the content said before', 'if (isTheContents && this.content.has(old.id)) {', 'if (false) {']]),
+  ...plant('clash', 'apps/document/writing/history.js', [['⌘Z breaks when somebody else has brought the headline back already', '(isLine || all.some(', '(step.gones.size || all.some(']]),
+  ...plant('clash', 'apps/document/writing/history.js', [
+    ['a line I made goes with what the other wrote in it', 'const isGoing = isUndo ? was && !para.text : is;', 'const isGoing = isUndo ? was : is;'],
+    ['⇧⌘Z takes a line the other has written in', 'const isWrittenIn = next && !(isUndo && was) && para.text !== text;', 'const isWrittenIn = false;'],
+  ]),
+  ...plant('keep-mine', 'apps/document/writing/paper.js', [
+    ['he keeps his words over hers, and her ⌘Z cuts them up', 'if (into && !para?.base.gone) this.history?.chosen(into);', ''],
+    ['what he chose never came to stand there, and her words are no longer hers', "if (one.into === para.id) one.into = '';", ';'],
+  ]),
+  ...plant('keep-mine', 'apps/document/writing/paras.js', [['he answers at once, and nobody hears what he chose', ' && (base.rev !== NEW || !into)) return false;', ') return false;']]),
+  ...plant('keep-mine', 'apps/document/writing/history.js', [
+    ['he regrets his choice, and the others hear that he made it', "para.into = para.gone ? into : '';", ''],
+    ['her ⇧⌘Z puts words into what he chose', 'for (const step of [...this.done, ...this.undone]) if (hasPart(this.runs.get(id) ?? [], step))', 'for (const step of this.done) if (hasPart(this.runs.get(id) ?? [], step))'],
+  ]),
+
+  // ---------- what was done in one stroke is saved in one go ----------
+  ...plant('one-stroke', 'apps/document/writing/history.js', [
+    ['a line joined to another is two things to save', 'did.some(([id, now]) => isLess(before.get(id), now))', 'false'],
+    ['cut and put back at once, and the words are gone before they are back', 'const isTied = all.some(({ tie }) => tie);', 'const isTied = false;'],
+    ['⌘Z is as many things to save as there are lines in it', '      this.since(before, step.put, true);\n', ''],
+    ['the draft doesn’t say what belongs together, and she loads the page again at once', "      paper.keep(); // the draft was written while it was being done, and didn't know yet\n", ''],
+    ['he has undone what she moved last, and her ⌘Z does nothing at all', "if (can !== 'yes') continue;", "if (can !== 'yes') return {};"],
+    ['joined by mistake and taken back, a line waits for ever for the other one', '      this.paper.loosen();', '      '],
+  ]),
+  ...plant('one-stroke', 'apps/document/writing/paras.js', [
+    ['words that went through a line are let go of on the way', ' || old.has(para.tie)) para.tie = tie;', ') para.tie = tie;'],
+    ['taken back while it is on its way, it is no longer one stroke', ' && !this.isOnItsWay(para.id)) para.tie', ') para.tie'],
+    ['she keeps her line over his, and his is gone before hers is there', 'if (left && gone) this.tie([left, gone]);', ''],
+  ]),
+  ...plant('one-stroke', 'apps/document/writing/tries.js', [
+    ['what was refused is divided in the middle of a stroke', 'const bundles = bundlesOf(unsaved);', 'const bundles = unsaved.map((para) => [para]);'],
+    ['two lines that belong together are never alone, and are asked about all the time', 'const isAlone = bundles.length === 1;', 'const isAlone = paras.length === 1;'],
+    ['joined to one that was just refused, it is asked about again at once', "return known.sort((a, b) => b.times - a.times || b.tried - a.tried)[0];", 'return known.length < bundle.length ? undefined : known[0];'],
+  ]),
+  ...plant('one-stroke', 'apps/document/writing/paper.js', [
+    ['a refusal doesn’t say what belonged together', ' tie: this.paras.get(id).tie }', ' }'],
+    ['news sets one of two free, and the other one goes on waiting', 'this.tries.free(this.tiedTo(para)) || isFree;', 'this.tries.free(para ? [para] : []) || isFree;'],
+    ['what is tied to a line another tab is saving goes before it', '.filter((bundle) => bundle.every(canGo) && isOneVersion(bundle)).flat();', '.map((bundle) => bundle.filter(canGo)).filter(isOneVersion).flat();'],
+    ['two fields in one stroke, seen in two versions, and one of them goes alone', 'bundle.every(canGo) && isOneVersion(bundle)', 'bundle.every(canGo)'],
+    ['one of the two has been saved, and what she wrote meanwhile is on its own', '      this.tries.free([para]);', "      this.tries.free([para]);\n      para.tie = '';"],
+    ['saved long ago, two lines still wait for each other', '    this.loosen();\n', ''],
+    ['we clash, and the words that were joined to mine are on their own', '    mine.tie = para.tie;', '    '],
+    ['loaded again, nothing belongs together any more', '{ ...old, base: { ...old.base } }', "{ ...old, tie: '', base: { ...old.base } }"],
+    ['two drafts are put together, and one forgets what it was tied to', 'if (left && old.tie) this.tie([left], old.tie);', ''],
+  ]),
+  ...plant('accents', 'apps/document/writing/hand.js', [['a browser that joins two lines by itself has done two things', '    this.history.since(before);\n', '']]),
+  ...plant('half-letter', 'apps/document/writing/hand.js', [['joined in the middle of a letter, two lines are two things to save', ', ...this.begun]);', ']);']]),
+  ...plant('long-paste', 'apps/document/writing/history.js', [
+    ['a long paste over a chosen word never gets through', '!put.includes(id) || (isTurn ? isMissing(text) : isTied)', 'true'],
+    ['half through, a long paste is taken back and done again at once, and the other half never gets there', '(isTurn ? isMissing(text) : isTied)', 'isTied'],
+    ['cut and put back, the line in the middle is gone before it is back', '(isTurn ? isMissing(text) : isTied)', '(isTurn && isMissing(text))'],
+    ['cut and put back once more with ⇧⌘Z, the line in the middle is gone before it is back', '(isTurn ? isMissing(text) : isTied)', '(!isTurn && isTied)'],
+    ['a paste and the cut before it are taken back, and the line in the middle is gone before it is back', 'paper.tie([...paras, ...from]);', 'paper.tie(paras);'],
+  ]),
+  ...plant('long-paste', 'apps/document/writing/paras.js', [['the rest of the line goes on its own when something is pasted into it', 'added.slice(0, -1)); //', 'added); //']]),
+
+  // ---------- both have taken the same line away ----------
+  ...plant('both-away', 'apps/document/writing/paper.js', [
+    ['a line both have taken away comes back empty', 'const isWritten = !wasGone && ', 'const isWritten = '],
+    ['he brings back a line they had both taken away, and it says what it said with her', '    if (isBack) this.showTheirs(para, text);\n    else if', '    if'],
+  ]),
+  ...plant('both-away', 'apps/document/writing/paras.js', [['what a line says with her is saved over his words, when they are both rid of it', '(base.rev !== NEW || !into)) return false;', '(base.rev === NEW ? !into : text === base.text)) return false;']]),
+
+  // ---------- several windows, and what the desk didn’t write ----------
+  ...plant('tabs', 'apps/document/writing/paper.js', [
+    ['two tabs go, and only one save is waited for', 'this.sent.push(...saves);', 'if (!this.sent.length) this.sent.push(...saves.splice(0));'],
+    ['what another window has on its way is written over blindly', '!this.unsure.has(id) && (hasPage', '(hasPage'],
+    ['words are taken for saved while another window is only trying', 'if (para && unsure.has(doc.id) && isChanged(para)) continue;', ''],
+    ['two drafts of one line stand under each other', 'old.text === here.text || (!clash && old.base.text === here.base.text);', 'old.text === here.text;'],
+    ['what she wrote in one tab goes with the line she took away in the other', 'if (isOne && isStanding) here.gone = false;', ''],
+    ['a line she has taken away in both tabs comes back', 'const isStanding = !old.gone && (', 'const isStanding = ('],
+  ]),
+  ...plant('tabs', 'apps/document/writing/there.js', [['what lies over a save on its way is taken for what is saved', '(waiting.has(keyOf(doc)) ? undefined : doc.rev);', 'doc.rev;']]),
+  ...plant('keeping', 'store/drafts.js', [
+    ['a tab takes what lies unsaved in one that is open', 'const text = lock && storage.getItem(name);', 'const text = storage.getItem(name);'],
+    ['a draft is thrown away before there was room for it anew', '          take(JSON.parse(text));\n          return', '          take(JSON.parse(text));\n          storage.removeItem(name);\n          return'],
+  ]),
+  ...plant('keeping', 'store/barkpark/keep.js', [['with a full browser nothing is saved, and nobody is heard', '    } catch {\n', '    } catch (no) {\n      throw no;\n']]),
+  ...plant('other-tools', 'apps/document/writing/there.js', [['she writes in a line that has been taken away, and it says “Saved” about nothing', '      ...this.missing(named),\n', '']]),
+  ...plant('elsewhere', 'apps/document/writing/there.js', [
+    ['a line on another page is taken back from there, or never saved here', 'taken.has(id)', 'false'],
+    ['only whoever moved it knows what it is called now', 'nameHere(rootOf(doc.id));', 'nameHere(doc.id);'],
+    ['a line that is on no page takes the place of the one that went on here', ' && !named.has(name))', ')'],
+    ['a line on no page is never brought back', '...all.filter(({ page }) => !page)]', ']'],
+    ['on a page that is gone, the second word she writes is never saved', 'page || this.isMine(name)', 'page'],
+    ['with only the file gone, “Saved” is said about what nobody can open', "for (const type of ['page', 'file']) if", "for (const type of ['page']) if"],
+  ]),
+  ...plant('elsewhere', 'apps/document/writing/paper.js', [
+    ['a page is gone, and it says “Saved”', "if (this.isTaken && (this.isSaved || this.isKept)) return 'taken';", ''],
+    ['a line is saved where it was moved to, and she is told “Saved”', 'set: { page, ...set } });', "set: { ...(base.rev === NEW && { page }), ...set } });"],
+    ['the page is back, and the title she wrote meanwhile isn’t sent', 'let isFree = this.wasTaken && !this.isTaken;', 'let isFree = false;'],
+  ]),
+  ...plant('elsewhere', 'apps/document/writing/tries.js', [
+    ['one paragraph that can’t be saved holds back all the others', 'most: Math.ceil(bundles.length / 2)', 'most: bundles.length'],
+    ['what can’t be saved is sent again all the time', ' * 2 ** Math.max(0, times - 1)', ' * 0'],
+    ['nobody is told that somebody is always first', 'one.times > (one.isClash ? PATIENCE : 0)', 'one.times > 0 && !one.isClash'],
+  ]),
+  ...plant('elsewhere', 'store/barkpark/line.js', [['an answer that leads nowhere is asked for again without end', 'edit && round <= TRIES && ', 'edit && ']]),
+  ...plant('elsewhere', 'apps/document/index.js', [['the page is gone, and nobody says where her words are', "isKept && '", "false && '"]]),
+  ...plant('writing', 'motion/rows.js', [['a new line begins its wait again each time another one comes', 'Math.max(0, (late.get(row) ?? 0) - this.motion.now())', '(late.get(row) ? 500 : 0)']]),
+  ...plant('keeping', 'store/drafts.js', [['a third tab takes what waits for room in the second', 'return old.has(name) ? forever() : undefined;', 'return undefined;']]),
+  ...plant('store/barkpark', 'store/barkpark/stream.js', [['news that came while everything was fetched is lost when the line breaks', 'while (!this.isHeld && ', 'while (']]),
+  ...plant('other-tools', 'store/barkpark/usable.js', [['one odd paragraph keeps every desk shut', "kind: oneOf('p', 'h2', 'h1'), from", "kind: or(isSaid, 'p'), from"]]),
+  ...plant('other-tools', 'apps/document/writing/paras.js', [['a paragraph with the name of the lead hides the lead', '(Object.hasOwn(OWN, id) ? `passage ${id}` : id);', 'id;']]),
+  ...plant('letters', 'motion/rows.js', [['new lines are there, and nobody can see them', 'for (const row of all()) this.forget(row);\n    change();', 'for (const row of all()) (this.forget(row), late.delete(row));\n    change();']]),
+];
