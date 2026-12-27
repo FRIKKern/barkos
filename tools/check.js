@@ -28,7 +28,7 @@ const mine = process.argv[2] ?? 'desk';
 if (!['desk', 'all', ...Object.keys(LANES)].includes(mine)) throw new Error(`There is no lane called ${mine}`);
 
 const HOMES = /^(src|styles|media|fonts|test|tools|docs)\/|^(index\.html|package\.json|README\.md|AGENTS\.md|LICENSE|\.gitignore)$/;
-const KINDS = new Set(['.js', '.css', '.html', '.md', '.json', '.jpg', '.png', '.svg', '.woff2', '.txt', '']);
+const KINDS = new Set(['.js', '.css', '.html', '.md', '.json', '.jpg', '.png', '.webp', '.svg', '.woff2', '.txt', '']);
 const CODE = new Set(['.js', '.css', '.html']);
 
 /** Names as they are: without -z, git writes a name with an å in it in a way of its own. */

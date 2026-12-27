@@ -45,9 +45,11 @@ export async function start({ window, element, open }) {
     window.history.replaceState(null, '', address);
   };
   const desk = new Desk({ window, element, store, types, apps, motion, theme, fields, remember, leave, others, drafts });
-  for (const { file, ...how } of layOut(scene, desk.size)) if (desk.content.one('file', file)) desk.windows.open(file, { ...how, instantly: true });
+  const laid = layOut(scene, desk.size);
+  for (const { file, ...how } of laid) if (desk.content.one('file', file)) desk.windows.open(file, { ...how, instantly: true });
 
   await settled(desk);
+  for (const { file, shows } of laid) if (shows) bring(desk.windows.get(file)?.frame.element, shows);
   lift?.();
   if (scene === 'command') desk.palette.open('uk');
   wake(desk);
@@ -66,6 +68,15 @@ async function settled({ document, element, backdrop }) {
   const faces = ['400 13px Geist', '500 13px Geist', '600 32px Geist', '400 12px "Geist Mono"'].map((face) => document.fonts.load(face));
   const pictures = [...element.querySelectorAll('img')].map((image) => image.decode());
   await Promise.allSettled([...faces, ...pictures, backdrop.readCopies()]);
+}
+
+/** Where there isn't room for all of it, a window is scrolled to what the scene is about. @param {HTMLElement | undefined} element @param {{ first?: string, last: string }} shows */
+function bring(element, { first, last }) {
+  const [top, end] = [first ?? last, last].map((one) => element?.querySelector(one));
+  const box = end?.closest('[data-scrolls]');
+  if (!top || !box) return;
+  const [edge, from, to] = [box, top, end].map((one) => one.getBoundingClientRect());
+  if (to.bottom > edge.bottom) box.scrollTop += first ? from.top - edge.top - 6 : to.bottom - edge.bottom + 5;
 }
 
 /** From the second picture on, what goes on by itself may go on, and what comes next is made ready. */

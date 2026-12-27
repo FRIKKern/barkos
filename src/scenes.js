@@ -5,12 +5,17 @@ import { isLow, measures } from './desk/density.js';
 /**
  * How the desk is laid when it is opened, by the name in the address: `#desk`, `#write`, `#beside`, `#command`.
  *
- * @typedef {{ file: string, place: import('./desk/frame.js').Place, density: import('./desk/density.js').Density, behind?: number }} Laid
+ * @typedef {{ file: string, place: import('./desk/frame.js').Place, density: import('./desk/density.js').Density, behind?: number, shows?: { first?: string, last: string } }} Laid
+ *   `shows`: what must be seen when there isn't room for all of it: down to `last`, with `first` at the top
  */
 
 const TOP = 32;
 const DOCK = 76;
 const STILL = 160; // px: its title bar, some of its picture and its button
+const NOTE = 126; // from the bottom of the screen to the top of what is said there: see .note
+const PAGE = 664; // so wide the table on the page has all its columns
+const HEAD = 156; // of a table: all that stands above its markets, and 5 px under the last one, so no words of the next are seen
+const WHOLE = 650; // so high a page of that width shows all it says, down to its two buttons
 
 /** @param {{ w: number, h: number }} size @returns {Laid[]} the window at the back first */
 export function layOut(scene, size) {
@@ -63,18 +68,38 @@ function tableOverPage({ w, h }) {
  * first gets what the table on it needs to show all its columns. The one beside it has fewer when it is narrow.
  */
 function pageBesideTable({ w, h }) {
+  if (w < 900 && h > w) return pageAboveTable(w, h);
   const free = h - TOP - DOCK;
   const low = isLow(h);
   const density = low ? 28 : 36;
   const gap = 16;
   const room = Math.min(696 + 824, w - 64 - gap); // so wide the page keeps its lines, and the table its bars
-  const page = Math.min(696, Math.max(Math.round(room * 0.46), Math.min(664, room - 480)));
+  const page = Math.min(696, Math.max(Math.round(room * 0.46), Math.min(PAGE, room - 480)));
   const table = room - page;
-  const high = low ? free - 28 : 777;
+  // what just happened is said right under the windows, if the page still has room for all it says and the table for every market
+  const clear = h - NOTE - 8 - (TOP + 14);
+  const high = low ? (page >= PAGE && clear >= WHOLE ? clear : free - 28) : 777;
   const x = Math.round((w - room - gap) / 2);
-  const y = TOP + Math.round((free - high) / 2);
+  const y = low ? TOP + 14 : TOP + Math.round((free - high) / 2);
   return [
     { file: 'launch', density, place: { x, y, w: page, h: high } },
     { file: 'markets', density, place: { x: x + page + gap, y, w: table, h: high } },
+  ];
+}
+
+/**
+ * The same two on a screen that is higher than it is wide, and what is said under them has room of its own. The table shows whole
+ * markets down to Italy, the seventh, and on a low phone only the last of those: the page needs room for the sentence that changes.
+ * @param {number} w @param {number} h */
+function pageAboveTable(w, h) {
+  const [side, gap, top, row] = [16, 16, TOP + 14, 28];
+  const both = h - NOTE - 8 - gap - top;
+  const rows = Math.max(1, Math.min(7, Math.floor((both * 0.6 - HEAD) / row)));
+  const page = Math.min(500, both - HEAD - rows * row);
+  const wide = Math.min(696, w - 2 * side);
+  const place = { x: Math.round((w - wide) / 2), y: top, w: wide };
+  return [
+    { file: 'launch', density: 28, shows: { first: '[data-para="headline"]', last: '[data-para="launch-stand"]' }, place: { ...place, h: page } },
+    { file: 'markets', density: 28, shows: { last: '[data-market="IT"]' }, place: { ...place, y: place.y + page + gap, h: both - page } },
   ];
 }

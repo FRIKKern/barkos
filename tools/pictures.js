@@ -4,180 +4,160 @@
  *   npm run pictures            into docs/pictures/
  *   npm run pictures -- <folder>
  *
- * It opens the desk in the Chrome you have, with no window, a profile of its own and no way out but to 127.0.0.1, and does
- * with the mouse and the keys what a person would. CHROME=/path names another browser.
+ * It opens the desk in the Chrome you have, and does with the mouse and the keys what a person would. A film is the same thing
+ * photographed on the desk's own clock, 40 pictures a second, so what moves goes at the speed the desk has. The pace of the keys is ours.
  */
-import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { begin, wait } from './pictures/browser.js';
+import { NAMES, PLACES, SAID, SEEN } from './pictures/names.js';
+import { film } from './pictures/webp.js';
 import { serve } from './serve.js';
 
-const PLACES = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'];
-const HOW = ['--headless=new', '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-background-networking', '--disable-sync', '--hide-scrollbars', '--disable-dev-shm-usage', '--force-color-profile=srgb', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'];
-const LONGEST = 20_000; // ms for a page to be ready
-const [WIDTH, HEIGHT] = [1600, 1000];
 const HEAVIEST = 1_000_000; // bytes, as in check.js
+const STEP = 25; // ms from one picture to the next while something moves
+const MOVES = 700; // ms until everything has come to rest
 
-/** What must stand there before a picture is taken. If a word is missing, the README would say what isn't so. */
-const WORDS = {
-  '.win.document': ['Twelve of fourteen markets have the stock they need.', '2 not ready'],
-  '.win.sheets': ['3,821', 'units missing in two markets'],
-  '.win.sheets [data-market="IT"]': ['2,900', '100%', 'Ready'],
-  '.note': ['Italy changed from 2,400 to 2,900', 'Undo'],
-};
-const wait = (ms) => new Promise((go) => setTimeout(go, ms));
+/**
+ * Wide for a page, and narrow for a phone, where only the two windows are in the picture.
+ */
+const SHAPES = [
+  { name: '', size: { width: 1280, height: 840, sharp: 1.5 } },
+  { name: '-narrow', size: { width: 480, height: 1040, sharp: 2 }, clip: { x: 0, y: 36, width: 480, height: 928 } },
+];
 
-/** Starts the browser. @returns {Promise<{ address: string, stop(): Promise<void> }>} */
-async function begin() {
-  const program = process.env.CHROME ?? PLACES.find(existsSync);
-  if (!program) throw new Error('Chrome isn’t where it usually is. CHROME=/path npm run pictures');
-  const profile = mkdtempSync(join(tmpdir(), 'barkos-pictures-'));
-  const chrome = spawn(program, [...HOW, `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
-  const address = await new Promise((yes, no) => {
-    let said = '';
-    chrome.on('error', no);
-    chrome.on('exit', (code) => no(new Error(`Chrome stopped with ${code}: ${said.slice(-400)}`)));
-    chrome.stderr.on('data', (text) => {
-      said += text;
-      const [found] = /ws:\/\/\S+/.exec(said) ?? [];
-      if (found) yes(found);
-    });
-  });
-  const stop = async () => {
-    const ended = new Promise((yes) => chrome.on('exit', yes));
-    chrome.kill();
-    await ended;
-    rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
-  };
-  return { address, stop };
-}
+const ITALY = '.win.sheets [data-market="IT"]';
+/** What must stand there. If a word is missing, the README would say what isn't so. */
+const BEFORE = { '.win.document': ['Eleven of fourteen markets have the stock they need.', '3 not ready'], '.win.sheets': ['4,314', 'units missing in three markets'], [ITALY]: ['2,400', 'Short'] };
+const AFTER = { '.win.document': ['Twelve of fourteen markets have the stock they need.', '2 not ready'], '.win.sheets': ['3,821', 'units missing in two markets'], [ITALY]: ['Ready'], '.note': ['Italy changed from 2,400 to 2,900', 'Undo'] };
 
-/** One line to the browser. @param {string} address */
-async function talk(address) {
-  const socket = new WebSocket(address);
-  await new Promise((yes, no) => Object.assign(socket, { onopen: yes, onerror: no }));
-  let count = 0;
-  const waiting = new Map();
-  socket.onmessage = ({ data }) => {
-    const { id, result, error } = JSON.parse(data);
-    if (!waiting.has(id)) return;
-    const { yes, no } = waiting.get(id);
-    waiting.delete(id);
-    if (error) no(new Error(error.message));
-    else yes(result);
-  };
-  return (method, params = {}, sessionId = undefined) =>
-    new Promise((yes, no) => {
-      waiting.set((count += 1), { yes, no });
-      socket.send(JSON.stringify({ id: count, method, params, sessionId }));
-    });
-}
+/** @typedef {import('./pictures/browser.js').Hand} Hand */
 
-/** A hand on one page, that does what a person can. */
-class Hand {
-  /** @param {(method: string, params?: object) => Promise<any>} tell */
-  constructor(tell) {
-    this.tell = tell;
-  }
-
-  /** @param {string} js */
-  async ask(js) {
-    const { result, exceptionDetails: no } = await this.tell('Runtime.evaluate', { expression: js, returnByValue: true });
-    if (no) throw new Error(`${js}: ${no.exception?.description ?? no.text}`);
-    return result.value;
-  }
-
-  /** @param {string} js @param {string} what */
-  async until(js, what) {
-    for (const from = Date.now(); Date.now() - from < LONGEST; await wait(100)) if (await this.ask(js)) return;
-    throw new Error(`it never happened: ${what}`);
-  }
-
-  mouse(type, [x, y], count) {
-    return this.tell('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: count });
-  }
-
-  /** The middle of what is seen. @param {string} selector */
-  async at(selector) {
-    const box = await this.ask(`(() => { const r = document.querySelector(${JSON.stringify(selector)})?.getBoundingClientRect(); return r && [r.x, r.y, r.width, r.height]; })()`);
-    if (!box) throw new Error(`there is no ${selector}`);
-    return [box[0] + box[2] / 2, box[1] + box[3] / 2];
-  }
-
-  move([x, y]) {
-    return this.tell('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
-  }
-
-  /** @param {string} selector */
-  async pressTwice(selector) {
-    const place = await this.at(selector);
-    await this.move(place);
-    for (const n of [1, 2]) {
-      await this.mouse('mousePressed', place, n);
-      await this.mouse('mouseReleased', place, n);
-    }
-    await wait(400);
-  }
-
-  /** @param {string} words */
-  async write(words) {
-    for (const letter of words) {
-      await this.tell('Input.dispatchKeyEvent', { type: 'keyDown', key: letter, text: letter, unmodifiedText: letter });
-      await this.tell('Input.dispatchKeyEvent', { type: 'keyUp', key: letter });
-      await wait(20);
-    }
-  }
-
-  async enter() {
-    const key = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 };
-    await this.tell('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...key });
-    await this.tell('Input.dispatchKeyEvent', { type: 'keyUp', ...key });
-    await wait(300);
-  }
-}
-
-/** The page and the table side by side, and one number changed. The clock stands at the time in the content. @param {Hand} hand */
-async function changeANumber(hand) {
-  await hand.pressTwice('.win.sheets [data-market="IT"] [data-stock]');
-  await hand.write('2900');
-  await hand.enter();
-  await hand.move([8, HEIGHT / 2]); // nothing is lit under it
-  await wait(1200);
-  for (const [selector, words] of Object.entries(WORDS)) {
+/** @param {Hand} hand @param {Record<string, string[]>} words */
+async function mustSay(hand, words) {
+  for (const [selector, wanted] of Object.entries(words)) {
     const says = await hand.ask(`document.querySelector(${JSON.stringify(selector)})?.innerText.replace(/\\s+/g, ' ')`);
-    for (const word of words) if (!says?.includes(word)) throw new Error(`“${word}” isn’t in ${selector}, which says: ${says}`);
+    for (const word of wanted) if (!says?.includes(word)) throw new Error(`“${word}” isn’t in ${selector}, which says: ${says}`);
   }
+}
+
+/** @param {Hand} hand @param {string} when */
+async function mustBeClear(hand, when) {
+  const wrong = (await hand.ask(NAMES)) || (await hand.ask(SAID)) || (await hand.ask(SEEN));
+  if (wrong) throw new Error(`${when}: ${wrong}`);
+}
+
+/** Lets the desk's clock go on, until everything rests if nothing else is said. @param {Hand} hand @param {(ms: number) => Promise<void>} [see] @param {number} [long] ms */
+async function rest(hand, see = async () => {}, long = MOVES) {
+  for (let ms = 0; ms < long; ms += STEP) {
+    await hand.ask(`void __motion.seek(__motion.now + ${STEP})`);
+    await see(STEP);
+  }
+}
+
+/** Italy's stock is opened, 2900 is written, and Enter saves it. Nothing in the table may move for it, not even while it is written. @param {Hand} hand @param {(ms: number) => Promise<void>} [see] called with how long what is there now is seen */
+async function change(hand, see = async () => {}) {
+  const before = await hand.ask(PLACES);
+  const mustStand = async (/** @type {string} */ when) => {
+    const now = await hand.ask(PLACES);
+    if (now !== before) throw new Error(`something moved ${when}. Before: ${before}. After: ${now}`);
+  };
+  await hand.enter();
+  await mustStand('when the number was opened');
+  await see(500);
+  for (const letter of '2900') {
+    await hand.type(letter);
+    await mustStand(`when ${letter} was written`);
+    await see(130);
+  }
+  await see(300);
+  await hand.enter();
+  await rest(hand, see);
+  await mustSay(hand, AFTER);
+  await mustStand('when it was saved');
+}
+
+/** @param {Hand} hand @param {Hand} cutter @param {object} [clip] @returns {Promise<Buffer>} */
+async function takeFilm(hand, cutter, clip) {
+  /** @type {{ png: string, ms: number }[]} */
+  const seen = [];
+  const see = async (ms) => void seen.push({ png: await hand.look({ format: 'png', clip }), ms });
+  await see(1100);
+  await change(hand, see);
+  await mustBeClear(hand, 'after');
+  await see(2900);
+  const end = { png: seen.at(-1).png, ms: seen.reduce((sum, one) => sum + one.ms, 0) - 1000 };
+  // the button is pressed as slowly as a person would, so it can be seen what takes it all back
+  await hand.press('.note button', async (on) => {
+    if (on === 'over') return see(450);
+    await rest(hand, see, 100);
+    await see(200);
+  });
+  await rest(hand, see);
+  await mustSay(hand, BEFORE);
+  await mustBeClear(hand, 'after the undo');
+
+  const pictures = [];
+  for (const { png, ms } of seen) {
+    const { webp, ...place } = (await cutter.call('cut', png)) ?? {};
+    if (webp) pictures.push({ ...place, bytes: Buffer.from(webp, 'base64'), ms });
+    else pictures.at(-1).ms += ms;
+  }
+  const made = film(pictures[0], pictures);
+  const { pictures: count, ms, off } = await cutter.call('watch', made.toString('base64'), end.ms, [end.png, seen[0].png]);
+  const long = seen.reduce((sum, one) => sum + one.ms, 0);
+  // near the end it must look like the end, and not like the beginning
+  if (count !== pictures.length || ms !== long || !off || off[0] > 1 || off[0] * 2 > off[1]) throw new Error(`Chrome shows ${count} pictures in ${ms} ms, ${off} off, and not ${pictures.length} in ${long}`);
+  return made;
 }
 
 const folder = resolve(process.argv[2] ?? join(import.meta.dirname, '../docs/pictures'));
 mkdirSync(folder, { recursive: true });
+/** @type {string[]} */
+const heavy = [];
+/** @param {string} name @param {Buffer} picture */
+function keep(name, picture) {
+  if (picture.length > HEAVIEST) heavy.push(`${name} weighs ${picture.length} bytes, and ${HEAVIEST} is the most`);
+  writeFileSync(join(folder, name), picture);
+  console.log(`${name}  ${Math.round(picture.length / 1000)} kB`);
+}
+
 const server = serve({ port: 0 });
 await new Promise((yes) => server.listen(0, '127.0.0.1', () => yes(undefined)));
 const { port } = /** @type {import('node:net').AddressInfo} */ (server.address());
-const { address, stop } = await begin();
+const home = `http://127.0.0.1:${port}/`;
+const chrome = await begin();
 try {
-  const call = await talk(address);
-  for (const theme of ['light', 'dark']) {
-    const { browserContextId } = await call('Target.createBrowserContext'); // nothing from the picture before
-    const { targetId } = await call('Target.createTarget', { url: 'about:blank', browserContextId, newWindow: true });
-    const { sessionId } = await call('Target.attachToTarget', { targetId, flatten: true });
-    const hand = new Hand((method, params) => call(method, params, sessionId));
-    await hand.tell('Page.enable');
-    await hand.tell('Emulation.setFocusEmulationEnabled', { enabled: true });
-    await hand.tell('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: 2, mobile: false });
-    await hand.tell('Page.navigate', { url: `http://127.0.0.1:${port}/?theme=${theme}&camera=1#beside` });
-    await hand.until("document.documentElement.dataset.ready === '1'", 'the desk is ready');
-    await wait(600);
-    await changeANumber(hand);
-    const { data } = await hand.tell('Page.captureScreenshot', { format: 'jpeg', quality: 90 });
-    const picture = Buffer.from(data, 'base64');
-    if (picture.length > HEAVIEST) throw new Error(`the picture weighs ${picture.length} bytes, and ${HEAVIEST} is the most`);
-    writeFileSync(join(folder, `desk-${theme}.jpg`), picture);
-    console.log(`desk-${theme}.jpg  ${Math.round(picture.length / 1000)} kB`);
-    await call('Target.disposeBrowserContext', { browserContextId });
-  }
+  for (const { name, size, clip } of SHAPES)
+    for (const theme of ['light', 'dark']) {
+      const hand = await chrome.page(`${home}?theme=${theme}&camera=1#beside`, size);
+      await hand.until("document.documentElement.dataset.ready === '1'", 'the desk is ready');
+      await wait(600);
+      await hand.press(`${ITALY} .co`);
+      await hand.ask('void __motion.pause()');
+      await rest(hand);
+      await mustSay(hand, BEFORE);
+      await mustBeClear(hand, 'before');
+
+      const cutter = await chrome.page(`${home}cutting-room`); // an empty page of ours, with nothing in it
+      await cutter.ask(`${readFileSync(join(import.meta.dirname, 'pictures/cutting.js'), 'utf8')};void 0`);
+      keep(`change${name}-${theme}.webp`, await takeFilm(hand, cutter, clip));
+      await cutter.close();
+
+      // For those who want nothing to move: the same change made, and the number opened again, so the eye goes to it
+      await hand.press(`${ITALY} .co`); // the button took the keys from the table
+      await change(hand);
+      await mustBeClear(hand, 'in the still picture');
+      await hand.enter();
+      keep(`desk${name}-${theme}.jpg`, Buffer.from(await hand.look({ format: 'jpeg', quality: 90, clip }), 'base64'));
+      await hand.close();
+    }
 } finally {
+  server.closeAllConnections();
   server.close();
-  await stop();
+  await chrome.stop();
+}
+if (heavy.length) {
+  console.error(heavy.join('\n'));
+  process.exitCode = 1;
 }

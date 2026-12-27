@@ -99,6 +99,11 @@
   .row { grid-template-columns: minmax(136px, 1fr) 72px 78px; }
   .row > :nth-child(3) { display: none; }
 }
+/* narrower than a window can be made, but not than the scene on a phone (scenes.js) */
+@container (max-width: 419px) {
+  .tb, .sum { --side: 16px; }
+  .row { --cg: 12px; margin: 0 4px; }
+}
 
 /* ---------- Agility: a page ---------- */
 /* it keeps you on your line itself (writing/face.js), so the browser must not */
@@ -133,10 +138,19 @@
 @container (max-width: 663px) {
   .cap, .lr { grid-template-columns: 16px 1fr 204px 68px; }
   .cap > :nth-child(4), .lr > :nth-child(4) { display: none; }
+  /* here the marked words come to stand on the second line, and a name over them would lie on the first. It stands in the margin, on
+     the line it belongs to: nothing between it and the column has a place of its own, so it is laid out from that */
+  .col p .mk, .col p .car:has(.tag.up) { position: static; }
+  .col p .car:has(.tag.up)::before { left: auto; top: auto; margin-top: -1px; }
+  .col p .tag.up { left: 100%; top: auto; margin-left: 6px; border-radius: 4px; }
 }
 @container (max-width: 571px) {
   .cap, .lr { grid-template-columns: 16px 1fr 44px 68px; }
   .live .tk, .live .hun { display: none; }
+}
+@container (max-width: 419px) {
+  .cap, .lr { grid-template-columns: 1fr 44px 68px; column-gap: 8px; padding: 0 8px; }
+  .cap > :nth-child(1), .lr > :nth-child(1) { display: none; }
 }
 
 .mk { background: color-mix(in srgb, var(--c) 26%, transparent); position: relative; }
