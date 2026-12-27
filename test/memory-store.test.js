@@ -183,3 +183,17 @@ test('the windows of one browser follow each other, also when the first one clos
   await until(() => seen[1]() === 8000, 'the second window keeps the place now');
   for (const channel of channels.slice(1)) channel.close();
 });
+
+test('without Promise.withResolvers the writer still hears both yes and no', async (t) => {
+  const place = new Place({ docs: START });
+  const line = testLine(place);
+  const store = new MemoryStore({ line, me: PEOPLE.nora });
+  const before = Promise.withResolvers;
+  t.after(() => (Promise.withResolvers = before));
+  Promise.withResolvers = undefined;
+  const add = () => store.commit({ label: 'Move', edits: [{ type: 'market', id: 'GB', add: { stock: 100 } }] }).done;
+  await add();
+  line.refuse();
+  await assert.rejects(add(), Refusal);
+  assert.equal(stockAt(place, 'GB'), 6300);
+});

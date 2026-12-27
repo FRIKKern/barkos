@@ -42,6 +42,14 @@ export class Sheet {
     element.addEventListener('pointerdown', (event) => this.touch(event));
     element.addEventListener('dblclick', (event) => event.target.closest('[data-stock]') && this.edit(event.target.closest('.tr').dataset.market));
     element.addEventListener('keydown', (event) => this.key(event));
+    // Done on a phone leaves the keys with nobody. Let a new field or a redrawn row take them first.
+    element.addEventListener('focusout', ({ target, relatedTarget }) => {
+      if (relatedTarget || target !== this.field()) return;
+      queueMicrotask(() => {
+        if (document.hidden || document.hasFocus?.() === false) return;
+        if (document.activeElement === document.body && target === this.field()) this.finish(true);
+      });
+    });
     this.elsewhere = (event) => !event.target.closest('.cell input') && !host.keepsField(event) && this.finish(true);
     host.watch({ type: 'market' }, (seen) => this.see(seen));
     this.deaf = host.here.listen(() => this.showVisitors());
@@ -246,7 +254,7 @@ export class Sheet {
   }
 
   key(event) {
-    if (event.metaKey || event.ctrlKey) return;
+    if (event.isComposing || event.keyCode === 229 || event.metaKey || event.ctrlKey) return;
     if (this.editing) {
       if (event.key !== 'Enter' && event.key !== 'Escape') return;
       event.preventDefault();
@@ -270,6 +278,7 @@ export class Sheet {
 
   /** @param {string} id */
   edit(id) {
+    if (id === this.editing) return; // a double-click in the field selects the number
     this.goTo(id);
     this.began = this.host.content.one('market', id);
     if (!this.began) return;
@@ -292,7 +301,8 @@ export class Sheet {
   /** @param {boolean} save */
   finish(save) {
     if (!this.editing) return;
-    const written = parseInt(this.field().value.replace(/[^\d]/g, ''), 10);
+    const digits = this.field().value.replace(/[０-９]/g, (digit) => digit.normalize('NFKC'));
+    const written = parseInt(digits.replace(/[^\d]/g, ''), 10);
     this.editing = null;
     this.host.document.removeEventListener('pointerdown', this.elsewhere, true);
     this.drawRows();

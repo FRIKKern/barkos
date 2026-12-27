@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { onTopOf } from '../src/store/edits.js';
 import { open } from './stand-in/browser.js';
+import { Pen } from './stand-in/pen.js';
+import { until } from './store/looking.js';
 
 /** Launch markets: choosing, sorting, filtering, and writing a number. */
 
@@ -238,4 +240,102 @@ test('⌘Z in the field belongs to the words in it', async () => {
   b.command('z');
   b.key('Escape');
   assert.match(cell(b).textContent, /7,000/);
+});
+
+const italy = (b) => b.desk.content.one('market', 'IT').stock;
+
+test('a double-click in the number selects what is there and Escape still throws it away', async () => {
+  const b = await open();
+  writes(b, 'IT', '29');
+  const field = b.one('.rows input');
+  b.double(field);
+  assert.equal(italy(b), 2400);
+  assert.ok(field.isConnected && b.document.activeElement === field);
+  assert.equal(field.value, '29');
+  b.key('Escape');
+  await null;
+  assert.equal(italy(b), 2400);
+  assert.equal(b.store.known().length, 0);
+});
+
+for (const digits of ['2９００', '２９００'])
+  test(`all the digits of ${digits} count`, async () => {
+    const b = await open();
+    change(b, 'IT', digits);
+    assert.equal(italy(b), 2900);
+  });
+
+for (const key of ['Enter', 'Escape'])
+  test(`${key} belongs to the keyboard while a digit is being made`, async () => {
+    const b = await open();
+    writes(b, 'IT', '29');
+    const field = b.one('.rows input');
+    for (const how of [{ isComposing: true }, { keyCode: 229 }]) {
+      assert.ok(!b.press(key, how).prevented);
+      assert.ok(field.isConnected && b.document.activeElement === field);
+      assert.equal(italy(b), 2400);
+    }
+    b.write('.rows input', '2900');
+    b.key(key);
+    assert.equal(italy(b), key === 'Enter' ? 2900 : 2400);
+  });
+
+test('Done on a keypad with no Enter saves once and offers Undo', async () => {
+  const b = await open();
+  writes(b, 'IT', '2900');
+  b.one('.rows input').blur();
+  await null;
+  b.settle();
+  assert.ok(!b.has('.rows input'));
+  assert.equal(italy(b), 2900);
+  assert.equal(b.store.known().length, 1);
+  assert.match(b.text('.note'), /Italy changed from 2,400 to 2,900/);
+  b.click('.note .bt');
+  assert.equal(italy(b), 2400);
+});
+
+test('search, another window and another tab leave the number in the field', async () => {
+  const b = await open();
+  writes(b, 'IT', '29');
+  const field = b.one('.rows input');
+  b.command('k');
+  await null;
+  assert.ok(b.document.activeElement === b.one('.cmd input'));
+  b.key('Escape');
+  assert.ok(b.document.activeElement === field);
+  b.fire(field, 'focusout');
+  await null;
+  b.document.hasFocus = () => false;
+  field.blur();
+  await null;
+  field.focus();
+  b.document.hasFocus = () => true;
+  b.document.hidden = true;
+  field.blur();
+  await null;
+  b.document.hidden = false;
+  field.focus();
+  assert.ok(field.isConnected && field.value === '29');
+  b.key('Escape');
+  await null;
+  assert.equal(italy(b), 2400);
+  assert.equal(b.store.known().length, 0);
+});
+
+test('without Promise.withResolvers Italy can be changed, taken back and written about', async (t) => {
+  const b = await open('#beside');
+  const before = Promise.withResolvers;
+  t.after(() => (Promise.withResolvers = before));
+  Promise.withResolvers = undefined;
+  change(b, 'IT', '2900');
+  assert.equal(italy(b), 2900);
+  assert.match(b.text('.page'), /Twelve of fourteen/);
+  b.command('z');
+  b.settle();
+  assert.equal(italy(b), 2400);
+  assert.match(b.text('.page'), /Eleven of fourteen/);
+  new Pen(b).at('Nora recommends').type(' Today.');
+  b.run(1200);
+  await until(() => b.store.state === 'live', 'the changes to reach the place');
+  assert.ok(b.place.everything().docs.some((doc) => doc.type === 'passage' && doc.text.endsWith(' Today.')));
 });

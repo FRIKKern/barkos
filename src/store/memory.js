@@ -196,9 +196,12 @@ export class MemoryStore {
   make({ label, edits, undoes }) {
     const key = crypto.randomUUID();
     const id = undoes ? undoOf(undoes) : key;
-    const promise = Promise.withResolvers();
-    const { promise: done } = promise;
-    this.promises.set(id, { yes: promise.resolve, no: promise.reject, done });
+    let yes, no;
+    const done = new Promise((resolve, reject) => {
+      yes = resolve;
+      no = reject;
+    });
+    this.promises.set(id, { yes, no, done });
     done.catch(() => {}); // a refusal nobody asked about is shown by the desk, not thrown in its face
     this.forget(id); // an undo that was refused, and is tried again
     this.waiting.push({ id, key, label, by: this.me.id, edits, undoes, knows: this.waiting.map((one) => one.id) });

@@ -23,4 +23,20 @@ export const fields = (plant) => [
   ]),
   ...plant('gate', 'start.js', [['undo in the password takes letters from the email', '  const fields = new Fields(window.document); // before anybody signs in, for those are fields too\n  const { store, lift, leave, others, drafts, pending } = await open({ window, motion, theme });', '  const { store, lift, leave, others, drafts, pending } = await open({ window, motion, theme });\n  const fields = new Fields(window.document);']]),
   ...plant('gate', 'desk/fields.js', [['undo gives a sent password back', ' || this.at.is !== value', '']]),
+  ...plant('table', 'apps/sheets/sheet.js', [
+    ['a double-click in the field saves half a number', 'if (id === this.editing) return;', ''],
+    ['only the narrow digits count', ".replace(/[０-９]/g, (digit) => digit.normalize('NFKC'))", ''],
+    ['Enter and Escape finish the number in the middle of a digit', 'event.isComposing || ', ''],
+    ['the key that ends a composition also saves the number', 'event.keyCode === 229 || ', ''],
+    ['Done leaves the new number unsaved', 'if (relatedTarget || target !== this.field()) return;', 'return;'],
+    ['changing tabs saves a half-written number', 'document.hidden || ', ''],
+    ['changing windows saves a half-written number', ' || document.hasFocus?.() === false', ''],
+    ['search saves a half-written number', 'document.activeElement === document.body && ', ''],
+  ]),
+  ...plant('table', 'store/memory.js', [
+    ['the number disappears on Enter in a browser without Promise.withResolvers', 'let yes, no;', 'Promise.withResolvers(); let yes, no;'],
+  ]),
+  ...plant('memory-store', 'store/memory.js', [
+    ['a refusal sounds like a yes', 'no = reject;', 'no = resolve;'],
+  ]),
 ];
