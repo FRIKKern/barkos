@@ -57,14 +57,17 @@ function tableOverPage({ w, h }) {
   ];
 }
 
-/** The page and the table side by side, ending on one line: what is changed in one is seen in the other. */
+/**
+ * The page and the table side by side, ending on one line: what is changed in one is seen in the other. On a laptop the page
+ * first gets what the table on it needs to show all its columns. The one beside it has fewer when it is narrow.
+ */
 function pageBesideTable({ w, h }) {
   const free = h - TOP - DOCK;
   const low = isLow(h);
   const density = low ? 28 : 36;
   const gap = 16;
   const room = Math.min(696 + 824, w - 64 - gap); // so wide the page keeps its lines, and the table its bars
-  const page = Math.min(696, Math.round(room * 0.46));
+  const page = Math.min(696, Math.max(Math.round(room * 0.46), Math.min(664, room - 480)));
   const table = room - page;
   const high = low ? free - 28 : 777;
   const x = Math.round((w - room - gap) / 2);

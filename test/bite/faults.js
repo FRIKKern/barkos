@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fields } from './fields.js';
+import { fits } from './fits.js';
 import { mac } from './mac.js';
 import { theme } from './theme.js';
 import { writing } from './writing.js';
@@ -112,6 +113,7 @@ export const faults = [
   ...plant('windows', 'desk/windows.js', [['a smaller screen leaves windows out of reach', 'Math.max(80 - w, Math.min(x, size.w - 80))', 'x']]),
 
   ...fields(plant),
+  ...fits(plant),
 
   // ---------- light and dark ----------
   ...theme(plant),

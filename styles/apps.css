@@ -77,16 +77,25 @@
 .cell input { position: absolute; right: -8px; top: calc(50% - var(--ch) / 2); width: 72px; height: var(--ch); border-radius: 5px; padding: 0 8px; text-align: right; background: var(--win); box-shadow: 0 0 0 2px var(--lit); font-variant-numeric: tabular-nums; user-select: text; -webkit-user-select: text; }
 .empty { height: 72px; display: flex; align-items: center; justify-content: center; color: var(--fg2); }
 
-@container (max-width: 1040px) { .row { --cg: 20px; } }
-@container (max-width: 900px) {
+/* Each step begins where the columns no longer have room, so nothing is cut at any width a window can have (test/fits.test.js) */
+@container (max-width: 1079px) { .row { --cg: 20px; } }
+@container (max-width: 967px) {
   .row { grid-template-columns: minmax(136px, 1fr) 76px 72px 232px 56px 78px; }
   .row > :nth-child(2), .row > :nth-child(7), .tot { display: none; }
 }
-@container (max-width: 680px) {
+@container (max-width: 797px) {
+  .row { grid-template-columns: minmax(136px, 1fr) 76px 72px 232px 78px; }
+  .row > :nth-child(6) { display: none; }
+}
+@container (max-width: 721px) {
   .row { grid-template-columns: minmax(136px, 1fr) 76px 72px 78px; }
-  .row > :nth-child(5), .row > :nth-child(6) { display: none; }
+  .row > :nth-child(5) { display: none; }
 }
 @container (max-width: 560px) { .tb .seg { display: none; } }
+@container (max-width: 469px) {
+  .row { grid-template-columns: minmax(136px, 1fr) 72px 78px; }
+  .row > :nth-child(3) { display: none; }
+}
 
 /* ---------- Agility: a page ---------- */
 /* it keeps you on your line itself (writing/face.js), so the browser must not */
@@ -117,6 +126,15 @@
 .lr .cv { height: var(--lr, 36px); }
 .lr .cv .n { font-weight: 600; }
 .lr:first-child .m { top: -4px; }
+/* on a narrow page first the units go, then the line. The percent and the word stay */
+@container (max-width: 663px) {
+  .cap, .lr { grid-template-columns: 16px 1fr 204px 68px; }
+  .cap > :nth-child(4), .lr > :nth-child(4) { display: none; }
+}
+@container (max-width: 571px) {
+  .cap, .lr { grid-template-columns: 16px 1fr 44px 68px; }
+  .live .tk, .live .hun { display: none; }
+}
 
 .mk { background: color-mix(in srgb, var(--c) 26%, transparent); position: relative; }
 .car { position: relative; display: inline-block; width: 0; height: 18px; vertical-align: -4px; }
