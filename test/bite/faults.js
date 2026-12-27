@@ -356,13 +356,11 @@ export const faults = [
   ...plant('together', 'apps/shared/ticked.js', [['taking back what you undid makes it yours', '&& isDoing(changes, change) ', '']]),
 
   // ---------- what somebody has deleted ----------
-  ...plant('missing', 'desk/desk.js', [
-    ['an id that leads to nobody stops the window', "?? { id, title: name, short: name, role: '' }", ''],
-    ['without its workspace the desk doesn’t open', '[this.workspace = NOWHERE]', '[this.workspace]'],
-    ['a line to a file that is gone breaks', "if (!this.content.one('file', file)) return this.notes.say('That file is gone');", ''],
-  ]),
-  ...plant('missing', 'desk/lines.js', [['with nobody to look as, ⌘K breaks', '    other && {', '    {']]),
-  ...plant('missing', 'start.js', [['without one file the desk doesn’t open', "if (desk.content.one('file', file)) ", '']]),
+  ...plant('missing/work', 'desk/desk.js', [['an id that leads to nobody stops the window', "?? { id, title: name, short: name, role: '' }", '']]),
+  ...plant('missing/deleted', 'desk/desk.js', [['without its workspace the desk doesn’t open', '[this.workspace = NOWHERE]', '[this.workspace]']]),
+  ...plant('missing', 'desk/desk.js', [['a line to a file that is gone breaks', "if (!this.content.one('file', file)) return this.notes.say('That file is gone');", '']]),
+  ...plant('missing/files', 'desk/lines.js', [['with nobody to look as, ⌘K breaks', '    other && {', '    {']]),
+  ...plant('missing/deleted', 'start.js', [['without one file the desk doesn’t open', "if (desk.content.one('file', file)) ", '']]),
   ...plant('missing', 'apps/tasks/index.js', [
     ['a task that is gone can still be ticked', 'if (!this.tasks.some(({ id }) => id === line.dataset.task)) line.remove();', '{}'],
   ]),

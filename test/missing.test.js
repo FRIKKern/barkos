@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { NEEDS, usable } from '../src/store/barkpark/usable.js';
 import { kelvin } from '../src/store/kelvin.js';
 import { Place } from '../src/store/place.js';
+import { SHARES, everything, lookEverywhere, without } from './help/everywhere.js';
 import { comeIn, lend, set, until } from './help/lent.js';
 import { open } from './stand-in/browser.js';
 
@@ -10,106 +12,21 @@ import { open } from './stand-in/browser.js';
  * Something may be missing, or not be what we expect, and the desk must stand all the same. The store mends what can be
  * mended and leaves out the rest (usable.js). The desk stands on what is left: it opens, and so does every window, every
  * menu and every answer in ⌘K, and where something is missing it says so in words a person would use.
+ *
+ * The desks where one thing is wrong at a time are in test/missing/. Here is what happens while somebody is looking, and what is said.
  */
 
-const WRONG = [undefined, null, 7, -1, 99, 'something', '', {}, [null], { file: 7 }, { file: 'something' }, true, 'constructor'];
-/** What a program says when it has nothing to say. */
-const NONSENSE = /undefined|NaN|Infinity|\[object|\bnull\b/;
-const MARKETS = ['DE', 'GB']; // one the desk knows by name, and one it doesn't
-
 const stock = (b, id) => b.text(`.tr[data-market="${id}"] [data-stock-now]`);
-const passage = (id, place, text, from = '') => ({ type: 'passage', id, page: 'launch', place, kind: 'p', from, text, gone: false });
-/** Kelvin, and two paragraphs somebody has written: one of their own, and one over a sentence of the content. */
-const everything = () => [...kelvin(), passage('note', 8001000, 'A note.'), passage('launch-what', 7000000, 'We wait.', 'what')];
-const isTried = ({ type, id }) => type !== 'market' || MARKETS.includes(id);
-const without = (...gone) => everything().filter(({ type, id }) => !gone.includes(type) && !gone.includes(`${type} ${id}`));
 
-/** Every field of everything, with each wrong value in it that the store lets through. */
-function* broken() {
-  const docs = everything();
-  for (const doc of docs.filter(isTried)) {
-    const seen = new Set([JSON.stringify(usable(doc))]);
-    for (const field of Object.keys(NEEDS[doc.type]))
-      for (const value of WRONG) {
-        const shown = usable({ ...doc, [field]: value });
-        if (!shown || seen.has(JSON.stringify(shown))) continue;
-        seen.add(JSON.stringify(shown));
-        yield { what: `${doc.type} ${doc.id} with ${field} ${JSON.stringify(shown[field])}`, docs: docs.map((one) => (one === doc ? shown : one)) };
-      }
-  }
-}
-
-/** Opens everything there is to open, and gives back what was wrong with it. */
-function lookEverywhere(b) {
-  const wrong = [];
-  const look = (where, run, box = b.element) => {
-    if (wrong.length) return; // what is broken once is broken all over, and once is enough to hear of it
-    try {
-      run();
-      const seen = box.innerHTML;
-      const nonsense = seen.match(NONSENSE);
-      if (nonsense) wrong.push(`${where}: it says “${seen.slice(Math.max(0, nonsense.index - 60), nonsense.index + 30)}”`);
-    } catch (fault) {
-      wrong.push(`${where}: ${fault.message}`);
-    }
-  };
-  look('at first', () => {});
-  for (const { id, title } of b.desk.files()) look(`the window ${title}`, () => b.desk.open(id));
-  for (const { id } of b.desk.viewers) look(`seen as ${id}`, () => b.desk.viewAs(id));
-  look('seen as yourself again', () => b.desk.viewAs(b.desk.me));
-  b.settle();
-  for (const name of ['File', 'Edit', 'View', 'Window']) look(`the menu ${name}`, () => b.desk.menus.show(name));
-  b.desk.menus.show(null);
-  for (const words of ['', 'uk', 'scout', 'view', 'share', 'units', 'approve', 'tasks'])
-    look(`⌘K, “${words}”`, () => {
-      b.ask(words);
-      for (const [i] of b.all('.o').entries()) look(`⌘K, “${words}”, line ${i}`, () => b.desk.palette.choose(i), b.desk.palette.element);
-    }, b.desk.palette.element);
-  look('⌘K, left again', () => b.key('Escape'));
-  return wrong;
-}
-
-/** @param {any[]} docs @param {string} [scene] */
-async function whatIsWrong(docs, scene = '#desk') {
-  try {
-    return lookEverywhere(await open(scene, { place: new Place({ docs }) }));
-  } catch (fault) {
-    return [`it doesn’t open: ${fault.message}`];
-  }
-}
-
-test('whatever stands in one field of one thing, the desk opens, and so does everything on it', async () => {
-  const wrong = [];
-  let tried = 0;
-  for (const { what, docs } of broken()) {
-    tried += 1;
-    wrong.push(...(await whatIsWrong(docs, tried % 2 ? '#desk' : '#write')).map((one) => `${what}: ${one}`));
-  }
-  assert.ok(tried > 200, `only ${tried} desks were tried`);
-  assert.deepEqual(wrong, []);
-});
-
-test('whatever is deleted, one thing or all of a kind, the same is true', async () => {
-  const wrong = [];
-  const docs = everything();
-  for (const gone of [...new Set(docs.map(({ type }) => type)), ...docs.filter(isTried).map(({ type, id }) => `${type} ${id}`)])
-    for (const scene of ['#desk', '#write', '#command']) wrong.push(...(await whatIsWrong(without(gone), scene)).map((one) => `without ${gone}, ${scene}: ${one}`));
-  assert.deepEqual(wrong, []);
-});
-
-test('whatever it is called, also by a word that means something to the program', async () => {
-  const wrong = [];
-  const docs = everything();
-  for (const id of ['constructor', '__proto__', 'title', 'lead', 'headline'])
-    for (const doc of new Map(docs.map((one) => [one.type, one])).values())
-      for (const scene of ['#desk', '#write', '#command']) wrong.push(...(await whatIsWrong([...docs, { ...doc, id }], scene)).map((one) => `a ${doc.type} called ${id}, ${scene}: ${one}`));
-  assert.deepEqual(wrong, []);
+test('every kind of thing has its wrong values tried, in a file that is there', () => {
+  assert.deepEqual(Object.values(SHARES).flat().sort(), [...new Set(everything().map(({ type }) => type))].sort());
+  for (const share of Object.keys(SHARES)) assert.ok(existsSync(join(import.meta.dirname, 'missing', `${share}.test.js`)), share);
 });
 
 const lent = [];
 after(() => lent.forEach((barkpark) => barkpark.close()));
 
-test('and when it is deleted in front of you', async () => {
+test('a thing is deleted in front of you, and everything still opens', async () => {
   const wrong = [];
   for (const [type, id, isOver] of [
     ['osTask', 'check', (b) => !b.has('.tk1[data-task="check"]')],
