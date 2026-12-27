@@ -28,9 +28,9 @@ npm start
 Open **http://127.0.0.1:8970/#beside** to get the two windows above.
 
 1. **Change Italy’s stock from 2,400 to 2,900.** Double-click the number, type 2900 and press Enter. The page goes from “Eleven of fourteen markets have the stock they need” to “Twelve of fourteen”.
-2. **Undo it** with ⌘Z, or Ctrl+Z.
+2. **Undo it** with ⌘Z on a Mac, or Ctrl+Z on Linux. The wide film was made on Linux, so it shows Ctrl+Z.
 3. **Write on the page.** Click in the first paragraph and type. The one that counts the markets can be written in too, but then it keeps your words and stops counting.
-4. **Make a page of your own.** Open Files, the first icon in the Dock, and press New Page.
+4. **Make a page of your own.** Open Files, the first icon in the Dock, and press New Page. In this demo it is gone when you close or reload the last tab.
 
 ## Two ways to run it
 
@@ -42,13 +42,12 @@ BarkOS runs on its own, or on [Barkpark](https://github.com/FRIKKern/barkpark), 
 | **Start** | `npm start` | `npm run trial`, after [setting up a server](tools/barkpark/) |
 | **Your changes** | Gone when you close or reload the last tab | Saved on the server |
 | **Who sees them** | Your other tabs in the same browser | Everyone signed in, as they are saved |
-| **Sign-in ends** | There is none | Never, unless you [set an end](tools/barkpark/#if-you-lend-the-server) |
 
 **Why “not yet”:** saving, and two people changing things at once, have been tested against a real server, but in Chrome only against a simulated one. Making a page from Files has only been tested against the simulated one. The setup scripts have run on an empty machine, and signing in, reading the markets and signing out worked there. That was [checked without a browser](tools/barkpark/).
 
 **What you get:** windows, a menu bar, a Dock, search with ⌘K or Ctrl+K, and light and dark mode. Files shows everything you can open. There is a launch page that follows a table, a task list and a picture viewer, and you can make blank pages of your own.
 
-**Not built yet:** a drawing app, deleting a page, creating new tables, and seeing who else is there on your own server. In the table, only stock can be edited.
+**Not built yet:** a drawing app, deleting a page, creating new tables, adding tasks or pictures, and seeing who else is there on your own server. In the table, only stock can be edited.
 
 **Known issues**
 
