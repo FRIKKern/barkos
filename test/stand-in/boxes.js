@@ -35,6 +35,7 @@ function laidOut(element, view) {
   if (has(element, 'dock')) return { left: view.w / 2 - 172, top: view.h - 76, width: 344, height: 64 };
   if (has(element, 'di')) return { left: view.w / 2 - 164 + 56 * inRow(element).indexOf(element), top: view.h - 68, width: 48, height: 48 };
   const box = boxOf(parent, view);
+  if (has(element, 'menu')) return { ...box, width: 296 }; // as wide as what is said about a trial
   const at = inRow(element).indexOf(element);
   const row = (height, start = 0) => ({ left: box.left, top: box.top + start + at * height, width: box.width, height });
   if (has(element, 'col')) return { ...box, top: box.top - parent.scrollTop };

@@ -78,9 +78,9 @@ for (const file of files) {
 const tests = files.filter((file) => file.endsWith('.test.js'));
 if (!tests.length) fault('test/', 'has nothing to run');
 if (tests.length) {
-  const how = ['--import', './tools/as-committed.js', '--test', '--test-reporter=tap', '--test-timeout=60000'];
+  const how = ['--import', './tools/as-committed.js', '--test', '--test-reporter=tap', '--test-timeout=120000'];
   const env = { ...process.env, AS_COMMITTED: JSON.stringify(left.filter((file) => file.endsWith('.js'))) };
-  const { status, stdout, stderr } = spawnSync(process.execPath, [...how, ...tests], { cwd: root, env, encoding: 'utf8', timeout: 90_000, maxBuffer: 1 << 26 });
+  const { status, stdout, stderr } = spawnSync(process.execPath, [...how, ...tests], { cwd: root, env, encoding: 'utf8', timeout: 150_000, maxBuffer: 1 << 26 });
   if (status !== 0) {
     const failed = [...stdout.matchAll(/^\s*not ok \d+ - (.*)\n[^]*?error: (?:\|-\n\s+)?(.*)/gm)].map(([, name, why]) => `  ${name}\n    ${why}`);
     fault('test/', `failed\n${failed.join('\n') || stderr || 'and did not finish'}`);

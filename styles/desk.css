@@ -69,6 +69,19 @@
 .as:hover::before, .lent:hover::before, button.net:hover::before { background: var(--press); }
 /* a place that is only lent says so for as long as it is, on a ground of its own */
 .lent { color: var(--fg); margin-right: 14px; }
+/* Where there isn't room for everybody, “Offline” and the whole time, the words stand right after the menus, so nothing can
+   push them off the edge. The time is one press away, and the clock keeps the hour and not the day */
+@media (max-width: 1279px) {
+  .menubar > .mi { order: -1; }
+  .lent { margin: 0 0 0 10px; }
+  .lent .dim, .lent ~ .clock .dim { display: none; }
+}
+/* On a phone there isn't room for all the menus and the words, so the words stand first, right after the dog, and the menus closer */
+@media (max-width: 479px) {
+  .menubar:has(.lent) > .mi { padding: 0 6px; }
+  .menubar > .mi:first-child { order: -3; }
+  .menubar > .lent { order: -2; margin: 0 4px; }
+}
 .net { margin-right: 6px; }
 .ib { --ground: var(--on); width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: var(--fg2); }
 .ib:hover { color: var(--fg); }

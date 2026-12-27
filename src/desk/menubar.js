@@ -30,7 +30,8 @@ export class MenuBar {
     const menu = (name, look, words) => html`<button class="${look}" data-press="none" data-menu="${name}" aria-expanded="false">${words}</button>`;
     const menus = MENUS.slice(2).map((name) => menu(name, 'mi', name));
     // a place that is only lent says so here, from the first second and for as long as it is so
-    const lent = trial ? menu(TRIAL, 'mi lent', html`Trial<span class="dim">ends ${trial.until}</span>`) : '';
+    // (a narrow window has room for the words but not for the time, which is then in the menu under them: see desk.css)
+    const lent = trial ? html`<button class="mi lent" data-press="none" data-menu="${TRIAL}" aria-expanded="false" aria-label="Sign-in ends ${trial.until}">Sign-in ends<span class="dim">${trial.until}</span></button>` : '';
     this.element = draw(
       desk.document,
       html`<nav class="menubar" aria-label="Menu bar">

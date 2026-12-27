@@ -61,7 +61,12 @@ export class Menus {
     this.lines = linesOf(this.desk, name, icon?.dataset.app);
     const menu = draw(document, html`<div class="menu${icon && ' above'}" role="menu" aria-label="${icon?.getAttribute('aria-label') ?? name}">${name === TRIAL && this.trialHtml()}${this.lines.map((line, i) => this.html(line, i))}</div>`);
     element.appendChild(menu);
-    menu.style.left = `${icon ? this.overIcon(icon, menu) : /** @type {HTMLElement} */ (element.querySelector(`[data-menu="${name}"]`)).offsetLeft}px`;
+    menu.style.left = `${icon ? this.overIcon(icon, menu) : this.underTitle(/** @type {HTMLElement} */ (element.querySelector(`[data-menu="${name}"]`)), menu)}px`;
+  }
+
+  /** From the left edge of its title, or as far in as it must be to be seen whole. @param {HTMLElement} title @param {HTMLElement} menu */
+  underTitle(title, menu) {
+    return Math.min(title.offsetLeft, Math.max(8, this.desk.element.offsetWidth - menu.offsetWidth - 8));
   }
 
   /** In the middle above it, on a whole pixel. @param {HTMLElement} icon @param {HTMLElement} menu */

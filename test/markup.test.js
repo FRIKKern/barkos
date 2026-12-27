@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { TRIAL } from '../src/desk/menubar.js';
 import { draw, html } from '../src/html.js';
 import { kelvin } from '../src/store/kelvin.js';
 import { Place } from '../src/store/place.js';
@@ -70,7 +71,7 @@ for (const scene of ['#desk', '#write'])
     for (const file of ['markets', 'launch', 'still', 'tasks']) b.desk.open(file);
     b.settle();
     clean('in the windows');
-    for (const name of ['File', 'Edit', 'View', 'Window', 'Trial']) {
+    for (const name of ['File', 'Edit', 'View', 'Window', TRIAL]) {
       b.desk.menus.show(name);
       b.settle();
       assert.ok(b.has('.menu'));

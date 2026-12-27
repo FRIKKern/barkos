@@ -119,7 +119,7 @@ test('the dog at the gate is the one in the menu bar', async () => {
 
 test('on the desk it says so in the menu bar, and the whole sentence is one press away', async () => {
   const b = await comeIn(await lend(), 'nora');
-  assert.equal(b.text('.lent'), 'Trialends 29 Feb 2032 00:15 UTC+05:30');
+  assert.equal(b.text('.lent'), 'Sign-in ends29 Feb 2032 00:15 UTC+05:30');
   assert.equal(b.light(b.one('.lent')), 1);
   b.click('.lent');
   for (const fact of FACTS) assert.match(b.text('.menu'), fact);
@@ -155,7 +155,7 @@ test('on your own Barkpark there is no end, even if the address names one', asyn
 });
 
 const end = Date.parse('2032-02-28T18:45:00Z'); // a quarter past midnight at +05:30
-const over = /This trial ended on 29 February 2032 at 00:15 \(UTC\+05:30\)\./;
+const over = /Sign-in ended on 29 February 2032 at 00:15 \(UTC\+05:30\)\./;
 
 test('from the very instant the trial ends, nobody is asked for a password', async () => {
   const barkpark = await lend();

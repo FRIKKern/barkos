@@ -2,7 +2,15 @@
 
 These scripts turn an empty machine into a [Barkpark](https://github.com/FRIKKern/barkpark) server for `npm run trial`. It comes with the fictional content and two accounts, Nora and Mateo.
 
-**Status:** earlier versions of these scripts set up one server on 26 December 2026, and the storage tests ran against it. This guide has not been followed from start to finish yet. Just want to see BarkOS? `npm start` needs none of this.
+**Status:** on 27 December 2026 the three scripts in step 1 ran without errors on an empty rented machine. `npm run trial` from an earlier BarkOS, started on that same machine, served a page that pointed at the new server. Requests sent directly to the server, without a browser, showed that:
+
+- Nora can sign in from the address BarkOS has, and a page at another address is refused.
+- Once signed in, she gets all 14 markets.
+- After she signs out, her key no longer works.
+
+**Not tried yet:** opening the desk in a browser against a server set up this way, giving it an end with `UNTIL`, and steps 2 and 3 from another machine. The storage tests ran on 26 December, against a server set up with earlier versions of these scripts.
+
+Just want to see BarkOS? `npm start` needs none of this.
 
 **You need** a dedicated machine with Ubuntu 24.04, about 8 GB of memory, 15 GB of free disk space and SSH access. Its firewall must allow SSH and nothing else. `setup.sh` checks all this first, and stops if something is missing.
 
@@ -40,15 +48,19 @@ The ports belong together: change one, and the others stop working.
 
 ## If you lend the server
 
-There is no end date by default. If you lend the sample desk for a while, you can choose when sign-in ends. Give the time when you start BarkOS in step 4. For example:
+There is no end date by default. If you lend the sample desk for a while, you can choose when sign-in ends. Give the time when BarkOS is started in step 4. For example:
 
 ```sh
 UNTIL=2030-01-01T12:00:00+01:00 npm run trial
 ```
 
-Use a date and time with a UTC offset or `Z`. BarkOS shows the time as you wrote it, with its offset. From that instant nobody can sign in through this BarkOS, and whoever loads the page again is out. Desks that are already open are left alone.
+Use a date and time with a UTC offset or `Z`. BarkOS shows the time as you wrote it, with its offset.
 
-**BarkOS deletes nothing, and tells people only that sign-in ends.** If you will delete what they have saved, tell them so yourself, and when.
+- **It only covers the BarkOS you start.** BarkOS can only be opened on the machine it runs on. Anyone who starts their own must use the same `UNTIL`: without it, theirs has no end and says nothing about one.
+- **From that instant nobody can sign in through it,** and whoever loads the page again is out.
+- **Desks that are already open stay open,** and can go on saving.
+- **The server doesn’t know about the end.** Who can reach it, and for how long, is up to you. To close it for everybody, stop it with `down.sh`, as below.
+- **BarkOS deletes nothing, and tells people only that sign-in ends.** If you will delete what they have saved, tell them so yourself, and when.
 
 ## Take it down
 

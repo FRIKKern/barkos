@@ -10,10 +10,18 @@ export const trial = (plant) => [
     ['it says that everything has been deleted', 'ended on ${when}.', 'ended on ${when}, and everything in it is gone.'],
   ]),
   ...plant('trial', 'gate/trial.js', [['the menu bar doesn’t say which zone its time is in', '${year} ${time} ${utc}`', '${year} ${time}`']]),
+  ...plant('trial', 'styles/desk.css', [
+    ['in a narrow window nothing says that sign-in ends', '.lent .dim, .lent ~ .clock .dim { display: none; }', '.lent, .lent ~ .clock .dim { display: none; }'],
+    ['on a phone the words about the end stand behind the menus, and are cut off', '  .menubar > .lent { order: -2; margin: 0 4px; }\n', ''],
+    ['in a narrow window “Offline” pushes the words about the end off the edge', '  .menubar > .mi { order: -1; }\n', ''],
+  ]),
+  ...plant('trial', 'desk/menus.js', [['the edge of a narrow window cuts off the time in the menu', 'Math.min(title.offsetLeft, Math.max(8, this.desk.element.offsetWidth - menu.offsetWidth - 8))', 'title.offsetLeft']]),
+  ...plant('trial', 'desk/desk.js', [['the time can’t be reached from the keyboard', 'if (menu && !event.detail)', 'if (menu && menu !== \'Trial\' && !event.detail)']]),
+  ...plant('trial', 'desk/menubar.js', [['whoever can’t see the bar isn’t told the time', 'aria-label="Sign-in ends ${trial.until}"', 'aria-label="Sign-in ends"']]),
   ...plant('gate', 'gate/gate.js', [
     ['it still asks for a password when the trial is over', 'this.now() < this.trial.ends', 'this.now() <= this.trial.ends'],
     ['somebody is let in though it ended while the password was on its way', '      if (this.ended()) return;\n      this.press.says', '      this.press.says'],
-    ['it asks again though it ended while a wrong password was on its way', '      if (this.ended()) return;\n      say(words', '      say(words'],
+    ['a wrong password that is answered after the end makes the page fail', '      if (this.ended()) return;\n      say(words', '      say(words'],
     ['a sign-in left open goes on asking', 'this.timer = this.window.setTimeout(check,', 'this.timer = this.window.setTimeout(() => {},'],
   ]),
   ...plant('serve', 'tools/serve.js', [

@@ -21,7 +21,7 @@ export function trialUntil(until) {
   const when = `${day} ${month} ${year} at ${time} (${utc})`;
   return {
     ends,
-    over: `This trial ended on ${when}.`,
+    over: `Sign-in ended on ${when}.`,
     until: `${day} ${month.slice(0, 3)} ${year} ${time} ${utc}`,
     says: `This is a trial. Sign-in ends on ${when}. Don’t put private files here.`,
     more: 'The people and the numbers are invented. Only those who sign in are really here.',
