@@ -58,8 +58,10 @@ export const mac = (plant) => [
     ['Redo is shown without Shift', "'Ctrl+Shift+'", "'Ctrl+'"],
     ['a browser that says nothing loses its Mac keys', '!platform || ', ''],
     ['an iPhone is told to press Ctrl', '|iP', ''],
+    ['a key without a name stops the keys', 'event.key?.toLowerCase()', 'event.key.toLowerCase()'],
   ]),
   ...plant('keys', 'desk/keys.js', [
+    ['with Shift the browser loses its own keys', "if (command && event.shiftKey && ['a', 'o', 's'].includes(letter)) return;", ''],
     ['Open brings up the browser’s own dialog', " || letter === 'o'", ''],
     ['Save brings up the browser’s own dialog', "command && letter === 's'", 'false'],
     ['Save leaves the words waiting', 'return desk.saveAll();', 'return;'],

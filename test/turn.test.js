@@ -63,6 +63,17 @@ test('a turn keeps the window filled by hand and green still gives its old place
   assert.deepEqual(places(b), before);
 });
 
+test('a window the turn has filled still gets its place back when green was pressed before turning back', async () => {
+  const b = await open('#desk', { size: upright, touch: true });
+  const before = places(b);
+  const green = b.win('markets').querySelector('[data-window-act="fill"]');
+  resize(b, across);
+  b.click(green);
+  resize(b, upright);
+  b.click(green);
+  assert.deepEqual(places(b), before);
+});
+
 test('the same change of size with a mouse leaves a window at the size it had', async () => {
   const b = await open('#desk', { size: upright });
   const before = places(b);

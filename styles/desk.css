@@ -76,7 +76,7 @@
   .lent { margin: 0 0 0 10px; }
   .lent .dim, .lent ~ .clock .dim { display: none; }
 }
-/* Search follows the menus, before faces and anything that comes and goes. The phone has its own clock. */
+/* Search follows the menus, before faces and anything that comes and goes. The clock has no room here, and the phone or computer has its own. */
 @media (max-width: 639px), (pointer: coarse) and (max-height: 479px) {
   .menubar > [data-do="search"] { order: -1; }
   .menubar > .pp { flex-wrap: wrap; align-content: flex-start; height: 20px; overflow: hidden; }

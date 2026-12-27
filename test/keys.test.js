@@ -246,3 +246,16 @@ test('a long answer can wrap beside the keys, and a key combination stays on one
   assert.match(css, /\.ans \.go > :first-child \{[^}]*white-space: normal;[^}]*overflow-wrap: anywhere;/);
   assert.match(css, /\.menu \.k, \.go \.k \{[^}]*flex: none;[^}]*white-space: nowrap;/);
 });
+
+test('with Shift, O, S and A are left to the browser', async () => {
+  for (const [platform, held] of [['MacIntel', meta], ['Win32', ctrl]]) {
+    const b = await on(platform);
+    for (const key of ['O', 'S', 'A']) assert.ok(!b.press(key, { ...held, shiftKey: true }).prevented, key);
+    assert.ok(!b.desk.palette.isOpen);
+  }
+});
+
+test('a key without a name, as when the browser fills in a field, stops nothing', async () => {
+  const b = await on('MacIntel');
+  assert.ok(!b.press(undefined).prevented);
+});

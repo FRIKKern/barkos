@@ -17,7 +17,7 @@ export function keys(event) {
   const plain = !composing && !metaKey && !ctrlKey && !altKey;
   const held = !altKey && (mac ? metaKey && !ctrlKey : ctrlKey && !metaKey);
   const command = held && !composing;
-  const letter = event.key.toLowerCase();
+  const letter = event.key?.toLowerCase(); // a browser that fills in a field sends a key without a name
   const z = held && letter === 'z';
   const redo = command && (shiftKey ? z : !mac && letter === 'y');
   return { plain, command, composing, z, redo };

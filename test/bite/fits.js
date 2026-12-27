@@ -9,6 +9,7 @@ export const fits = (plant) => [
     ['a turn leaves the table under the Dock', 'place.y + place.h > h - DOCK', 'false'],
     ['a turn leaves the status off the screen', 'place.x + place.w > w', 'false'],
     ['a window loses its place on the way back', 'window.frame.place = window.turned;', ''],
+    ['green forgets the place a window had before the turn', '(window.turned ?? window.frame.place)', 'window.frame.place'],
     ['a turn forgets where green should take the window', 'if (turn && !window.before) {', 'if (turn) { window.before = null;'],
   ]),
   ...plant('fits', 'styles/base.css', [

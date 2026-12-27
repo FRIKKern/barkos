@@ -301,9 +301,9 @@ export class Windows {
   fill(id) {
     const window = this.get(id);
     const { motion } = this.desk;
-    window.turned = undefined;
     const place = window.before ? this.inReach(window.before) : this.whole();
-    window.before = window.before ? null : window.frame.place;
+    window.before = window.before ? null : (window.turned ?? window.frame.place);
+    window.turned = undefined;
     motion.begin('fill');
     window.frame.becomes(place, () => motion.end('fill'));
     this.desk.notes.giveWay();
