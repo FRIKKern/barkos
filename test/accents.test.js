@@ -30,6 +30,38 @@ test('over a choice within a line, between two lines, and across the block of ma
     }
 });
 
+for (const [first, word] of [['に', '日本'], ['´', 'é']])
+  for (const wait of [0, 3000])
+    test(`one Undo restores both sides of a sentence boundary after ${word}, with ${wait} ms between keys`, async () => {
+      const { nora, mateo, run } = await two();
+      const before = page(nora);
+      nora.pen.choose(['Kelvin Two ships', 52], ['Where we stand', 9]).begins(first);
+      await run(wait);
+      nora.pen.begins(word).ends();
+      await run(1500);
+      const after = page(nora);
+      assert.equal(after[1], before[1].slice(0, 52) + word + 'stand');
+      assert.equal(after.length, before.length - 1);
+      assert.deepEqual(page(mateo), after);
+      nora.pen.undo();
+      await run(1500);
+      for (const b of [nora, mateo]) assert.deepEqual(page(b), before);
+      nora.pen.redo();
+      await run(1500);
+      for (const b of [nora, mateo]) assert.deepEqual(page(b), after);
+    });
+
+test('Undo brings back a whole second paragraph even if making room left the first one unchanged', async () => {
+  const { nora, mateo, run } = await two(notes());
+  const before = page(nora);
+  nora.pen.choose(['Note a', 16], ['Note b', 17]).compose(['に', '日本']);
+  await run(1500);
+  for (const b of [nora, mateo]) assert.equal(page(b).at(-1), 'Note a is first.日本');
+  nora.pen.undo();
+  await run(1500);
+  for (const b of [nora, mateo]) assert.deepEqual(page(b), before);
+});
+
 test('a browser that takes away the block of markets, whatever we do: it comes back, the page goes on, and the others lose nothing', async () => {
   const { nora, mateo, run } = await two(notes());
   mateo.pen.at('Note a').type(' Mateo');

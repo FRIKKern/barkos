@@ -104,11 +104,15 @@ export const writing = (plant) => [
   ]),
   ...plant('same-beginning', 'apps/document/writing/whose.js', [['after a clash she can’t take back a sentence he never touched', 'of bySentence(from, theirs)) {', 'of [{ at: 0, end: from.length, text: theirs }]) {']]),
   ...plant('accents', 'apps/document/writing/hand.js', [
-    ['´ over a choice takes the block of markets along', "if (chosen && chosen.start.para !== chosen.end.para) this.replace(null, chosen, [''], true);", ''],
+    ['´ over a choice takes the block of markets along', "if (chosen && chosen.start.para !== chosen.end.para) this.replace(null, chosen, ['']);", ''],
     ['the browser takes a line away, and what somebody had just written in it goes too', 'text !== this.drawn.get(id);', 'false;'],
-    ['a new letter goes with the one that was put together before it', '    this.history.letter = null;\n', ''],
   ]),
-  ...plant('accents', 'apps/document/writing/history.js', [['⌘Z takes the e and leaves the ´', 'last === this.letter && ', 'false && ']]),
+  ...plant('accents', 'apps/document/writing/history.js', [
+    ['a new letter goes with the one that was put together before it', 'step !== previous ? step : null', 'step !== previous ? step : this.letter'],
+    ['one Undo takes the word but leaves the heading missing', 'step && step !== previous ? step : null', 'null'],
+    ['the whole second paragraph is missing after Undo', 'this.paper.composing === id', 'this.paper.composing === id && last.paras.has(id)'],
+    ['⌘Z takes the e and leaves the ´', 'last === this.letter && ', 'false && '],
+  ]),
   ...plant('accents', 'apps/document/writing/face.js', [['what the browser took off the page is never put back', 'elements: [this.blocks.live] },', "elements: [column.querySelector('.live')].filter(Boolean) },"]]),
   ...plant('accents', 'apps/document/writing/paper.js', [['they emptied what I was writing in, and nobody is asked', 'else if (base) this.view.cameBack(para, true);', '']]),
   ...plant('accents', 'apps/document/writing/whose.js', [['taken back, a line stands there twice, once as it was and once as she has changed it', 'if (!isNearly(says, text)) continue;', 'continue;']]),

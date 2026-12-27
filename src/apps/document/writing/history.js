@@ -124,11 +124,22 @@ export class History {
     return result;
   }
 
+  /** Making room across paragraphs is already part of the letter. The page must still be free to redraw then.
+   * @param {() => void} clear
+   */
+  beginLetter(clear) {
+    const previous = this.done.at(-1);
+    clear();
+    const step = this.done.at(-1);
+    this.letter = step && step !== previous ? step : null;
+  }
+
   /** The last step, if this belongs to it. A new sentence is a new one. ´ and then e are one letter, however long it takes. @returns {Step | null} */
   goesOn([{ id, was, hunk }, ...others]) {
     const last = this.done.at(-1);
-    if (others.length || !last?.isTyping || !last.paras.has(id)) return null;
-    if (last === this.letter && this.paper.composing) return last;
+    if (others.length || !last) return null;
+    if (last === this.letter && this.paper.composing === id) return last;
+    if (!last.isTyping || !last.paras.has(id)) return null;
     if (this.now() - last.at >= PAUSE) return null;
     const [before, put] = hunk ? [was.text.slice(0, hunk.at) + /^\s*/.exec(hunk.text)[0], hunk.text.trim()] : ['', ''];
     return put && last.hasWords && /\s$/.test(before) && isEnd(before.trimEnd()) ? null : last;
