@@ -2,6 +2,15 @@
 
 /** @param {(tests: string, file: string, list: [string, string, string][]) => import('./faults.js').Fault[]} plant */
 export const fits = (plant) => [
+  ...plant('turn', 'scenes.js', [['a table opened sideways shows one market', 'phone && w > h ? 0 : ', '']]),
+  ...plant('turn', 'desk/desk.js', [['a small window on a computer is taken for a phone', " && window.matchMedia('(pointer: coarse)').matches", '']]),
+  ...plant('turn', 'desk/windows.js', [
+    ['a turn cuts off the status at 360 px', 'size.phone && size.w < 375 ? 8 : 12', '12'],
+    ['a turn leaves the table under the Dock', 'place.y + place.h > h - DOCK', 'false'],
+    ['a turn leaves the status off the screen', 'place.x + place.w > w', 'false'],
+    ['a window loses its place on the way back', 'window.frame.place = window.turned;', ''],
+    ['a turn forgets where green should take the window', 'if (turn && !window.before) {', 'if (turn) { window.before = null;'],
+  ]),
   ...plant('fits', 'styles/base.css', [
     ['a sign-in field asks the phone to zoom', '.pair input, .cell input, .page { font-size: 16px;', '.pair input, .cell input, .page { font-size: 13px;'],
     ['a pull can reload the desk', ' overscroll-behavior-y: none;', ''],

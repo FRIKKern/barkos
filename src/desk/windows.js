@@ -18,6 +18,7 @@ import { discs, followPeople } from './people.js';
  * @property {number} put when it was put there, counted: the last one comes back first
  * @property {boolean} hidden with its whole app, and only that: a window that is away stays in the Dock
  * @property {import('./frame.js').Place | null} before where it was before it filled the desk
+ * @property {import('./frame.js').Place} [turned] where it stood before the phone turned
  * @property {{ density?: import('./density.js').Density, behind?: number }} laid how its lines were laid when it was opened
  * @property {any} work what the app gave back when it was mounted
  * @property {string} [row] where in the file you are
@@ -32,6 +33,7 @@ export class Windows {
   /** @param {import('./desk.js').Desk} desk */
   constructor(desk) {
     this.desk = desk;
+    this.across = desk.size.w > desk.size.h;
     /** @type {Open[]} */
     this.list = [];
     this.puts = 0;
@@ -150,7 +152,8 @@ export class Windows {
   /** All there is between the menu bar and the Dock. */
   whole() {
     const { size } = this.desk;
-    return { x: 12, y: TOP + 4, w: size.w - 24, h: size.h - 138 };
+    const x = size.phone && size.w < 375 ? 8 : 12;
+    return { x, y: TOP + 4, w: size.w - 2 * x, h: size.h - 138 };
   }
 
   highest() {
@@ -298,6 +301,7 @@ export class Windows {
   fill(id) {
     const window = this.get(id);
     const { motion } = this.desk;
+    window.turned = undefined;
     const place = window.before ? this.inReach(window.before) : this.whole();
     window.before = window.before ? null : window.frame.place;
     motion.begin('fill');
@@ -321,7 +325,10 @@ export class Windows {
     if (!edge && !bar) return;
     event.preventDefault();
     this.desk.motion.pressed(edge ? 'edge' : 'title bar');
-    const moved = () => (window.before = null);
+    const moved = () => {
+      window.before = null;
+      window.turned = undefined;
+    };
     const laid = () => this.desk.notes.giveWay();
     if (edge) resizeWindow(event, window.frame, window.app.least ?? { w: Math.min(420, this.desk.size.w - 32), h: 240 }, moved, laid);
     else dragWindow(event, window.frame, this.desk.size, moved, laid);
@@ -339,8 +346,19 @@ export class Windows {
   /** The screen has another size: what fills the desk goes on filling it, and nothing else is out of reach. */
   fit() {
     this.stood.clear();
+    const { w, h, phone } = this.desk.size;
+    const turn = phone && this.across !== (w > h);
+    this.across = w > h;
     for (const window of this.list) {
-      window.frame.place = window.before ? this.whole() : this.inReach(window.frame.place);
+      // A temporary fit never borrows the place the green light remembers.
+      if (turn && !window.before) {
+        const place = window.frame.place;
+        if (window.turned) {
+          window.frame.place = window.turned;
+          window.turned = undefined;
+        } else if (place.x + place.w > w || place.y + place.h > h - DOCK) window.turned = place;
+      }
+      window.frame.place = window.before || window.turned ? this.whole() : this.inReach(window.frame.place);
       window.frame.put();
     }
   }

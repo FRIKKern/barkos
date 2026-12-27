@@ -21,7 +21,7 @@ const LEAST = 420; // so narrow a window can be made by hand: see windows.js
 /** What is free on each side of a window that is as wide as the screen. On the narrowest phones the table needs the rest. @param {number} w */
 const aside = (w) => (w < 375 ? 8 : 16);
 
-/** @param {{ w: number, h: number }} size @returns {Laid[]} the window at the back first */
+/** @param {{ w: number, h: number, phone?: boolean }} size @returns {Laid[]} the window at the back first */
 export function layOut(scene, size) {
   if (scene === 'write') return workspace(size);
   return scene === 'beside' ? pageBesideTable(size) : tableOverPage(size);
@@ -50,14 +50,14 @@ function workspace({ w, h }) {
 
 /**
  * The table in the middle. The page behind it shows its title and its first sentence whole, then only its empty margin: no
- * word is cut. On a low screen there is no room for the sentence, so only the title bar shows.
+ * word is cut. On a low screen there is no room for the sentence, so only the title bar shows. On a phone on its side the table needs that room too.
  */
-function tableOverPage({ w, h }) {
+function tableOverPage({ w, h, phone = false }) {
   const free = h - TOP - DOCK;
   const low = isLow(h);
   const density = low ? 28 : h < 1040 ? 32 : 36;
   const out = low ? 64 : 92;
-  const down = low ? 68 : 176 + measures(density).pt;
+  const down = phone && w > h ? 0 : low ? 68 : 176 + measures(density).pt;
   const wide = Math.min(1112, w - 48 - out * 2);
   if (wide < LEAST) return pile(['launch', 'markets'], w, h);
   const high = Math.min(tall(density), free - 32 - down);

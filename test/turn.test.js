@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { open } from './stand-in/browser.js';
+
+const upright = { w: 390, h: 844 };
+const across = { w: 844, h: 390 };
+const places = (b) => b.desk.windows.list.map(({ frame }) => ({ ...frame.place }));
+
+function resize(b, { w, h }) {
+  Object.assign(b.window, { innerWidth: w, innerHeight: h });
+  b.document.view = { w, h };
+  for (const listen of b.window.listeners.get('resize')) listen();
+  b.run(200);
+}
+
+function onScreen(b) {
+  const { w, h } = b.desk.size;
+  for (const { x, y, w: width, h: height } of places(b)) {
+    assert.ok(x >= 0 && x + width <= w, 'neither edge is cut off');
+    assert.ok(y >= 32 && y + height <= h - 76, 'between the menu bar and Dock');
+  }
+  assert.ok(b.desk.windows.get('markets').frame.place.h >= 151 + 3 * 28, 'at least three whole markets');
+}
+
+test('opened on its side, the table shows more than one market', async () => {
+  const b = await open('#desk', { size: across, touch: true });
+  onScreen(b);
+});
+
+for (const [from, to] of [[upright, across], [across, upright]]) {
+  test('a turn from ' + from.w + ' px keeps every window in reach and a turn back gives each its own place', async () => {
+    const b = await open('#desk', { size: from, touch: true });
+    b.desk.open('files');
+    b.settle();
+    const before = places(b);
+    resize(b, to);
+    onScreen(b);
+    resize(b, { ...to, h: to.h - 10 }); // the browser bar moves, without another turn
+    resize(b, from);
+    assert.deepEqual(places(b), before);
+  });
+}
+
+test('at 360 px the table still has room for the status after a turn', async () => {
+  const b = await open('#desk', { size: { w: 780, h: 360 }, touch: true });
+  resize(b, { w: 360, h: 780 });
+  onScreen(b);
+  assert.ok(b.desk.windows.front().frame.place.w >= 343);
+});
+
+test('a turn keeps the window filled by hand and green still gives its old place back', async () => {
+  const b = await open('#desk', { size: upright, touch: true });
+  const before = places(b);
+  const green = b.win('launch').querySelector('[data-window-act="fill"]');
+  b.click(green);
+  const filled = places(b);
+  resize(b, across);
+  onScreen(b);
+  assert.deepEqual(places(b)[0], b.desk.windows.whole());
+  resize(b, upright);
+  assert.deepEqual(places(b), filled);
+  b.click(green);
+  assert.deepEqual(places(b), before);
+});
+
+test('the same change of size with a mouse leaves a window at the size it had', async () => {
+  const b = await open('#desk', { size: upright });
+  const before = places(b);
+  resize(b, across);
+  assert.deepEqual(places(b), before);
+  const low = await open('#desk', { size: across });
+  assert.equal(low.desk.windows.front().frame.place.h, 182);
+});

@@ -47,6 +47,12 @@ const ANYBODY = 'you';
 /** The desk still stands when what describes the workspace has been deleted. */
 const NOWHERE = { title: 'No workspace', date: '', time: '', here: [], viewAs: [] };
 
+/** @param {Window} window */
+function sizeOf(window) {
+  const { innerWidth: w, innerHeight: h } = window;
+  return { w, h, phone: Math.min(w, h) < 480 && window.matchMedia('(pointer: coarse)').matches };
+}
+
 export class Desk {
   /** @param {Options} options */
   constructor({ window, element, store, types, apps, motion, theme, fields, remember = () => {}, leave, others = false, drafts = forgetful }) {
@@ -65,7 +71,7 @@ export class Desk {
       this.saveAll();
       leave();
     });
-    this.size = { w: window.innerWidth, h: window.innerHeight };
+    this.size = sizeOf(window);
     this.content = createContent(store, types, apps.flatMap(({ own }) => own ?? []));
     [this.workspace = NOWHERE] = this.content.all('workspace');
     this.time = new Time(window, isPainted(window) ? this.workspace : null);
@@ -343,8 +349,6 @@ export class Desk {
     for (const { save } of this.lasting.values()) save();
   }
 
-  // ---------- the hand and the keys ----------
-
   listen() {
     const { element, document, window } = this;
     element.addEventListener('click', (event) => this.click(event));
@@ -386,7 +390,7 @@ export class Desk {
   }
 
   fit() {
-    this.size = { w: this.window.innerWidth, h: this.window.innerHeight };
+    this.size = sizeOf(this.window);
     this.windows.fit();
     this.notes.giveWay();
     this.dock.fit();

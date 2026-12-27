@@ -160,7 +160,7 @@ export const mac = (plant) => [
     ['what lay under an app that is hidden is deaf', '    this.order();\n    this.giveKeys();\n  }', '    this.order();\n  }'],
     ['opened again, a window is somewhere else', '{ ...this.stood.get(id), ...how }', 'how'],
     ['opened again, its lines are as high as on another screen', ', ...window.laid });', ' });'],
-    ['a window that fills the desk is left with a gap when the browser grows', 'window.before ? this.whole() : this.inReach(window.frame.place)', 'this.inReach(window.frame.place)'],
+    ['a window that fills the desk is left with a gap when the browser grows', 'window.before || window.turned ? this.whole() : this.inReach(window.frame.place)', 'this.inReach(window.frame.place)'],
     ['an icon bounces for every window', 'if (!isRunning) ', ''],
     ['an icon bobs when a window goes in', "motion.begin('minimise');", "motion.begin('minimise');\n    dock.bounce(window.app.id);"],
   ]),

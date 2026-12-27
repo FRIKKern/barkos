@@ -127,7 +127,7 @@ const channelsOf = (mark) =>
 /** @typedef {{ local: Storage, session: Storage, locks?: ReturnType<typeof makeLocks>, mark?: string }} Kept what a browser has from before a reload, or shares between its windows */
 
 /** @param {any} time @param {any} how */
-function makeWindow(time, { address, size, calm, installed = false, kept }) {
+function makeWindow(time, { address, size, calm, installed = false, touch = false, kept }) {
   const document = makeDocument(size);
   const { local = makeStorage(), session = makeStorage(), locks = makeLocks(), mark = crypto.randomUUID() } = kept ?? {};
   const window = Object.assign(time.window, {
@@ -146,7 +146,7 @@ function makeWindow(time, { address, size, calm, installed = false, kept }) {
     history: { replaceState: (_, __, to) => (window.location = new URL(to, window.location)) },
     listeners: new Map(),
     addEventListener: Element.prototype.addEventListener,
-    matchMedia: (asked) => ({ matches: /reduced-motion/.test(asked) ? calm : /standalone/.test(asked) && installed, addEventListener() {} }),
+    matchMedia: (asked) => ({ matches: asked === '(pointer: coarse)' ? touch : /reduced-motion/.test(asked) ? calm : /standalone/.test(asked) && installed, addEventListener() {} }),
     getComputedStyle: () => ({ backgroundColor: 'rgb(16, 16, 17)', color: 'rgb(1, 1, 1)', opacity: '1', fontSize: '13px', borderTopLeftRadius: '0px' }),
     MutationObserver: makeObserver(document),
     cancelAnimationFrame() {},
@@ -174,11 +174,11 @@ export const SCREEN = { w: 1600, h: 1000 };
 /**
  * Opens a desk. Two desks on the same place are two browsers looking at the same content.
  * @param {string} [address] as in a browser: '?theme=light#write'
- * @param {{ size?: { w: number, h: number }, calm?: boolean, installed?: boolean, place?: Place, person?: { id: string, name: string } }} [how]
+ * @param {{ size?: { w: number, h: number }, calm?: boolean, installed?: boolean, touch?: boolean, place?: Place, person?: { id: string, name: string } }} [how]
  */
-export async function open(address = '#desk', { size = SCREEN, calm = false, installed = false, place = new Place({ docs: kelvin() }), person = { id: 'you', name: 'You' }, trial = null } = {}) {
+export async function open(address = '#desk', { size = SCREEN, calm = false, installed = false, touch = false, place = new Place({ docs: kelvin() }), person = { id: 'you', name: 'You' }, trial = null } = {}) {
   const store = Object.assign(new MemoryStore({ line: here(place), me: person }), { trial });
-  const { browser, opened } = begin({ address, size, calm, installed }, async () => ({ store }));
+  const { browser, opened } = begin({ address, size, calm, installed, touch }, async () => ({ store }));
   await opened;
   for (let i = 0; i < 4; i++) browser.frame();
   await null;
@@ -187,12 +187,12 @@ export async function open(address = '#desk', { size = SCREEN, calm = false, ins
 
 /**
  * The page has been asked for, and nothing more has happened yet.
- * @param {{ address?: string, size?: { w: number, h: number }, calm?: boolean, installed?: boolean, kept?: Kept }} how
+ * @param {{ address?: string, size?: { w: number, h: number }, calm?: boolean, installed?: boolean, touch?: boolean, kept?: Kept }} how
  * @param {(room: import('../../src/start.js').Room) => Promise<import('../../src/start.js').Opened>} way
  */
-export function begin({ address = '#desk', size = SCREEN, calm = false, installed = false, kept }, way) {
+export function begin({ address = '#desk', size = SCREEN, calm = false, installed = false, touch = false, kept }, way) {
   const time = clockwork();
-  const window = makeWindow(time, { address, size, calm, installed, kept });
+  const window = makeWindow(time, { address, size, calm, installed, touch, kept });
   const { document } = window;
   const element = document.createElement('div');
   element.className = 'desk';
