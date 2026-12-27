@@ -11,6 +11,7 @@ import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { faults, misplaced } from './faults.js';
 import { runWithin } from './limit.js';
+import { isUnreadable } from './unreadable.js';
 
 const root = join(import.meta.dirname, '../..');
 const AT_ONCE = Number(process.env.AT_ONCE) || Math.max(1, Math.min(2, availableParallelism() - 2));
@@ -29,7 +30,7 @@ async function run(tests, plant, ms = LONGEST) {
   const { code, said, took, ...ended } = await runWithin(process.execPath, words, { mb: MB, ms, cwd: root, env });
   const stopped = ended.stopped || (/heap out of memory/.test(said) ? 'memory' : '');
   const noticed = /^\s*not ok \d+ - (.*)$/m.exec(said)?.[1] ?? (stopped ? '' : said.trim().split('\n')[0]);
-  return { green: code === 0, broken: /SyntaxError/.test(said), noticed, stopped: stopped && `stopped, out of ${stopped}`, took };
+  return { green: code === 0, broken: isUnreadable(said), noticed, stopped: stopped && `stopped, out of ${stopped}`, took };
 }
 
 const word = process.argv[2] ?? '';
