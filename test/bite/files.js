@@ -2,6 +2,27 @@
 
 /** @param {(tests: string, file: string, list: [string, string, string][]) => import('./faults.js').Fault[]} plant */
 export const files = (plant) => [
+  ...plant('file-keys', 'apps/files/index.js', [
+    ['Files ignores the letters of the name', 'this.find(event.key.toLowerCase())', 'false'],
+    ['only the last letter of the name counts', 'this.typed + letter', 'letter'],
+    ['⌘↓ opens nothing', "event.metaKey && event.key === 'ArrowDown'", 'false'],
+    ['Delete gives no answer', "this.host.note('Files can’t be deleted yet')", 'false'],
+  ]),
+  ...plant('file-keys', 'desk/keys.js', [['the first ⌘Z after New Page takes back an older number', 'desk.editing.onDesk().undo()', 'desk.undo()']]),
+  ...plant('file-keys', 'desk/editing.js', [
+    ['Undo in Edit goes past the new page', 'desk.mine(true)', 'desk.mine()'],
+    ['Undo says the page stays every time', 'this.explained = last.id;', ''],
+  ]),
+  ...plant('file-keys', 'desk/clash.js', [
+    ['a refusal says the name from before the person wrote', 'The ${file.set.kind} you made', '${change.label}'],
+    ['there is no way to put the question away', "{ text: 'Not Now' }, ", ''],
+    ['Not Now loses the way back to the page', "{ text: 'Not Now' }", "{ text: 'Not Now', run: seen }"],
+    ['the question comes back even after Try Again', '      seen();\n      if (!desk.content.one', '      if (!desk.content.one'],
+  ]),
+  ...plant('file-keys', 'desk/palette.js', [
+    ['Share opens search on a refused page', "if (!file) return this.desk.notes.say('That file is gone');", "if (!file) return this.open();"],
+    ['Share offers a name with nothing behind it', 'if (holds && !this.desk.content.one(holds, id))', 'if (false)'],
+  ]),
   ...plant('files', 'apps/files/index.js', [
     ['a name with nothing behind it stands in Files', '(!app.holds || content.one(app.holds, id))', 'true'],
     ['two presses do no more than one', 'this.open(this.at(event))', 'this.at(event)'],
@@ -24,7 +45,7 @@ export const files = (plant) => [
   ...plant('files', 'apps/document/writing/there.js', [['the words of one page stand on another too', 'page === this.page', 'page']]),
   ...plant('files', 'desk/content.js', [['a page is still called what it was called when it was made', 'page?.title?.trim() || file.title', 'file.title']]),
   ...plant('files', 'desk/windows.js', [['the title bar keeps the old name', "desk.store.watch({ type: 'page' }, () => this.showTitles());", '']]),
-  ...plant('files', 'desk/desk.js', [['⌘Z on the desk takes a page away, with everybody’s words', ' && !isMaking(change)', '']]),
+  ...plant('files', 'desk/desk.js', [['⌘Z on the desk takes a page away, with everybody’s words', ' && (withFiles || !madeFile(change))', '']]),
   ...plant('files', 'desk/content.js', [['Files comes before the stored files in Window', '[...list.map(named), ...own]', '[...own, ...list.map(named)]']]),
   ...plant('files', 'desk/desk.js', [['a page opens without the keys', 'window.work.write?.();', 'window.work.focus?.();']]),
   ...plant('files', 'apps/document/index.js', [

@@ -46,7 +46,9 @@ An app draws from `value` (what the eye has come to) and never keeps numbers of 
 | `lines(desk)` | what it offers in ⌘K, each line with its own answer (`src/desk/lines.js`) |
 | `menu(desk, work)` | its own lines in Edit and View, there while it is in front |
 
-A page somebody makes is a `page` and the `file` that leads to it, saved in one change. Its paragraphs say which page they are on, and its undo and its drafts go by its id, so no page touches another. It is called what stands at its top (`src/desk/content.js`). ⌘Z on the desk never takes one away: others may have written in it.
+A page somebody makes is a `page` and the `file` that leads to it, saved in one change. Its paragraphs say which page they are on, and its undo and its drafts go by its id, so no page touches another. It is called what stands at its top (`src/desk/content.js`). Others may have written in it, so Undo on the desk leaves it there. If New Page came last, the first Undo explains why the page stays. A second Undo reaches the earlier change.
+
+In Files, arrows or the first letters of a name choose a file. Enter or ⌘↓ opens it. Delete explains why it stays. The browser’s own menu is kept for fields and the words of a page.
 
 The other apps still know the name of their one file (`markets`, `still`, `tasks`); a second table needs that taken out first.
 
@@ -145,7 +147,7 @@ What is said, and what is asked, stands on free ground: never on a window, and n
 - **A line both have taken away stays away.** What it says then is what was saved, and nobody saves their own words over it. If one of the two brings it back, it says that for both.
 - **The words, whether they stand and which page they are on are said together.** Otherwise somebody could write in a line that is already gone, and be told that it is saved.
 - **When the page itself is gone, the title bar says so, and never "Saved".** Its paragraphs are still saved, since that outlives the browser, and the title and the lead wait in the draft. All of it is there if the page comes back.
-- A new page waits for its first yes before any paragraph goes. If it is refused, all the words stay in the browser.
+- A new page waits for its first yes before any paragraph goes. If it is refused, all the words stay in the browser. Not Now puts the question away until the next load. Only Try Again clears the refusal.
 - The paper goes on when its window is closed (`host.lasting`). After a reload, the desk asks each app to resume the drafts of the person who signed in. Only one tab takes a draft. Opening the page finds the same paper, with any save on its way and any question about two versions waiting for an answer.
 - An app that names the types it `writes` keeps its own undo and its own questions; ⌘Z on the desk leaves them alone.
 

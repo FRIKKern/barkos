@@ -35,7 +35,6 @@ export const faults = [
     ['new rows come in on top of the old ones', 'if (!ms) return come();', 'if (ms) return come();'],
     ['a row that is called back on its way out jumps to full light', 'if (was.light < 1 &&', 'if (false &&'],
   ]),
-
   // ---------- under the finger ----------
   ...plant('desk', 'motion/press.js', [
     ['a button acts though the finger let go somewhere else', '(verdict.done && verdict.button === button)', 'verdict.button === button'],
@@ -382,6 +381,8 @@ export const faults = [
     ['a test that somebody has deleted is never missed', "says('Deleted here", "if (false) says('Deleted here"],
   ]),
   ...plant('serve', 'tools/serve.js', [
+    ['the file system changes the slashes in the address', 'posix.normalize(', 'posix.win32.normalize('],
+    ['a backslash from an address reaches the file system', String.raw`[^\\]*`, '[^]*'],
     ['the trial is served without its Barkpark', 'barkpark ? `<meta', 'false ? `<meta'],
     ['everything in the folder is served', 'kind && OURS.test(path) ?', 'kind ?'],
     ['Chrome isn’t told what kind of file the app is in', 'application/manifest+json', 'application/json'],

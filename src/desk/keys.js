@@ -20,7 +20,7 @@ export function pressKey(desk, event) {
     event.preventDefault();
     motion.pressed(event.shiftKey ? '⇧⌘Z' : '⌘Z');
     if (event.shiftKey) desk.redo();
-    else desk.undo();
+    else desk.editing.onDesk().undo();
   }
 }
 

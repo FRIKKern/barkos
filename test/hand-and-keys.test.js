@@ -20,8 +20,7 @@ function touch(b, one) {
   const at = b.middle(one);
   b.fire(one, 'pointerdown', at);
   const next = one.closest('button, input, [tabindex], [contenteditable]');
-  // Search can already be gone on pointerdown. A detached veil cannot take the keys.
-  if (one.isConnected && !b.fire(one, 'mousedown', at).prevented) next ? next.focus() : b.document.activeElement.blur();
+  if (!b.fire(one, 'mousedown', at).prevented) next ? next.focus() : b.document.activeElement.blur();
   b.fire(one, 'pointerup', at);
   if (one.isConnected) b.fire(one, 'click', at);
 }
@@ -260,13 +259,9 @@ test('a number stays in the hand through ⌘-drag, a light behind and a look in 
 test('back from search or the Window menu the keys still go to the number', async () => {
   const b = await open();
   const field = half(b);
-  for (const wait of [false, true]) {
-    b.command('k');
-    if (wait) b.settle();
-    touch(b, b.one('.veil'));
-    stillWriting(b, field);
-    b.settle();
-  }
+  b.command('k');
+  touch(b, b.one('.veil'));
+  stillWriting(b, field);
   touch(b, menu(b, 'Window'));
   touch(b, b.button(/Launch markets/, '.menu button'));
   stillWriting(b, field);

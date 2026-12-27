@@ -178,3 +178,27 @@ test('a screen that gets lower, and one that is too narrow', async () => {
   c.desk.notes.say(...NOTE);
   assert.deepEqual([at(said(c)), c.has('.told')], ['over', false], 'no room in the menu bar either: it is said where it always was');
 });
+
+for (const how of ['title bar', 'answer']) test(`after a message read with the keys, the ${how} gives them to the window in front`, async () => {
+  const b = await open('#desk', { size: { w: 1000, h: 600 } });
+  pull(b, 'markets', '[data-edge="s"]', 600);
+  asks(b, 'one');
+  b.button(/About one/, '.told').focus();
+  b.key('Enter');
+  assert.ok(b.document.activeElement.matches('.asks button'));
+  if (how === 'answer') b.key('Enter');
+  else b.tap(b.win('markets').querySelector('.title'));
+  assert.ok(b.document.activeElement === b.one('.rows'));
+});
+
+test('a question that leaves the menu bar no longer takes Escape', async () => {
+  const b = await open('#desk', { size: { w: 1000, h: 600 } });
+  pull(b, 'markets', '[data-edge="s"]', 600);
+  asks(b, 'one');
+  b.click(b.button(/About one/, '.told'));
+  assert.ok(question(b).classList.contains('open'));
+  b.desk.windows.hide(() => true);
+  b.desk.notes.ask('one', () => ({ says: 'Other words', choices: [{ text: 'Fine' }] }));
+  assert.equal(at(question(b)), 'over');
+  assert.ok(!b.press('Escape').stopped);
+});

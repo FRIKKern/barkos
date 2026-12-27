@@ -13,6 +13,9 @@ export function isDoing(changes, change) {
   return isIt;
 }
 
+/** A file somebody made stays, since others may have written in it by now. @param {Done} change */
+export const madeFile = ({ edits }) => edits.find(({ type, set }) => type === 'file' && set && 'kind' in set);
+
 /** What undo takes back: the last thing that still stands. @param {Done[]} changes of one person, the last first */
 export const lastStanding = (changes) => changes.find((change) => !change.undone && isDoing(changes, change));
 

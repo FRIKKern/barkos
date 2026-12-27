@@ -9,7 +9,7 @@ import { Clashes } from './clash.js';
 import { Connection } from './connection.js';
 import { createContent } from './content.js';
 import { Dock } from './dock.js';
-import { lastStanding, lastTakenBack } from './done.js';
+import { lastStanding, lastTakenBack, madeFile } from './done.js';
 import { Editing } from './editing.js';
 import { Here } from './here.js';
 import { pressKey } from './keys.js';
@@ -46,9 +46,6 @@ const ANYBODY = 'you';
 
 /** The desk still stands when what describes the workspace has been deleted. */
 const NOWHERE = { title: 'No workspace', date: '', time: '', here: [], viewAs: [] };
-
-/** A file that has been made stays: somebody else may have written in it by now, and undo would take their words along. @param {{ edits: { type: string, set?: Record<string, any> }[] }} change */
-const isMaking = ({ edits }) => edits.some(({ type, set }) => type === 'file' && set && 'kind' in set);
 
 export class Desk {
   /** @param {Options} options */
@@ -125,8 +122,8 @@ export class Desk {
   }
 
   /** What you have done and taken back, the last first. */
-  mine() {
-    return this.content.all('change').filter((change) => change.by === this.store.me.id && !isMaking(change) && !this.isWriting(change));
+  mine(withFiles = false) {
+    return this.content.all('change').filter((change) => change.by === this.store.me.id && (withFiles || !madeFile(change)) && !this.isWriting(change));
   }
 
   /** What can be opened. A name that has nothing behind it, or that no app opens, isn't shown. */

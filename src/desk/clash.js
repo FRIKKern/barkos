@@ -115,10 +115,11 @@ export class Clashes {
     if (!file) return false;
     const { desk } = this;
     const run = () => {
+      seen();
       if (!desk.content.one('file', file.id)) desk.commit(change); // another tab may have tried already
       desk.open(file.id);
     };
-    desk.notes.ask(key, () => ({ says: `“${change.label}” was not saved. ${why}`, choices: [{ text: 'Try Again', run }] }), seen);
+    desk.notes.ask(key, () => ({ says: `The ${file.set.kind} you made was not saved. ${why}`, choices: [{ text: 'Not Now' }, { text: 'Try Again', run }] }));
     return true;
   }
 

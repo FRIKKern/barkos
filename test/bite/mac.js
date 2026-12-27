@@ -45,8 +45,9 @@ export const mac = (plant) => [
     ['a long stroke can’t choose', '    this.stroke = true;\n    this.show(DOCK', '    this.show(DOCK'],
     ['the press that closes the Dock’s menu opens the app', '      press.callOff();\n', ''],
     ['the arrows lead from the Dock to the menu bar', 'this.icon || this.show(', 'this.show('],
-    ['the browser’s own menu comes up on the desk', "!event.target.closest('.app, input') && event.preventDefault()", 'false'],
-    ['the browser’s menu is taken from the words, too', "!event.target.closest('.app, input') && event", 'event'],
+    ['the browser’s own menu comes up on the desk', '!isWriting(event.target) && event.preventDefault()', 'false'],
+    ['the browser’s menu is taken from the words, too', '!isWriting(event.target) && event', 'event'],
+    ['the browser’s menu comes up on a task or file', '!isWriting(event.target) && event', "!event.target.closest('.app, input') && event"],
   ]),
   ...plant('mac', 'desk/keys.js', [
     ['⌘W closes BarkOS when no window is left', 'event.preventDefault(); // or', 'if (desk.windows.front()) event.preventDefault(); // or'],
@@ -92,6 +93,8 @@ export const mac = (plant) => [
     ['the last message goes back over the table while offline', '.menubar:has(.told):has(.lent) .net .dim { display: none; }', ''],
   ]),
   ...plant('gap', 'desk/notes.js', [
+    ['a button takes the keys with it when it leaves', 'if (hadKeys) desk.windows.giveKeys();', ''],
+    ['a question outside the menu bar takes Escape', ' && fresh.dataset.at === BAR', ''],
     ['what is said lies on a window', '...windows.ground(), ', ''],
     ['a question and what was said just before lie on each other', ', ...others]', ']'],
     ['a long question hangs out under the screen', ' && bottom <= size.h', ''],
@@ -106,6 +109,7 @@ export const mac = (plant) => [
     ['a window drawn out over a question goes in under it', '    if (last !== event) draw();\n    laid();', '    if (last !== event) draw();'],
   ]),
   ...plant('gap', 'desk/windows.js', [
+    ['the message keeps the keys after a press on a title bar', "activeElement?.closest('.menu, .told, .note')", "activeElement?.closest('.menu')"],
     ['a window that fills the desk goes in under a question', "motion.end('fill'));\n    this.desk.notes.giveWay();", "motion.end('fill'));"],
     ['a window that is hidden is in the way', 'this.list.filter(({ away, hidden }) => !away && !hidden);', 'this.list;'],
   ]),
@@ -117,7 +121,7 @@ export const mac = (plant) => [
   ...plant('gap', 'desk/windows.js', [['a press on what is said takes the caret along', "'.app button, .app [tabindex],", "'.app button, .notes, .app [tabindex],"]]),
   ...plant('desk', 'desk/dock.js', [['the name of the last icon stays', "this.named?.button.classList.remove('named');", '']]),
   ...plant('hand-and-keys', 'desk/windows.js', [
-    ['the menu keeps the keys when a window leaves', " || activeElement?.closest('.menu')", ''],
+    ['the menu keeps the keys when a window leaves', " || activeElement?.closest('.menu, .told, .note')", ''],
     ['a closed window comes back too wide for a smaller screen', 'this.stood.clear();', ''],
     ['a window comes forward when resized with ⌘', '(bar || edge)', 'bar'],
     ['brought to the front by its title bar, a window is deaf', 'this.raise(window);\n      this.giveKeys();', 'this.raise(window);'],

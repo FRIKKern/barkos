@@ -33,7 +33,10 @@ export class Notes {
     this.signs = new WeakMap();
     this.element.addEventListener('click', (event) => {
       const button = event.target.closest('button');
-      if (button && !button.closest('.leaving') && this.desk.press.counts(event, button)) this.acts.get(button)?.();
+      if (!button || button.closest('.leaving') || !this.desk.press.counts(event, button)) return;
+      const hadKeys = button === desk.document.activeElement;
+      this.acts.get(button)?.();
+      if (hadKeys) desk.windows.giveKeys();
     });
     desk.element.addEventListener('pointerdown', (event) => !event.target.closest('.notes, .told') && this.fold());
     desk.document.addEventListener('keydown', (event) => !this.desk.palette.isOpen && event.key === 'Escape' && this.fold() && event.stopPropagation(), true); // or a number half written would go, too
@@ -201,7 +204,7 @@ export class Notes {
     this.question = fresh;
     this.place(fresh, old?.dataset.at); // other words stay where the old ones were, if they have room there
     if (!old) this.fadeIn(fresh);
-    else if (old.classList.contains('open')) this.unfold(fresh);
+    else if (old.classList.contains('open') && fresh.dataset.at === BAR) this.unfold(fresh);
   }
 
   /** The words are the same, but what the buttons do is made for what can be seen now. @param {HTMLElement} fresh */

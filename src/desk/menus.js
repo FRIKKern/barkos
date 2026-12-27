@@ -40,7 +40,7 @@ export class Menus {
     element.addEventListener('pointerup', (event) => this.lift(event));
     element.addEventListener('pointercancel', () => this.stroke && this.show(null));
     // the browser's own menu is of use where there are words, and nowhere else
-    element.addEventListener('contextmenu', (event) => !event.target.closest('.app, input') && event.preventDefault());
+    element.addEventListener('contextmenu', (event) => !isWriting(event.target) && event.preventDefault());
     document.addEventListener('keydown', (event) => this.key(event) && event.stopPropagation(), true);
   }
 

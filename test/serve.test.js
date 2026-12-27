@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { get } from 'node:http';
+import { registerHooks } from 'node:module';
 import { after, test } from 'node:test';
 import { serve, TRIAL } from '../tools/serve.js';
 
@@ -10,8 +11,8 @@ const servers = [];
 after(() => servers.forEach((server) => server.close()));
 
 /** Asks as a browser would that was sent to `host`. */
-async function asker(how, env = {}) {
-  const server = serve(how, env);
+async function asker(how, env = {}, start = serve) {
+  const server = start(how, env);
   servers.push(server);
   await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
   return (path, host = `127.0.0.1:${how.port}`) =>
@@ -101,4 +102,27 @@ test('the desk’s own files are served, and nothing else in the folder', async 
   assert.equal((await ask('/media/desk-dark-480.jpg')).type, 'image/jpeg');
   for (const path of ['/.git/config', '/src/../package.json', '/package.json', '/tools/serve.js', '/docs/SHAPE.md', '/test/gate.test.js', '/src/%2e%2e/tools/serve.js', '/..%2f..%2fetc/passwd'])
     assert.equal((await ask(path)).status, 404, path);
+});
+
+test('addresses keep their slashes when the local file system uses Windows paths', async () => {
+  const hooks = registerHooks({
+    resolve(name, context, next) {
+      return next(name === 'node:path' ? 'node:path/win32' : name, context);
+    },
+  });
+  try {
+    const { serve } = await import('../tools/serve.js?windows');
+    const ask = await asker({ port: 8970, read: async (file) => Buffer.from(file) }, {}, serve);
+    assert.match((await ask('/')).text, /\\index\.html$/);
+    assert.match((await ask('/src/main.js')).text, /\\src\\main\.js$/);
+  } finally {
+    hooks.deregister();
+  }
+});
+
+test('a backslash in the address is refused before any file is read', async () => {
+  let reads = 0;
+  const ask = await asker({ port: 8970, read: async () => (reads++, Buffer.from('read')) });
+  for (const path of ['/src/a%5c..%5c..%5cpackage.js', '/src/%5Cfile.js']) assert.equal((await ask(path)).status, 404);
+  assert.equal(reads, 0);
 });

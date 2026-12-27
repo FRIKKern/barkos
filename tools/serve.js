@@ -8,14 +8,14 @@
  */
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, posix } from 'node:path';
 import { trialUntil } from '../src/gate/trial.js';
 
 const root = join(import.meta.dirname, '..');
 const TEXT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 /** The only .json we serve says what BarkOS is as an app of its own, so Chrome can install it. */
 const OTHER = { '.json': 'application/manifest+json', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2' };
-const OURS = /^\/(index\.html|(src|styles|media|fonts)\/[^.][^]*)$/;
+const OURS = /^\/(index\.html|(src|styles|media|fonts)\/[^.\\][^\\]*)$/;
 
 /** BarkOS and Barkpark are set up for each other, so neither address can be changed here alone. See docs/BARKPARK.md. */
 export const TRIAL = { port: 18960, barkpark: 'http://127.0.0.1:18400' };
@@ -23,7 +23,7 @@ export const TRIAL = { port: 18960, barkpark: 'http://127.0.0.1:18400' };
 /** The file an address asks for, or null if it isn't an address at all. @param {string} address */
 function pathOf(address) {
   try {
-    return normalize(decodeURIComponent(new URL(address, 'http://desk').pathname)).replace(/\/$/, '/index.html');
+    return posix.normalize(decodeURIComponent(new URL(address, 'http://desk').pathname)).replace(/\/$/, '/index.html');
   } catch {
     return null;
   }

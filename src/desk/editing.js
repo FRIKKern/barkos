@@ -1,3 +1,5 @@
+import { lastStanding, madeFile } from './done.js';
+
 /**
  * Undo, Redo, Cut, Copy, Paste and Select All, for whatever the person is in: words on a page have a way of their own, a
  * field has the browser's, and everywhere else ⌘Z belongs to the desk.
@@ -51,11 +53,18 @@ export class Editing {
   onDesk() {
     const { desk } = this;
     const chosen = desk.window.getSelection();
+    const last = lastStanding(desk.mine(true));
+    const made = last && last.id !== this.explained && madeFile(last);
+    const file = made && desk.content.one('file', made.id);
     return {
       isHere: () => true,
-      canUndo: Boolean(desk.lastDone()),
+      canUndo: Boolean(file || desk.lastDone()),
       canRedo: Boolean(desk.lastUndone()),
-      undo: () => desk.undo(),
+      undo: () => {
+        if (!file) return desk.undo();
+        this.explained = last.id;
+        desk.notes.say('The page you made stays. Pages can’t be deleted yet');
+      },
       redo: () => desk.redo(),
       hasChosen: Boolean(chosen?.rangeCount) && !chosen.isCollapsed,
     };

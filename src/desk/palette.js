@@ -58,7 +58,11 @@ export class Palette {
 
   /** Give somebody one window. @param {string} id */
   share(id) {
-    this.open('', this.desk.content.one('file', id));
+    const file = this.desk.content.one('file', id);
+    if (!file) return this.desk.notes.say('That file is gone');
+    const holds = this.desk.appFor(file.kind)?.holds;
+    if (holds && !this.desk.content.one(holds, id)) return this.desk.notes.say(`That ${holds} is gone`);
+    this.open('', file);
   }
 
   /** @param {string} [words] @param {any} [file] ask who should have this file */

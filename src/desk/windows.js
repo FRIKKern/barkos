@@ -179,7 +179,7 @@ export class Windows {
   /** The window in front has the keys, unless somebody has taken them somewhere else: to ⌘K, or along the Dock. */
   giveKeys() {
     const { activeElement, body } = this.desk.document;
-    if (activeElement === body || activeElement?.closest('.menu')) this.front()?.work.focus?.();
+    if (activeElement === body || activeElement?.closest('.menu, .told, .note')) this.front()?.work.focus?.();
   }
 
   /** An app comes forward with all its windows, in the order they had. If all are in the Dock, the last one put there comes back. @param {any} app */

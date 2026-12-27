@@ -329,6 +329,10 @@ test('the browser’s own menu only comes up where there are words', async () =>
   for (const selector of ['.wall', '.menubar', '.mi', '.dock', '.di', '.tb', '.ctl button', '[data-edge]']) assert.ok(stopped(b.one(selector)), selector);
   assert.ok(stopped(b.element));
   assert.ok(!stopped(b.one('.page p')));
+  b.desk.open('files');
+  b.desk.open('markets');
+  const plain = ['.tk1', '.still', '.live', '.win.files .tr', '.win.sheets .tr'];
+  assert.deepEqual(plain.filter((selector) => !stopped(b.one(selector))), []);
   b.command('k');
   assert.ok(!stopped(b.one('.cmd input')));
 });

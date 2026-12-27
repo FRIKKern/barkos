@@ -14,6 +14,7 @@ class Files {
     this.host = host;
     /** @type {string | null} */
     this.chosen = null;
+    this.typed = '';
     this.drawn = '';
     fill(host.element, html`<div class="rows" tabindex="0" role="listbox" aria-label="Files" data-scrolls></div>`);
     this.list = /** @type {HTMLElement} */ (host.element.firstElementChild);
@@ -57,6 +58,7 @@ class Files {
 
   /** @param {string | null} id @param {boolean} [stepped] with the arrows, and then the ring shows where */
   choose(id, stepped = false) {
+    this.typed = '';
     this.chosen = id;
     this.list.classList.toggle('quiet', !stepped);
     this.list.setAttribute('aria-activedescendant', id ? `file-${id}` : '');
@@ -74,9 +76,23 @@ class Files {
     const at = ids.indexOf(this.chosen);
     const to = { ArrowDown: Math.min(at + 1, ids.length - 1), ArrowUp: Math.max(at - 1, 0), Home: 0, End: ids.length - 1 }[event.key];
     if (event.key === 'Enter') this.open(this.chosen);
+    else if (event.metaKey && event.key === 'ArrowDown') this.open(this.chosen);
     else if (ids[to] && !event.metaKey) this.choose(ids[to], true);
+    else if (this.chosen && ['Backspace', 'Delete'].includes(event.key)) this.host.note('Files can’t be deleted yet');
+    else if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.isComposing) this.find(event.key.toLowerCase());
     else return;
     event.preventDefault();
+  }
+
+  /** As in a menu, add to the name while it matches, then start another one. */
+  find(letter) {
+    const files = this.files();
+    const begins = (letters) => files.find(({ title }) => title.toLowerCase().startsWith(letters));
+    const longer = this.typed + letter;
+    const match = begins(longer);
+    const file = match ?? begins(letter);
+    if (file) this.choose(file.id, true);
+    this.typed = match ? longer : letter;
   }
 
   /** @param {string | null} id */
