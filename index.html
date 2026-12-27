@@ -23,7 +23,9 @@
 <script nomodule>document.getElementById('unsupported').hidden = false;</script>
 <script type="module">
   import('./src/main.js').then(({ openDesk }) => openDesk(window), (error) => {
-    document.getElementById('unsupported').hidden = false;
+    const warning = document.getElementById('unsupported');
+    if (!(error instanceof SyntaxError)) warning.textContent = 'BarkOS couldn’t open. Reload the page or try the latest version of Chrome.';
+    warning.hidden = false;
     throw error;
   });
 </script>

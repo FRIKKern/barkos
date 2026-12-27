@@ -39,5 +39,7 @@ export const trial = (plant) => [
   ...plant('open', 'store/lines.js', [['a refused lock leaves the desk waiting forever', '})?.catch(reject);', '});']]),
   { tests: 'open', file: 'index.html', name: 'without JavaScript the wall is empty', find: 'Turn on JavaScript to open BarkOS.', put: '' },
   { tests: 'open', file: 'index.html', name: 'the warning shows on every desk', find: 'role="alert" hidden', put: 'role="alert"' },
-  { tests: 'open', file: 'index.html', name: 'a browser that cannot load the desk has nothing to read', find: '    document.getElementById(\'unsupported\').hidden = false;', put: '' },
+  { tests: 'open', file: 'index.html', name: 'a browser that cannot load the desk has nothing to read', find: '    warning.hidden = false;', put: '' },
+  { tests: 'open', file: 'index.html', name: 'a missing file is blamed on the browser', find: '!(error instanceof SyntaxError)', put: 'false' },
+  { tests: 'open', file: 'index.html', name: 'a browser that cannot read the code is asked to reload it', find: '!(error instanceof SyntaxError)', put: 'true' },
 ];

@@ -41,6 +41,20 @@ test('the advice is in plain words and hidden until it is needed', () => {
   assert.match(page, /\.advice \{[^}]*width: 90%;[^}]*background: #242425; color: #fff;/);
 });
 
+test('a missing file calls for a reload, and only unreadable syntax calls the browser too old', async () => {
+  const [, script] = /<script type="module">([^]*?)<\/script>/.exec(page);
+  const [, original] = /id="unsupported"[^>]*>([^<]+)</.exec(page);
+  const run = new Function('loaded', 'document', script.replace("import('./src/main.js')", 'return loaded'));
+  const reload = 'BarkOS couldn’t open. Reload the page or try the latest version of Chrome.';
+  for (const [error, advice] of [[new TypeError('File missing'), reload], [new Error('Could not start'), reload], [new SyntaxError('Unexpected token'), original]]) {
+    const warning = { hidden: true, textContent: original };
+    const document = { getElementById: (id) => id === 'unsupported' && warning };
+    await assert.rejects(run(Promise.reject(error), document), (reason) => reason === error);
+    assert.equal(warning.hidden, false);
+    assert.equal(warning.textContent, advice, error.name);
+  }
+});
+
 const common = [
   'Array.prototype.at', 'String.prototype.at', 'String.prototype.replaceAll', 'Promise.allSettled', 'queueMicrotask',
   'document.fonts.load', 'Image.prototype.decode', 'MutationObserver', 'Element.prototype.replaceChildren', 'requestAnimationFrame',
