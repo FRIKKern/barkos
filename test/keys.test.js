@@ -23,7 +23,7 @@ async function on(platform, scene = '#desk', options = {}) {
   return b;
 }
 
-for (const [platform, held] of [['MacIntel', meta], ['Win32', ctrl], ['Linux x86_64', ctrl], [undefined, meta]]) {
+for (const [platform, held] of [['MacIntel', meta], ['iPhone', meta], ['iPad', meta], ['Win32', ctrl], ['Linux x86_64', ctrl], [undefined, meta]]) {
   test(`${platform ?? 'No platform'} opens search with O, even from a field, and holding it opens only once`, async () => {
     const b = await on(platform);
     const field = cell(b, '6500');

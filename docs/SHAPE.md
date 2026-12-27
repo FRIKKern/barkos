@@ -95,7 +95,7 @@ An undo is a change that can itself be undone, so the list of changes holds redo
 
 The Dock's menus are the same ones, over an icon instead of under a title. `keys.js` has the keys that belong to the desk. ⌘O opens search like ⌘K. ⌘S saves the number in front and the pages that are waiting, with the caret where it was. Select All belongs only to words.
 
-`src/keyboard.js` asks each browser which key to take and show. Here ⌘ means Command on a Mac, or when the browser says nothing, and Ctrl elsewhere. Ctrl+Y also does Redo there, except in a field where the browser handles it. AltGr and letters still being put together have the keys to themselves. Undo is kept from the browser until the letter is finished.
+`src/keyboard.js` asks each browser which key to take and show. Here ⌘ means Command on a Mac, an iPhone or an iPad, or when the browser says nothing, and Ctrl elsewhere. Ctrl+Y also does Redo there, except in a field where the browser handles it. AltGr and letters still being put together have the keys to themselves. Undo is kept from the browser until the letter is finished.
 
 ## How long things take
 Never longer than on a Mac, counted to the last pixel, and what a Mac does at once has no time here: light under the pointer, a menu that opens, a window that comes to the front. Every time stands in `src/motion/tokens.js`.

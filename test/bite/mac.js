@@ -57,6 +57,7 @@ export const mac = (plant) => [
     ['a PC asks for a Command key', "if (!isMac(document)) return shift ? 'Ctrl+Shift+' : 'Ctrl+';", ''],
     ['Redo is shown without Shift', "'Ctrl+Shift+'", "'Ctrl+'"],
     ['a browser that says nothing loses its Mac keys', '!platform || ', ''],
+    ['an iPhone is told to press Ctrl', '|iP', ''],
   ]),
   ...plant('keys', 'desk/keys.js', [
     ['Open brings up the browser’s own dialog', " || letter === 'o'", ''],

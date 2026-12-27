@@ -1,9 +1,9 @@
 import { html, icon } from './html.js';
 
-/** Each desk asks its own browser. When it says nothing we keep the Mac keys. @param {Document} document */
+/** Each desk asks its own browser. An iPhone and an iPad have the keys of a Mac, and so has one that says nothing. @param {Document} document */
 function isMac(document) {
   const platform = document.defaultView?.navigator.platform;
-  return !platform || /^Mac/.test(platform);
+  return !platform || /^(Mac|iP)/.test(platform);
 }
 
 /** AltGr can arrive as Ctrl and Alt. During composition even Enter belongs to the keyboard.
