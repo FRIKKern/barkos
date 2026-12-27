@@ -16,6 +16,8 @@ index.html ── src/main.js        chooses the content: this page's memory, or
    styles/  media/  fonts/  test/  tools/
 ```
 
+Before it opens, `src/main.js` checks what this browser needs for the store that was chosen. If the desk can't open, the page says what to try.
+
 ## Three ideas carry it
 
 **1. True at once, the picture follows.** `store.commit(change)` is true in the same frame, for everybody. What is *seen* is another thing, and it lives in one place, `src/store/pace.js`:

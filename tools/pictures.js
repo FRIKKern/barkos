@@ -26,7 +26,7 @@ const COMES = 600; // ms for the pointer to come to the button
  */
 const SHAPES = [
   { name: '', size: { width: 1280, height: 840, sharp: 1.5 } },
-  { name: '-narrow', size: { width: 480, height: 1040, sharp: 2 }, clip: { x: 0, y: 36, width: 480, height: 928 }, isPhone: true },
+  { name: '-narrow', size: { width: 480, height: 1040, sharp: 2 }, clip: { x: 0, y: 36, width: 480, height: 927 }, isPhone: true },
 ];
 
 const ITALY = '.win.sheets [data-market="IT"]';
@@ -172,11 +172,10 @@ try {
       keep(`change${name}-${theme}.webp`, await takeFilm(hand, cutter, { clip, isPhone }));
       await cutter.close();
 
-      // For those who want nothing to move: the same change made, and the number opened again, so the eye goes to it
+      // For those who want nothing to move: the same change made, and still there
       await hand.press(`${ITALY} .co`); // the button took the keys from the table
       await change(hand);
       await mustBeClear(hand, 'in the still picture');
-      await hand.enter();
       keep(`desk${name}-${theme}.jpg`, Buffer.from(await hand.look({ format: 'jpeg', quality: 90, clip }), 'base64'));
       await hand.close();
     }
