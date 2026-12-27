@@ -1,4 +1,5 @@
 import { draw, html, icon } from '../html.js';
+import { keys, prefix } from '../keyboard.js';
 import { linesOf } from './commands.js';
 import { all, focus } from './dom.js';
 import { isWriting } from './editing.js';
@@ -100,7 +101,7 @@ export class Menus {
 
   html(line, i) {
     if (!line) return html`<hr>`;
-    const key = line.key && html`<span class="k">${line.shift && '⇧'}${icon('command', 14)}${line.key}</span>`;
+    const key = line.key && html`<span class="k">${prefix(this.desk.document, line.shift, 14)}${line.key}</span>`;
     // the names stand on one line, after the icons if any of them has one
     const mark = this.lines.some((one) => one?.icon) && html`<span class="ic">${typeof line.icon === 'string' ? icon(line.icon) : line.icon}</span>`;
     return html`<button role="menuitem" tabindex="-1" data-press="none" data-line="${i}"${!line.run && ' disabled'}>${mark}${line.text}${key}</button>`;
@@ -219,11 +220,12 @@ export class Menus {
   /** @param {KeyboardEvent} event @returns {boolean} whether the key was for the menu */
   key(event) {
     if (this.desk.palette.isOpen) return false;
-    if (!this.open) return this.keyOnIcon(event);
-    if (event.metaKey || event.ctrlKey) {
-      this.show(null);
+    const { plain, command } = keys(event);
+    if (!plain) {
+      if (command && this.open) this.show(null);
       return false;
     }
+    if (!this.open) return this.keyOnIcon(event);
     event.preventDefault();
     this.isPointed = false;
     const { key } = event;

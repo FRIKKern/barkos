@@ -1,3 +1,4 @@
+import { prefix } from '../keyboard.js';
 import { lastStanding, madeFile } from './done.js';
 
 /**
@@ -112,6 +113,6 @@ export class Editing {
 
   /** @param {string} what @param {string} key */
   refused(what, key) {
-    this.desk.notes.say(`The browser doesn’t let the menu ${what}. ⌘${key} does it`);
+    this.desk.notes.say(`The browser doesn’t let the menu ${what}. ${prefix(this.desk.document)}${key} does it`);
   }
 }

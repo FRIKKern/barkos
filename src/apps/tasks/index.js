@@ -111,7 +111,7 @@ function lines(desk) {
   const answer = () => [
     top('Tasks'),
     big(tasks.filter((task) => task.state !== 'done').length, 'open'),
-    go('enter', 'Open Tasks', { soft: true }),
+    go(desk, 'enter', 'Open Tasks', { soft: true }),
   ];
   return [{ group: 'Files', order: file.order, title: file.title, about: `${tasks.length} tasks`, icon: 'task', first: true, answer, enter: () => desk.open(file.id) }];
 }

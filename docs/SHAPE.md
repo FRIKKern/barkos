@@ -44,7 +44,7 @@ An app draws from `value` (what the eye has come to) and never keeps numbers of 
 | `own`, `holds`, `makes` | a window that belongs to the desk and lies in no store; the type of thing a file’s name must have behind it to be shown in Files; and what it can make, `{ name, run(host) }` |
 | `size(low)`, `least` | how large its window is at first, and how small it can be |
 | `resume(host)` | carries on saving a draft after a reload, without opening a window |
-| `mount(host)` | fills a window, and gives back `{ show, focus, write, reopen, viewed, save, writing, unmount }`, whichever it needs. `write` puts the keys on a page somebody made, however it was opened. The launch opens for reading. `save` keeps what is half written before the window goes; `writing` is what the Edit menu can do in its words (`src/desk/editing.js`) |
+| `mount(host)` | fills a window, and gives back `{ show, focus, write, reopen, viewed, save, writing, unmount }`, whichever it needs. `write` puts the keys on a page somebody made, however it was opened. The launch opens for reading. `save` keeps what is half written before the window goes, or with `{ stay: true }` while the person goes on writing; `writing` is what the Edit menu can do in its words (`src/desk/editing.js`) |
 | `lines(desk)` | what it offers in ⌘K, each line with its own answer (`src/desk/lines.js`) |
 | `menu(desk, work)` | its own lines in Edit and View, there while it is in front |
 
@@ -93,7 +93,9 @@ The browser keeps one list of what can be undone for the whole page and all its 
 
 An undo is a change that can itself be undone, so the list of changes holds redo as well (`done.js`): ⇧⌘Z undoes the last undo, until something new is done.
 
-The Dock's menus are the same ones, over an icon instead of under a title. `keys.js` has the keys that belong to the desk.
+The Dock's menus are the same ones, over an icon instead of under a title. `keys.js` has the keys that belong to the desk. ⌘O opens search like ⌘K. ⌘S saves the number in front and the pages that are waiting, with the caret where it was. Select All belongs only to words.
+
+`src/keyboard.js` asks each browser which key to take and show. Here ⌘ means Command on a Mac, or when the browser says nothing, and Ctrl elsewhere. Ctrl+Y also does Redo there, except in a field where the browser handles it. AltGr and letters still being put together have the keys to themselves. Undo is kept from the browser until the letter is finished.
 
 ## How long things take
 Never longer than on a Mac, counted to the last pixel, and what a Mac does at once has no time here: light under the pointer, a menu that opens, a window that comes to the front. Every time stands in `src/motion/tokens.js`.

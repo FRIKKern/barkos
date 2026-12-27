@@ -1,3 +1,4 @@
+import { keys } from '../keyboard.js';
 import { fieldOf } from './editing.js';
 
 /**
@@ -31,7 +32,10 @@ export class Fields {
     });
     on('input', (event, field) => field && event.inputType !== undefined && this.did(field, WAYS[event.inputType] ?? 'write'));
     on('keydown', (event, field) => {
-      if (field && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') this.guard(event, field, event.shiftKey ? 'redo' : 'undo');
+      const { z, composing } = keys(event);
+      if (!z) return;
+      if (composing) event.preventDefault();
+      else if (field) this.guard(event, field, event.shiftKey ? 'redo' : 'undo');
     });
   }
 

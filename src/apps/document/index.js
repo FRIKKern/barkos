@@ -15,7 +15,7 @@ function line(desk, file, first) {
     top(file.title, file.status && dim(file.status)),
     (!page || page.lead) && tale(page ? page.lead : 'The page is gone.'),
     here().length > 0 && facts([['Here now', here().join(', ')]]),
-    go('enter', 'Open', { soft: true }),
+    go(desk, 'enter', 'Open', { soft: true }),
   ];
   return { group: 'Files', order: file.order, title: file.title, about: file.status ? `Agility · ${file.status.toLowerCase()}` : 'Agility', icon: 'document', words: file.words, first, answer, enter: () => desk.open(file.id) };
 }

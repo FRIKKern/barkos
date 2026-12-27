@@ -52,7 +52,7 @@ function marketLine(desk, deal, file, market, i) {
       fortnight(market, 30),
       html`<div class="cp"><span>14 days</span><span>${number(market.days.at(-1))} today</span></div>`,
       facts([['Ships', `Week ${market.week}`], ['Price', inOnePiece(market.price)], ['Owner', desk.person(market.owner).title]]),
-      deal.isAbout(market) ? deal.button(' here') : go('enter', 'Show in the table', { soft: true }),
+      deal.isAbout(market) ? deal.button(' here') : go(desk, 'enter', 'Show in the table', { soft: true }),
     ];
   return {
     group: 'Files',
@@ -95,7 +95,7 @@ function ownerAnswer(desk, person) {
     markets.length > 0 && big(markets.length, late ? `markets, ${late} not ready` : 'markets, all ready'),
     html`<div class="mine">${mine}</div>`,
     file && facts([['Now in', file.title]]),
-    file && go('enter', `Go to ${person.short}`, { soft: true }),
+    file && go(desk, 'enter', `Go to ${person.short}`, { soft: true }),
   ];
 }
 
@@ -104,7 +104,7 @@ function agentAnswer(desk, person) {
   return [
     top(person.title, dim(person.role)),
     tale('Works out what you ask about, from the numbers in the table. Between your questions nothing is running.'),
-    file && go('enter', `Open ${file.title}`, { soft: true }),
+    file && go(desk, 'enter', `Open ${file.title}`, { soft: true }),
   ];
 }
 
@@ -133,7 +133,7 @@ class Deal {
     const { isMoved, isMine, decision } = this.deciding;
     const words = isMoved() ? 'Undo the move' : `${moveWords(decision())}${where}`;
     if (!isMine()) return cannot(words, `${this.desk.person(this.desk.who()).short} can see this, but not decide it.`);
-    return isMoved() ? go('move-back', words, { soft: true }) : go('move', words, { why: WHY });
+    return isMoved() ? go(this.desk, 'move-back', words, { soft: true }) : go(this.desk, 'move', words, { why: WHY });
   }
 
   /** @returns {Line} */

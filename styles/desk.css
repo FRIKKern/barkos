@@ -110,6 +110,7 @@
 .menu button:focus-visible::after { opacity: 0; }
 .menu button:disabled { color: var(--fg3); }
 .menu .ic { width: 16px; color: var(--fg2); }
+.menu .k, .go .k { flex: none; white-space: nowrap; }
 .menu .k { margin-left: auto; color: var(--fg3); display: flex; align-items: center; }
 .menu .says { width: 288px; padding: 6px 8px; }
 .menu hr { border: 0; height: 1px; background: var(--line); margin: 4px 8px; }

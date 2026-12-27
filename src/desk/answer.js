@@ -1,4 +1,5 @@
 import { html, icon } from '../html.js';
+import { prefix } from '../keyboard.js';
 
 /**
  * The pieces an answer in ⌘K is made of: one large thing, what it rests on, and at most one thing to do about it.
@@ -8,8 +9,6 @@ import { html, icon } from '../html.js';
  *
  * @typedef {string | number | import('../html.js').Piece} Words
  */
-
-const KEYS = html`<span class="k">${icon('command', 12)}${icon('arrow-return', 13)}</span>`;
 
 /** @param {Words} title @param {Words} [aside] */
 export const top = (title, aside) => html`<div class="ah"><span>${title}</span>${aside}</div>`;
@@ -26,9 +25,9 @@ export const facts = (pairs) => html`<div class="fx">${pairs.map(([name, fact]) 
 /** @param {Words} words */
 export const tale = (words) => html`<p class="tale">${words}</p>`;
 
-/** The one thing to do. @param {string} act @param {Words} words @param {{ soft?: boolean, why?: string }} [how] */
-export const go = (act, words, { soft = false, why = '' } = {}) =>
-  html`<button class="go${soft && ' soft'}" data-act="${act}"><span>${words}</span>${KEYS}</button>${why && html`<p class="so">${why}</p>`}`;
+/** The one thing to do. @param {{ document: Document }} desk @param {string} act @param {Words} words @param {{ soft?: boolean, why?: string }} [how] */
+export const go = (desk, act, words, { soft = false, why = '' } = {}) =>
+  html`<button class="go${soft && ' soft'}" data-act="${act}"><span>${words}</span><span class="k">${prefix(desk.document, false, 12)}${icon('arrow-return', 13)}</span></button>${why && html`<p class="so">${why}</p>`}`;
 
 /** Something that can't be done from here, and why. @param {Words} words @param {Words} why */
 export const cannot = (words, why) => html`<button class="go soft off" data-act="none" aria-disabled="true"><span>${words}</span></button><p class="so">${why}</p>`;

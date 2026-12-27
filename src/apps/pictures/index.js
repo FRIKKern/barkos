@@ -95,9 +95,9 @@ function lines(desk) {
   const why = untold(desk, approver());
   const how = why ? `This is only noted: ${why}.` : `${short} gets a note on their own desk.`;
   const todo = () => {
-    if (isApproved() || gone()) return go('enter', 'Open', { soft: true });
-    if (isMine()) return go('approve', 'Approve');
-    return reminded() ? cannot(reminded(), only) : go('remind', `Remind ${short}`, { soft: true, why: `${only} ${how}` });
+    if (isApproved() || gone()) return go(desk, 'enter', 'Open', { soft: true });
+    if (isMine()) return go(desk, 'approve', 'Approve');
+    return reminded() ? cannot(reminded(), only) : go(desk, 'remind', `Remind ${short}`, { soft: true, why: `${only} ${how}` });
   };
   const answer = () => [
     top(file.title, dim('Pictures')),

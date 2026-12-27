@@ -55,9 +55,9 @@ export const writing = (plant) => [
     ['paste brings its looks along', "    on('paste', (event) => this.bringIn(event, event.clipboardData));\n", ''],
     ['the browser splits the paragraph in its own way', "if (what === 'insertParagraph' || what === 'insertLineBreak') return", "if (what === 'insertLineBreak') return"],
     ['written over a choice, one ⌘Z gives back all but the first letter', "this.replace(event, range, [words], what === 'insertText');", 'this.replace(event, range, [words]);'],
-    ['⌘Z in the text is left to the browser', "if (event.key.toLowerCase() === 'z') this.turn(event, !event.shiftKey);", ''],
     ['on the way out of the page nothing is saved', "on('focusout', () => paper.save(true));", ''],
   ]),
+  ...plant('writing', 'desk/keys.js', [['⌘Z in the text is left to the browser', '&& !fieldOf(target)', '&& !isWriting(target)']]),
   ...plant('writing', 'apps/document/writing/begin.js', [
     ['the tab is put away, and the last words are not saved', "window.document.hidden && save()", 'undefined'],
   ]),

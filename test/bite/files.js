@@ -5,10 +5,10 @@ export const files = (plant) => [
   ...plant('file-keys', 'apps/files/index.js', [
     ['Files ignores the letters of the name', 'this.find(event.key.toLowerCase())', 'false'],
     ['only the last letter of the name counts', 'this.typed + letter', 'letter'],
-    ['⌘↓ opens nothing', "event.metaKey && event.key === 'ArrowDown'", 'false'],
+    ['⌘↓ opens nothing', "command && event.key === 'ArrowDown'", 'false'],
     ['Delete gives no answer', "this.host.note('Files can’t be deleted yet')", 'false'],
   ]),
-  ...plant('file-keys', 'desk/keys.js', [['the first ⌘Z after New Page takes back an older number', 'desk.editing.onDesk().undo()', 'desk.undo()']]),
+  ...plant('file-keys', 'desk/keys.js', [['the first ⌘Z after New Page takes back an older number', 'else hand.undo();', 'else desk.undo();']]),
   ...plant('file-keys', 'desk/editing.js', [
     ['Undo in Edit goes past the new page', 'desk.mine(true)', 'desk.mine()'],
     ['Undo says the page stays every time', 'this.explained = last.id;', ''],

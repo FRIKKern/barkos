@@ -1,4 +1,5 @@
 import { draw, fill, html, icon } from '../html.js';
+import { keys } from '../keyboard.js';
 import { all, become, focus } from './dom.js';
 import { choose, deskLines, shareLines } from './lines.js';
 import { disc } from './people.js';
@@ -280,7 +281,8 @@ export class Palette {
   /** @param {KeyboardEvent} event @returns {boolean} whether the key was for the question */
   key(event) {
     if (!this.isOpen) return false;
-    if (event.isComposing && event.key !== 'Tab') return true;
+    const { plain, command } = keys(event);
+    if (!plain && !(command && event.key === 'Enter')) return true;
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
     const n = this.asked.lines.length;
     if (event.key === 'Escape') this.leave();
@@ -289,7 +291,6 @@ export class Palette {
       if (n) this.choose((this.asked.at + step + n) % n);
     } else if (event.key === 'Tab') this.tab();
     else if (event.key === 'Enter') {
-      const command = event.metaKey || event.ctrlKey;
       if (!command && event.target.closest('.go')) return true; // the button answers for itself
       if (command) this.press(true);
       else this.enterLine();

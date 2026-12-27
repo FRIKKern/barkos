@@ -243,7 +243,7 @@ export const faults = [
     ['the field closes when a menu is opened', "'.mi, .menu, .dock", "'.dock"],
     ['somebody signed in is offered to be somebody else', 'this.here.areOthers ? [] : this.others', 'false ? [] : this.others'],
   ]),
-  ...plant('menus', 'desk/keys.js', [['⇧⌘Z takes back one more', 'if (event.shiftKey) desk.redo();', 'if (event.shiftKey) desk.undo();']]),
+  ...plant('menus', 'desk/keys.js', [['⇧⌘Z takes back one more', 'if (redo) hand.redo();', 'if (redo) hand.undo();']]),
   ...plant('menus', 'desk/done.js', [
     ['something new is done, and redo brings back the old', 'if (!change.undoes) return undefined;', ''],
     ['what is done again can’t be taken back again', '!change.undone && isDoing(changes, change));', '!change.undone && !change.undoes);'],

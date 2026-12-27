@@ -62,7 +62,7 @@ export const sheets = {
         else if (only) sheet.show(only);
         else if (row) sheet.goTo(row);
       },
-      save: () => sheet.finish(true),
+      save: ({ stay = false } = {}) => sheet.finish(true, stay),
       unmount: () => {
         sheet.finish(false);
         sheet.deaf();

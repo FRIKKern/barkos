@@ -1,6 +1,7 @@
 import { go, tale, top } from '../../desk/answer.js';
 import { all, focus } from '../../desk/dom.js';
 import { draw, fill, html, icon } from '../../html.js';
+import { keys } from '../../keyboard.js';
 
 /**
  * Files: everything that can be opened, by the name it has now. What has only a name, and nothing behind it, isn’t shown.
@@ -72,14 +73,16 @@ class Files {
   }
 
   key(event) {
+    const { plain, command } = keys(event);
+    if (!plain && !command) return;
     const ids = all(this.list, '.tr').map((row) => row.dataset.opens);
     const at = ids.indexOf(this.chosen);
     const to = { ArrowDown: Math.min(at + 1, ids.length - 1), ArrowUp: Math.max(at - 1, 0), Home: 0, End: ids.length - 1 }[event.key];
     if (event.key === 'Enter') this.open(this.chosen);
-    else if (event.metaKey && event.key === 'ArrowDown') this.open(this.chosen);
-    else if (ids[to] && !event.metaKey) this.choose(ids[to], true);
+    else if (command && event.key === 'ArrowDown') this.open(this.chosen);
+    else if (ids[to] && plain) this.choose(ids[to], true);
     else if (this.chosen && ['Backspace', 'Delete'].includes(event.key)) this.host.note('Files can’t be deleted yet');
-    else if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.isComposing) this.find(event.key.toLowerCase());
+    else if (plain && event.key.length === 1) this.find(event.key.toLowerCase());
     else return;
     event.preventDefault();
   }
@@ -108,7 +111,7 @@ class Files {
 
 /** @param {any} desk @returns {import('../../desk/lines.js').Line[]} */
 function lines(desk) {
-  const answer = () => [top('Files'), tale('Everything that can be opened, by the name it has now.'), go('enter', 'Open Files', { soft: true })];
+  const answer = () => [top('Files'), tale('Everything that can be opened, by the name it has now.'), go(desk, 'enter', 'Open Files', { soft: true })];
   return [{ group: 'Files', order: -1, title: 'Files', about: 'Everything that can be opened', icon: 'folder', answer, enter: () => desk.open('files') }];
 }
 

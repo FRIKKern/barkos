@@ -39,7 +39,6 @@ export class Hand {
     on('paste', (event) => this.bringIn(event, event.clipboardData));
     on('drop', (event) => this.drop(event));
     on('dragstart', (event) => this.blockOf(event.target) && event.preventDefault()); // moving words takes two steps, one of them the browser's own, and half done they stand twice. ⌘X and ⌘V are one each
-    on('keydown', (event) => this.key(event));
     on('focusout', ({ target }) => target === box && !this.isWriting && this.caret.leave()); // another window of the Mac doesn't take the person away
     on('focusin', ({ target }) => target === box && this.caret.comeBack());
     on('focusout', () => paper.save(true));
@@ -238,12 +237,6 @@ export class Hand {
   }
 
   // ---------- taking back ----------
-
-  /** On a button in the page, ⌘Z belongs to the desk. */
-  key(event) {
-    if (event.target !== this.box || !(event.metaKey || event.ctrlKey) || event.altKey) return;
-    if (event.key.toLowerCase() === 'z') this.turn(event, !event.shiftKey);
-  }
 
   /** Whether there is something to take back, or to do again. @param {boolean} isBack */
   canTurn(isBack) {

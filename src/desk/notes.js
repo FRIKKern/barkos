@@ -1,4 +1,5 @@
-import { draw, html, icon } from '../html.js';
+import { draw, html } from '../html.js';
+import { keys, prefix } from '../keyboard.js';
 import { all, focus } from './dom.js';
 
 /**
@@ -39,12 +40,12 @@ export class Notes {
       if (hadKeys) desk.windows.giveKeys();
     });
     desk.element.addEventListener('pointerdown', (event) => !event.target.closest('.notes, .told') && this.fold());
-    desk.document.addEventListener('keydown', (event) => !this.desk.palette.isOpen && event.key === 'Escape' && this.fold() && event.stopPropagation(), true); // or a number half written would go, too
+    desk.document.addEventListener('keydown', (event) => !this.desk.palette.isOpen && event.key === 'Escape' && keys(event).plain && this.fold() && event.stopPropagation(), true); // or a number half written would go, too
   }
 
   /** @param {string} look @param {string} text @param {Button[]} buttons @param {string} [aside] */
   draw(look, text, buttons, aside) {
-    const key = html`<span class="k">${icon('command', 12)}Z</span>`;
+    const key = html`<span class="k">${prefix(this.desk.document, false, 12)}Z</span>`;
     const inside = buttons.map((button) => html`<button class="bt" data-name="note">${button.text}${button.undo && key}</button>`);
     const note = draw(this.desk.document, html`<div class="${look}"><span>${text}</span>${aside && html`<span class="dim">${aside}</span>`}${inside}</div>`);
     note.querySelectorAll('button').forEach((button, i) => this.acts.set(button, () => buttons[i].run?.()));

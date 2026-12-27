@@ -58,7 +58,7 @@ export function deskLines(desk) {
       answer: () => [
         top(away ? `View as ${other.short}` : `Stop viewing as ${desk.person(desk.viewer).short}`),
         tale(away ? `${other.short} approves the still, and can’t decide on the units. You are still the one at the keyboard, and the menu bar says so.` : 'Your own buttons come back.'),
-        go('enter', away ? `View as ${other.short}` : 'Stop', { soft: true }),
+        go(desk, 'enter', away ? `View as ${other.short}` : 'Stop', { soft: true }),
       ],
       enter: () => desk.viewAs(other.id),
     },
@@ -69,7 +69,7 @@ export function deskLines(desk) {
       about: 'The whole desk',
       icon: dark ? 'sun' : 'moon',
       words: 'appearance dark light',
-      answer: () => [top(dark ? 'Use the light theme' : 'Use the dark theme'), tale('Changes the whole desk at once. Your windows stay where they are.'), go('enter', 'Change', { soft: true })],
+      answer: () => [top(dark ? 'Use the light theme' : 'Use the dark theme'), tale('Changes the whole desk at once. Your windows stay where they are.'), go(desk, 'enter', 'Change', { soft: true })],
       enter: () => look.to(),
     },
   ].filter(Boolean);
@@ -93,7 +93,7 @@ export function shareLines(desk, file) {
       about: person.role,
       person,
       first: true,
-      answer: () => [top(person.title, person.role && dim(person.role)), tale(tells(person)), go('enter', `Share with ${person.short}`)],
+      answer: () => [top(person.title, person.role && dim(person.role)), tale(tells(person)), go(desk, 'enter', `Share with ${person.short}`)],
       presses: true,
       enter: (button) => desk.perform(button, 'Shared', { label: `Share ${file.title} with ${person.short}`, edits: [onTopOf(file, { people: [...file.people, person.id] })] }),
     }));
@@ -111,7 +111,7 @@ export const shareLine = (desk, file, order) => ({
     top(`Share ${file.title}`),
     tale(desk.here.areOthers ? 'Whoever has an account here gets a note on their own desk, with a button that opens this window.' : 'Puts a name on the list of this window. Nobody is told: nobody else can be on this desk.'),
     facts([['On its list', file.people.map((id) => desk.person(id).short).join(', ') || 'Nobody']]),
-    go('enter', 'Choose a person', { soft: true }),
+    go(desk, 'enter', 'Choose a person', { soft: true }),
   ],
   enter: () => desk.palette.share(file.id),
 });

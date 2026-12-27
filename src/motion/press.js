@@ -1,4 +1,5 @@
 import { draw, html, icon } from '../html.js';
+import { keys } from '../keyboard.js';
 
 /**
  * Every control answers the finger in the same way: down on touch, done on release inside, and nothing if it is let go
@@ -81,7 +82,7 @@ export class Press {
   }
 
   key(event) {
-    if (event.repeat || event.metaKey || event.ctrlKey || (event.key !== 'Enter' && event.key !== ' ')) return;
+    if (event.repeat || !keys(event).plain || (event.key !== 'Enter' && event.key !== ' ')) return;
     const button = event.target.closest?.('button');
     if (!button || button.disabled || !this.desk.contains(button)) return;
     if (isRefusing(button)) {

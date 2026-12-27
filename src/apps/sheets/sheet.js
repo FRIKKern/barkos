@@ -1,5 +1,6 @@
 import { all, carrying, focus, say } from '../../desk/dom.js';
 import { draw, fill, html } from '../../html.js';
+import { keys } from '../../keyboard.js';
 import { headline, waiting } from '../../launch/markets.js';
 import { number } from '../../launch/words.js';
 import { onTopOf, sameContent } from '../../store/edits.js';
@@ -254,7 +255,7 @@ export class Sheet {
   }
 
   key(event) {
-    if (event.isComposing || event.keyCode === 229 || event.metaKey || event.ctrlKey) return;
+    if (!keys(event).plain) return;
     if (this.editing) {
       if (event.key !== 'Enter' && event.key !== 'Escape') return;
       event.preventDefault();
@@ -298,20 +299,35 @@ export class Sheet {
     this.host.note(`${title} is gone, so your number was not saved`);
   }
 
-  /** @param {boolean} save */
-  finish(save) {
+  /** @param {boolean} save @param {boolean} [stay] save from the keys without leaving the number */
+  finish(save, stay = false) {
     if (!this.editing) return;
     const digits = this.field().value.replace(/[０-９]/g, (digit) => digit.normalize('NFKC'));
     const written = parseInt(digits.replace(/[^\d]/g, ''), 10);
-    this.editing = null;
-    this.host.document.removeEventListener('pointerdown', this.elsewhere, true);
-    this.drawRows();
-    this.putRight(); // what waited while it was being written
-    focus(this.rows);
+    if (!stay) {
+      this.editing = null;
+      this.host.document.removeEventListener('pointerdown', this.elsewhere, true);
+      this.drawRows();
+      this.putRight(); // what waited while it was being written
+      focus(this.rows);
+    }
     const market = this.began;
     const stock = Math.min(99999, written);
     if (!save || Number.isNaN(written) || stock === market.stock) return;
-    this.host.commit({ label: `Change stock in ${market.title}`, edits: [onTopOf(market, { stock })] });
+    const made = this.host.commit({ label: `Change stock in ${market.title}`, edits: [onTopOf(market, { stock })] });
+    if (stay) this.followSave(market, stock, made.done);
     this.host.note(`${market.title} changed from ${number(market.stock)} to ${number(stock)}`, { text: 'Undo', undo: true, run: () => this.host.undo() });
+  }
+
+  /** A second Save starts where the first left off. A late reply belongs only to that edit. */
+  followSave(market, stock, done) {
+    const sent = { ...market, stock };
+    this.began = sent;
+    done.then(() => {
+      const now = this.host.content.one('market', market.id);
+      if (this.began === sent && now?.stock === stock) this.began = now;
+    }, (no) => {
+      if (this.began === sent && no.code !== 'clash') this.began = market;
+    });
   }
 }

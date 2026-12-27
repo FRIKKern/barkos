@@ -60,6 +60,8 @@
 .tale { font-size: 14px; line-height: 20px; letter-spacing: -.006em; margin-top: 12px; white-space: normal; color: var(--fg2); }
 .tale b { font-weight: 500; color: var(--fg); }
 .go { --r: 8px; --ring-x: 1.022; --ring-y: 1.12; --ground: var(--solid-hover); --pressed: var(--solid-press); height: 36px; width: 100%; margin-top: auto; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; font-weight: 500; background: var(--solid); color: var(--solidfg); flex: none; }
+.ans .go { height: auto; min-height: 36px; gap: 6px; }
+.ans .go > :first-child { white-space: normal; overflow-wrap: anywhere; }
 .go.soft { --ground: var(--hover); --pressed: var(--press); background: none; color: var(--fg); box-shadow: inset 0 0 0 1px var(--ring); }
 .go.off { color: var(--fg3); box-shadow: inset 0 0 0 1px var(--line); }
 .so { font-size: 12px; line-height: 16px; color: var(--fg2); margin-top: 8px; white-space: normal; }

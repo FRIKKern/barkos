@@ -163,6 +163,7 @@ function makeWindow(time, { address, size, calm, installed = false, kept }) {
       }
     },
   });
+  document.defaultView = window;
   giveCommands(document, window);
   window.Date = wallClock(time, window);
   return window;
