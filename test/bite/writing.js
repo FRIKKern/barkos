@@ -106,7 +106,9 @@ export const writing = (plant) => [
   ...plant('accents', 'apps/document/writing/hand.js', [
     ['´ over a choice takes the block of markets along', "if (chosen && chosen.start.para !== chosen.end.para) this.replace(null, chosen, [''], true);", ''],
     ['the browser takes a line away, and what somebody had just written in it goes too', 'text !== this.drawn.get(id);', 'false;'],
+    ['a new letter goes with the one that was put together before it', '    this.history.letter = null;\n', ''],
   ]),
+  ...plant('accents', 'apps/document/writing/history.js', [['⌘Z takes the e and leaves the ´', 'last === this.letter && ', 'false && ']]),
   ...plant('accents', 'apps/document/writing/face.js', [['what the browser took off the page is never put back', 'elements: [this.blocks.live] },', "elements: [column.querySelector('.live')].filter(Boolean) },"]]),
   ...plant('accents', 'apps/document/writing/paper.js', [['they emptied what I was writing in, and nobody is asked', 'else if (base) this.view.cameBack(para, true);', '']]),
   ...plant('accents', 'apps/document/writing/whose.js', [['taken back, a line stands there twice, once as it was and once as she has changed it', 'if (!isNearly(says, text)) continue;', 'continue;']]),

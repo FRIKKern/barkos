@@ -45,8 +45,7 @@ BarkOS runs on its own, or on [Barkpark](https://github.com/FRIKKern/barkpark), 
 
 **Known issues**
 
-- Undoing an accented letter can leave the accent behind, if you pause for more than a second between the accent and the letter.
-- When two people edit the same sentence and one of them merges it with another line, undo can in rare cases leave a line duplicated.
+- You join a line to another one, or cut it and paste it there. Somebody else then replaces that line, but keeps your words in theirs. Your undo can bring the old line back as well, so it is there twice. Undo itself removes nothing.
 
 ## Look inside
 

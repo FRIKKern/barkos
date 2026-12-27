@@ -197,6 +197,7 @@ export class Hand {
    * paragraphs it would take the block of markets along, so then it is done here first, and the browser finds nothing chosen.
    */
   begins() {
+    this.history.letter = null;
     const chosen = this.caret.chosen();
     if (chosen && chosen.start.para !== chosen.end.para) this.replace(null, chosen, [''], true);
     this.paper.composing = this.caret.chosen()?.start.para.id ?? null;

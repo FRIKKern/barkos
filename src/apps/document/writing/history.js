@@ -44,6 +44,8 @@ export class History {
     this.done = [];
     /** @type {Step[]} */
     this.undone = [];
+    /** What the letter being put together belongs to, from its first key to its last. @type {Step | null} */
+    this.letter = null;
     /** Goes up each time something is sent. */
     this.moment = 1;
     /** Whose the letters are, for the paragraphs I have done something in. @type {Map<string, import('./whose.js').Run[]>} */
@@ -108,6 +110,7 @@ export class History {
       return { id, now, was, hunk: was.text === now.text ? null : asDone(was.text, now.text, at?.id === id ? offset : undefined) };
     });
     const step = (isTyping && this.goesOn(all)) || this.begin(isTyping);
+    if (this.paper.composing) this.letter = step;
     step.at = this.now();
     step.put.push(...put);
     step.hasWords ||= all.some(({ hunk }) => /\S/.test(hunk?.text ?? ''));
@@ -121,10 +124,12 @@ export class History {
     return result;
   }
 
-  /** The last step, if this belongs to it. A new sentence is a new one. @returns {Step | null} */
+  /** The last step, if this belongs to it. A new sentence is a new one. ´ and then e are one letter, however long it takes. @returns {Step | null} */
   goesOn([{ id, was, hunk }, ...others]) {
     const last = this.done.at(-1);
-    if (others.length || !last?.isTyping || !last.paras.has(id) || this.now() - last.at >= PAUSE) return null;
+    if (others.length || !last?.isTyping || !last.paras.has(id)) return null;
+    if (last === this.letter && this.paper.composing) return last;
+    if (this.now() - last.at >= PAUSE) return null;
     const [before, put] = hunk ? [was.text.slice(0, hunk.at) + /^\s*/.exec(hunk.text)[0], hunk.text.trim()] : ['', ''];
     return put && last.hasWords && /\s$/.test(before) && isEnd(before.trimEnd()) ? null : last;
   }

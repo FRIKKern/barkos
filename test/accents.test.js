@@ -106,3 +106,30 @@ test('he empties the line she has an unfinished ¨ in: hers stands, she is asked
     for (const b of [nora, mateo]) assert.deepEqual([page(b).slice(7), b.has('.choice')], [[hers, 'Note b is second.'], false]);
   }
 });
+
+test('a letter goes with one ⌘Z, however long she waits between its keys, and also when it begins a sentence', async () => {
+  const line = (b, name) => page(b).find((text) => text.startsWith(name));
+  for (const letters of LETTERS)
+    for (const wait of [0, 3000])
+      for (const [name, offset, before] of [['Note a', 6, 'Note a@ is first.'], ['Note b', 17, 'Note b is second. @']]) {
+        const { nora, mateo, run } = await two(notes());
+        const says = (words) => before.replace('@', words).trimEnd();
+        nora.pen.at(name, offset);
+        if (offset === 17) nora.pen.type(' ');
+        nora.pen.compose(['´', 'á']);
+        await run(3000); // what comes now is a step of its own
+        for (const letter of letters) {
+          nora.pen.begins(letter);
+          await run(wait);
+        }
+        nora.pen.ends();
+        await run(1500);
+        for (const b of [nora, mateo]) assert.equal(line(b, name), says(`á${letters.at(-1)}`));
+        nora.pen.undo();
+        await run(1500);
+        for (const b of [nora, mateo]) assert.equal(line(b, name), says('á'), `after ${wait} ms`);
+        nora.pen.redo();
+        await run(1500);
+        for (const b of [nora, mateo]) assert.equal(line(b, name), says(`á${letters.at(-1)}`));
+      }
+});
