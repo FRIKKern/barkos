@@ -91,7 +91,10 @@
   .row { grid-template-columns: minmax(136px, 1fr) 76px 72px 78px; }
   .row > :nth-child(5) { display: none; }
 }
-@container (max-width: 560px) { .tb .seg { display: none; } }
+/* what the page says of being saved needs the room. Share is in the File menu too, and who is here in the menu bar */
+@container (max-width: 560px) {
+  .tb .seg, .document .tb:has(.sub:not(:empty)) .pp, .document .tb:has(.sub:not(:empty)) .bt { display: none; }
+}
 @container (max-width: 469px) {
   .row { grid-template-columns: minmax(136px, 1fr) 72px 78px; }
   .row > :nth-child(3) { display: none; }
@@ -112,7 +115,7 @@
 .col p + p { margin-top: 16px; }
 .col h1, .col h2, .col p { white-space: pre-wrap; } /* every space somebody writes is one */
 .col .theirs { color: var(--fg2); }
-.choice { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; line-height: 18px; letter-spacing: -.003em; color: var(--fg2); user-select: none; -webkit-user-select: none; cursor: default; }
+.choice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; line-height: 18px; letter-spacing: -.003em; color: var(--fg2); user-select: none; -webkit-user-select: none; cursor: default; }
 .choice span { margin-right: 4px; }
 
 .live { position: relative; margin-top: var(--lv, 20px); font-size: 13px; line-height: 18px; letter-spacing: -.003em; user-select: none; -webkit-user-select: none; cursor: default; }
@@ -147,16 +150,21 @@
 .tag.up { top: -18px; border-radius: 4px 4px 4px 0; }
 .tag.side { left: 8px; top: 0; border-radius: 4px; }
 
-.decide { display: flex; align-items: center; gap: 8px; height: 28px; margin-top: var(--lv, 20px); font-size: 13px; line-height: 18px; letter-spacing: -.003em; user-select: none; -webkit-user-select: none; cursor: default; white-space: nowrap; }
+.decide { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 28px; margin-top: var(--lv, 20px); font-size: 13px; line-height: 18px; letter-spacing: -.003em; user-select: none; -webkit-user-select: none; cursor: default; white-space: nowrap; }
 .decide .dim + .bt, .decide .bt + .dim { margin-left: 4px; }
 .passed { pointer-events: none; }
 
+/* ---------- Files ---------- */
+.fl { display: flex; align-items: center; gap: 10px; margin: 0 8px; padding: 0 12px; }
+.fl svg { color: var(--fg3); }
+.fl .tx { flex: 1 1 0; overflow: hidden; text-overflow: ellipsis; }
+
 /* ---------- Tasks ---------- */
-.list { flex: 1 1 0; min-height: 0; padding: 0 8px 8px; overflow: hidden; }
+.list { flex: 1 1 0; min-height: 0; padding: 0 8px 8px; overflow-y: auto; scrollbar-width: none; }
 .todo { position: relative; }
 .tk1 { --ring-x: 1.02; --ring-y: 1.1; display: flex; align-items: flex-start; gap: 10px; padding: var(--tp) 8px; width: 100%; text-align: left; }
 .tk1 .ic { margin-top: 1px; color: var(--fg3); }
-.tk1 .tx { flex: 1 1 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk1 .tx { flex: 1 1 0; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .tk1 .ow { color: var(--fg2); }
 .tk1 .me { color: var(--fg); font-weight: 500; }
 .tk1.done .tx, .tk1.done .me { color: var(--fg2); }
@@ -168,3 +176,9 @@
 .under { height: 52px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; color: var(--fg2); white-space: nowrap; }
 .under.ok { color: var(--fg); }
 .sent { display: flex; align-items: center; gap: 6px; height: 28px; padding-right: 4px; color: var(--fg); }
+
+@media (min-width: 480px) {
+  .sum .say { white-space: normal; line-height: 20px; }
+  .under { white-space: normal; }
+  .col h1, .col h2, .col p { overflow-wrap: anywhere; }
+}

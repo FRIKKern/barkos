@@ -6,19 +6,32 @@ import { Page } from './page.js';
 
 /** Agility: pages people write together. */
 
-/** @param {any} desk @returns {import('../../desk/lines.js').Line[]} */
-function lines(desk) {
-  const file = desk.content.one('file', 'launch');
-  if (!file) return [];
+/** @param {any} desk @param {any} file @param {boolean} first @returns {import('../../desk/lines.js').Line} */
+function line(desk, file, first) {
   const page = desk.content.one('page', file.id);
   const here = () => (desk.here.areOthers ? desk.here.inFile(file).map(({ short }) => short) : file.people.map((id) => desk.person(id).short));
   const answer = () => [
-    top(file.title, dim(file.status)),
-    tale(page ? page.lead : 'The page is gone.'),
+    top(file.title, file.status && dim(file.status)),
+    (!page || page.lead) && tale(page ? page.lead : 'The page is gone.'),
     here().length > 0 && facts([['Here now', here().join(', ')]]),
     go('enter', 'Open', { soft: true }),
   ];
-  return [{ group: 'Files', order: file.order, title: file.title, about: `Agility · ${file.status.toLowerCase()}`, icon: 'document', words: file.words, first: true, answer, enter: () => desk.open(file.id) }];
+  return { group: 'Files', order: file.order, title: file.title, about: file.status ? `Agility · ${file.status.toLowerCase()}` : 'Agility', icon: 'document', words: file.words, first, answer, enter: () => desk.open(file.id) };
+}
+
+/** Every page is found by its name, and the first one is offered before anything has been written. @param {any} desk */
+const lines = (desk) => desk.content.all('file').filter(({ kind }) => kind === 'page').map((file, i) => line(desk, file, !i));
+
+/** A page with nothing on it but a name, which is chosen: what is written first takes its place. @param {any} desk what an app may ask for */
+function make(desk) {
+  const files = desk.content.all('file');
+  const names = new Set(files.map((file) => file.title));
+  let title = 'Untitled';
+  for (let n = 2; names.has(title); n++) title = `Untitled ${n}`;
+  const id = crypto.randomUUID();
+  const order = Math.max(...files.map((file) => file.order ?? 0)) + 1;
+  desk.commit({ label: `Make ${title}`, edits: [{ type: 'page', id, set: { title } }, { type: 'file', id, set: { kind: 'page', title, people: [], order } }] });
+  desk.open(id).work.name();
 }
 
 export const document = {
@@ -27,6 +40,8 @@ export const document = {
   icon: 'agility',
   mark: 'document',
   opens: ['page'],
+  holds: 'page',
+  makes: { name: 'Page', run: make },
   shares: true,
   writes: ['passage', 'page'],
   size: () => [816, 777],
@@ -40,9 +55,17 @@ export const document = {
     }
     const page = new Page(host);
     return {
+      write() {
+        const { hand, paper } = page.face;
+        if (page.isStory || hand.isWriting || paper.composing) return;
+        const para = paper.shown().find((one) => one.type === 'passage') ?? paper.paras.get('title');
+        hand.goTo(hand.caret.chosen()?.end ?? { para, offset: para.text.length });
+      },
       writing: byMenu(page.face.hand, host.document),
+      name: () => page.name(),
       reopen: () => page.reopen(),
       viewed: () => page.showDecision(),
+      focus: () => page.face.hand.goOn(),
       show: ({ row }) => page.face.cursors?.goTo(row),
       unmount: () => {
         page.paper.leave(page.face);

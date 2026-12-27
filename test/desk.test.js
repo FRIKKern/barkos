@@ -62,7 +62,7 @@ test('a menu opens under the finger, slides to the next, and one stroke can choo
   const b = await open();
   const title = (words) => b.button(words, '.mi');
   b.fire(title(/^File$/), 'pointerdown');
-  assert.match(b.text('.menu'), /^Open…K ?Share… ?Close Window$/);
+  assert.match(b.text('.menu'), /^New Page ?Open…K ?Share… ?Close Window$/);
   b.fire(title(/^View$/), 'pointermove', { buttons: 1 });
   assert.match(b.text('.menu'), /Light ?Dark ?All Markets ?Markets Not Ready ?View as Yourself ?View as Aiko/);
   b.fire(b.button(/^Markets Not Ready/, '.menu button'), 'pointerup');
@@ -107,7 +107,7 @@ test('the nearest icon grows but stays inside the tray, its neighbours feel it, 
   b.run(400);
   assert.ok(size(2) > 1.14 && size(1) > 1.04 && size(1) < 1.12 && size(0) === 1);
   over(3);
-  assert.deepEqual(b.all('.tip').map((tip) => b.light(tip)), [0, 0, 0, 1], 'one at a time');
+  assert.deepEqual(b.all('.tip').map((tip) => b.light(tip)), [0, 0, 0, 1, 0], 'one at a time');
   b.settle();
   // the tallest drawing is solid from y 4.75 of 48, 3 px above its place, and grows from 90 % down
   const lift = Number(/,([-\d.]+)px/.exec(icons[3].querySelector('.ic').style.transform)[1]);

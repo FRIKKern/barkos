@@ -37,8 +37,8 @@ export class Press {
       return this.refuse(button);
     }
     this.under = { button, pointer: event.pointerId, box: button.getBoundingClientRect(), inside: true };
-    // the menu bar is left free, so one stroke can open a menu and choose in it
-    if (!button.dataset.menu) button.setPointerCapture?.(event.pointerId);
+    // the menus are left free, so one stroke can open one and choose in it, or begin on one line and end on another
+    if (!button.dataset.menu && !button.dataset.line) button.setPointerCapture?.(event.pointerId);
     this.down(button);
   }
 

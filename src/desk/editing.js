@@ -24,6 +24,18 @@ export class Editing {
   /** @param {import('./desk.js').Desk} desk */
   constructor(desk) {
     this.desk = desk;
+    // The browser asks where the last words were written, even when another page has the keys.
+    desk.document.addEventListener('beforeinput', (event) => {
+      if (event.inputType !== 'historyUndo' && event.inputType !== 'historyRedo') return;
+      const here = desk.document.activeElement;
+      if (!here || here === event.target) return;
+      const writing = desk.windows.at(here)?.work.writing;
+      if (!writing?.isHere()) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.inputType === 'historyUndo') writing.undo();
+      else writing.redo();
+    }, true);
   }
 
   /** @returns {Hand} */

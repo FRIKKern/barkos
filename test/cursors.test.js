@@ -105,7 +105,7 @@ test('it goes when he leaves the text, turns to another window, or leaves the de
     assert.equal(nora.has('.others .car'), false);
   };
   await comes();
-  mateo.document.body.focus();
+  mateo.document.activeElement.blur();
   await goes('he has left the text');
   await comes();
   mateo.desk.open('tasks');

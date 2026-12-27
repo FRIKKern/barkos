@@ -99,10 +99,27 @@ export class Clashes {
       }
       const how = { back: one.undoes !== null, undoes: one.undoes ?? undefined };
       late.set(one.id, () => desk.notes.unask(one.id));
+      if (this.retryFile(one.id, change, one.say, seen)) continue;
       if (one.code !== 'clash') desk.notes.ask(one.id, () => ({ says: `“${change.label}” was not saved. ${one.say}`, choices: [PUT_AWAY] }), seen);
       else if (this.together(change, how)) seen();
       else this.ask(one.id, change, how, seen);
     }
+  }
+
+  /**
+   * The file is the way back to its drafts. Keep the question until somebody tries again, even through a reload.
+   * @param {string} key @param {Change} change @param {string} why @param {() => void} seen
+   */
+  retryFile(key, change, why, seen) {
+    const file = change.edits.find(({ type, set }) => type === 'file' && set?.kind);
+    if (!file) return false;
+    const { desk } = this;
+    const run = () => {
+      if (!desk.content.one('file', file.id)) desk.commit(change); // another tab may have tried already
+      desk.open(file.id);
+    };
+    desk.notes.ask(key, () => ({ says: `“${change.label}” was not saved. ${why}`, choices: [{ text: 'Try Again', run }] }), seen);
+    return true;
   }
 
   /** @param {string} key @param {Change} change @param {How} how @param {() => void} [answered] */

@@ -15,9 +15,9 @@
 .app { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
 
 .tb { height: 48px; flex: none; display: flex; align-items: center; padding: 0 var(--side, 16px); }
-.tb .title { font-weight: 500; margin-left: 4px; white-space: nowrap; }
+.tb .title { font-weight: 500; margin-left: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tb .sub:empty { display: none; }
-.tb .sub { color: var(--fg3); margin-left: 8px; font-size: 12px; line-height: 16px; white-space: nowrap; }
+.tb .sub { color: var(--fg3); margin-left: 8px; font-size: 12px; line-height: 16px; white-space: normal; }
 .tb .bt { margin-left: 12px; }
 .slot { display: none; }
 /* Three lights, 12 px each and 20 from one to the next, on buttons that meet and never overlap. Behind they are grey; near
@@ -83,7 +83,17 @@
   .menubar > .lent { order: -2; margin: 0 4px; }
 }
 .net { margin-right: 6px; }
-.ib { --ground: var(--on); width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: var(--fg2); }
+/* Messages give up room first. The trial gives the whole date in its menu. */
+.told { flex: 0 1000 auto; min-width: 72px; }
+.told span { overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 480px) {
+  .menubar:has(.told) .lent { min-width: 96px; }
+  .menubar:has(.told) .lent .dim { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (min-width: 480px) and (max-width: 1079px) {
+  .menubar:has(.told):has(.lent) .net .dim { display: none; }
+}
+.ib { --ground: var(--on); flex: none; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: var(--fg2); }
 .ib:hover { color: var(--fg); }
 .clock { margin-left: 12px; font-variant-numeric: tabular-nums; }
 .clock .dim { margin-right: 8px; }
@@ -106,11 +116,18 @@
 .about p { margin: 8px 0 0; }
 .about .ib { position: absolute; left: 8px; top: 8px; }
 
-/* ---------- what just happened, in the gap between the windows and the Dock ---------- */
-.note { position: absolute; left: 0; right: 0; bottom: 86px; width: fit-content; margin: 0 auto; height: 40px; padding: 0 6px 0 16px; border-radius: 10px; background: var(--menu); box-shadow: var(--lift); display: flex; align-items: center; gap: 14px; white-space: nowrap; z-index: 8500; }
+/* ---------- what just happened, on free ground: over the Dock, or beside it on its middle line (desk/notes.js) ----------
+   What has no room on one line has its buttons on the next. */
+.note { position: absolute; left: 16px; right: 16px; bottom: 86px; width: fit-content; margin: 0 auto; min-height: 40px; padding: 6px 6px 6px 16px; border-radius: 10px; background: var(--menu); box-shadow: var(--lift); display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 14px; z-index: 8500; }
+.note > :first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .note:not(:has(button)) { padding-right: 16px; }
-/* a question has the gap until it is answered, and what else is said meanwhile stands one step up */
-.note.above { bottom: 134px; }
+.note[data-at="right"], .note[data-at="left"] { top: calc(100% - 84px); bottom: 4px; height: fit-content; margin: auto 0; }
+.note[data-at="right"] { left: calc(50% + 160px); }
+.note[data-at="left"] { right: calc(50% + 160px); margin-left: auto; }
+/* what waits in the menu bar comes down whole when it is pressed. Until then it is only there to be read aloud */
+.note[data-at="bar"] { top: 36px; bottom: auto; margin-right: 0; max-width: 480px; max-height: calc(100% - 48px); overflow-y: auto; scrollbar-width: none; z-index: 9100; }
+.note[data-at="bar"]:not(.open) { clip-path: inset(50%); pointer-events: none; }
+.note[data-at="bar"]:not(.open) button { display: none; }
 .note .bt + .bt { margin-left: -8px; }
 .note .bt { display: flex; align-items: center; gap: 8px; padding: 0 9px; }
 .note .k, .go .k { display: flex; align-items: center; gap: 1px; opacity: .62; font-weight: 400; }

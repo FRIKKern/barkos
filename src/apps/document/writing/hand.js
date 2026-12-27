@@ -40,6 +40,8 @@ export class Hand {
     on('drop', (event) => this.drop(event));
     on('dragstart', (event) => this.blockOf(event.target) && event.preventDefault()); // moving words takes two steps, one of them the browser's own, and half done they stand twice. ⌘X and ⌘V are one each
     on('keydown', (event) => this.key(event));
+    on('focusout', ({ target }) => target === box && !this.isWriting && this.caret.leave()); // another window of the Mac doesn't take the person away
+    on('focusin', ({ target }) => target === box && this.caret.comeBack());
     on('focusout', () => paper.save(true));
   }
 
@@ -48,8 +50,14 @@ export class Hand {
     return this.window.document.activeElement === this.box;
   }
 
+  /** The keys come back to whoever has been writing here. Nobody else is put among the words: others have the same page. */
+  goOn() {
+    if (this.caret.left) focus(this.box);
+  }
+
   /** @param {Node} node @returns {HTMLElement | null} the paragraph it lies in */
   blockOf(node) {
+    if (!this.column.contains(node)) return null;
     const element = /** @type {Element | null} */ (node.nodeType === 1 ? node : node.parentElement);
     return /** @type {HTMLElement | null} */ (element?.closest('[data-para]') ?? null);
   }

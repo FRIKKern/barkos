@@ -204,6 +204,10 @@ export class Palette {
     const answer = this.answerHtml();
     if (this.lastAnswer === answer.text && box.firstElementChild) return;
     this.lastAnswer = answer.text;
+    if (box.contains(this.desk.document.activeElement)) {
+      focus(this.field());
+      this.drawCaret();
+    }
     fill(box, answer);
     this.desk.moves.fade(/** @type {HTMLElement} */ (box.firstElementChild), 0.4, 1, this.T.light.come);
   }
@@ -272,6 +276,7 @@ export class Palette {
   /** @param {KeyboardEvent} event @returns {boolean} whether the key was for the question */
   key(event) {
     if (!this.isOpen) return false;
+    if (event.isComposing && event.key !== 'Tab') return true;
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
     const n = this.asked.lines.length;
     if (event.key === 'Escape') this.leave();
@@ -279,7 +284,7 @@ export class Palette {
       this.desk.motion.pressed(event.key);
       if (n) this.choose((this.asked.at + step + n) % n);
     } else if (event.key === 'Tab') this.tab();
-    else if (event.key === 'Enter' && !event.isComposing) {
+    else if (event.key === 'Enter') {
       const command = event.metaKey || event.ctrlKey;
       if (!command && event.target.closest('.go')) return true; // the button answers for itself
       if (command) this.press(true);

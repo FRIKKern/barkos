@@ -130,6 +130,7 @@ export const pictures = {
   icon: 'pictures',
   mark: 'image',
   opens: ['picture'],
+  holds: 'picture',
   size: () => [560, 352],
   lines,
   tells,

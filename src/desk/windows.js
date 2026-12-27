@@ -1,5 +1,6 @@
 import { draw, html } from '../html.js';
 import { asStyle, isLow } from './density.js';
+import { say } from './dom.js';
 import { dragWindow, resizeWindow, TOP } from './drag.js';
 import { Frame } from './frame.js';
 import { LIGHTS } from './lights.js';
@@ -17,11 +18,14 @@ import { discs, followPeople } from './people.js';
  * @property {number} put when it was put there, counted: the last one comes back first
  * @property {boolean} hidden with its whole app, and only that: a window that is away stays in the Dock
  * @property {import('./frame.js').Place | null} before where it was before it filled the desk
+ * @property {{ density?: import('./density.js').Density, behind?: number }} laid how its lines were laid when it was opened
  * @property {any} work what the app gave back when it was mounted
  * @property {string} [row] where in the file you are
  */
 
 const DOCK = 76; // px at the bottom that the Dock wants for itself
+/** What a press can give the keys to: something in an app, or a field. Everything else on the desk leaves them where they are. */
+const TAKES = '.app button, .app [tabindex], input, [contenteditable]';
 const EDGES = ['n', 's', 'w', 'e', 'nw', 'ne', 'sw', 'se'].map((edge) => html`<span class="h ${edge}" data-edge="${edge}"></span>`);
 
 export class Windows {
@@ -33,11 +37,12 @@ export class Windows {
     this.puts = 0;
     /** @type {Open | undefined} */
     this.was = undefined;
-    /** Whether what is pressed leaves the front window, and the keys, where they are. */
-    this.isAside = false;
+    /** How a window that is closed stood: it is opened there again. @type {Map<string, any>} */
+    this.stood = new Map();
     desk.pace.watch({ type: 'file' }, ({ moment }) => moment === 'land' && this.showPeople());
+    desk.store.watch({ type: 'page' }, () => this.showTitles()); // somebody is writing it, so it doesn’t wait for the eye
     desk.element.addEventListener('pointerdown', (event) => this.touch(event));
-    desk.element.addEventListener('mousedown', (event) => this.isAside && event.preventDefault()); // or the browser would take the caret away
+    desk.element.addEventListener('mousedown', (event) => !event.target.closest(TAKES) && event.preventDefault()); // or the browser would take the caret away
     desk.element.addEventListener('dblclick', (event) => {
       if (event.target.closest('[data-drag]') && !event.target.closest('button')) this.fill(this.at(event.target).id);
     });
@@ -57,6 +62,12 @@ export class Windows {
     return this.list.filter((window) => !window.away && !window.hidden).sort((a, b) => b.z - a.z)[0];
   }
 
+  /** What the windows on the desk cover: where each of them belongs, also while it is on its way there. */
+  ground() {
+    const lying = this.list.filter(({ away, hidden }) => !away && !hidden);
+    return lying.map(({ frame: { place: { x, y, w, h } } }) => ({ left: x, top: y, right: x + w, bottom: y + h }));
+  }
+
   /** @param {string} id @param {{ place?: import('./frame.js').Place, behind?: number, density?: import('./density.js').Density, instantly?: boolean }} [how] */
   open(id, how = {}) {
     const window = this.get(id);
@@ -68,21 +79,23 @@ export class Windows {
     return window;
   }
 
-  make(id, { place, behind, density, instantly }) {
+  make(id, { instantly, ...how }) {
     const { desk } = this;
+    const { place, before = null, ...laid } = { ...this.stood.get(id), ...how };
     const file = desk.content.one('file', id);
     const app = desk.appFor(file.kind);
+    const isRunning = this.list.some((window) => window.app === app);
     this.uncover((window) => window.app === app); // if it was hidden, it is there again with all it had
     const low = isLow(desk.size.h);
-    const element = draw(desk.document, this.html(file, app, density ?? (low ? 28 : 36), behind));
+    const element = draw(desk.document, this.html(file, app, laid.density ?? (low ? 28 : 36), laid.behind));
     desk.element.insertBefore(element, desk.bar.element);
-    const frame = new Frame(element, place ?? this.freePlace(app.size(low)), desk.moves);
-    const window = { id, app, frame, z: this.highest() + 1, away: false, put: 0, hidden: false, before: null, work: null };
+    const frame = new Frame(element, before ? this.whole() : place ? this.inReach(place) : this.freePlace(app.size(low)), desk.moves);
+    const window = { id, app, frame, z: this.highest() + 1, away: false, put: 0, hidden: false, before, laid, work: null };
     this.list.push(window);
     window.work = app.mount(desk.host(window));
     this.order();
     if (!instantly) {
-      desk.dock.bounce(app.id, 1);
+      if (!isRunning) desk.dock.bounce(app.id);
       desk.motion.begin('open');
       frame.arrive(() => desk.motion.end('open'));
       window.work.focus?.();
@@ -109,6 +122,14 @@ export class Windows {
     }
   }
 
+  /** A window says what its file is called now. */
+  showTitles() {
+    for (const { id, frame } of this.list) {
+      const file = this.desk.content.one('file', id);
+      if (file && say(frame.part('.title'), file.title)) frame.element.setAttribute('aria-label', file.title);
+    }
+  }
+
   /** In the middle, a step aside for each that is there already. @param {[number, number]} size */
   freePlace([w, h]) {
     const { size } = this.desk;
@@ -116,6 +137,18 @@ export class Windows {
     const wide = Math.min(w, size.w - 48);
     const high = Math.min(h, size.h - TOP - DOCK - 32);
     return { x: Math.round((size.w - wide) / 2) + n * 24, y: TOP + Math.round((size.h - TOP - DOCK - high) / 2) + n * 12, w: wide, h: high };
+  }
+
+  /** Nothing can be where no hand gets hold of it. @param {import('./frame.js').Place} place */
+  inReach({ x, y, w, h }) {
+    const { size } = this.desk;
+    return { x: Math.max(80 - w, Math.min(x, size.w - 80)), y: Math.max(TOP, Math.min(y, size.h - 48)), w, h };
+  }
+
+  /** All there is between the menu bar and the Dock. */
+  whole() {
+    const { size } = this.desk;
+    return { x: 12, y: TOP + 4, w: size.w - 24, h: size.h - 138 };
   }
 
   highest() {
@@ -141,6 +174,12 @@ export class Windows {
     this.order();
   }
 
+  /** The window in front has the keys, unless somebody has taken them somewhere else: to ⌘K, or along the Dock. */
+  giveKeys() {
+    const { activeElement, body } = this.desk.document;
+    if (activeElement === body || activeElement?.closest('.menu')) this.front()?.work.focus?.();
+  }
+
   /** An app comes forward with all its windows, in the order they had. If all are in the Dock, the last one put there comes back. @param {any} app */
   forward(app) {
     const mine = this.list.filter((window) => window.app === app);
@@ -149,10 +188,7 @@ export class Windows {
     const lying = mine.filter((window) => !window.away).sort((a, b) => a.z - b.z);
     for (const window of lying) window.z = this.highest() + 1;
     if (lying.length) this.order();
-    else {
-      this.desk.dock.bounce(app.id, 0.6);
-      this.bringBack(mine.sort((a, b) => b.put - a.put)[0]);
-    }
+    else this.bringBack(mine.sort((a, b) => b.put - a.put)[0]);
     this.front().work.focus?.();
   }
 
@@ -160,19 +196,16 @@ export class Windows {
   minimise(id) {
     const window = this.get(id);
     const { dock, motion } = this.desk;
-    const hadKeys = this.letGo(window);
+    this.letGo(window);
     window.away = true;
     window.put = ++this.puts;
     this.order();
-    if (hadKeys) this.front()?.work.focus?.();
+    this.giveKeys();
     motion.begin('minimise');
-    window.frame.intoDock(dock.spot(window.app.id), {
-      near: () => dock.bounce(window.app.id, 0.5),
-      done: () => {
-        if (!window.away) return;
-        Object.assign(window.frame.element.style, { display: 'none', opacity: '' });
-        motion.end('minimise');
-      },
+    window.frame.intoDock(dock.spot(window.app.id), () => {
+      if (!window.away) return;
+      Object.assign(window.frame.element.style, { display: 'none', opacity: '' });
+      motion.end('minimise');
     });
   }
 
@@ -197,23 +230,22 @@ export class Windows {
   close(id) {
     const window = this.get(id);
     if (!window) return;
-    const hadKeys = this.letGo(window);
+    this.letGo(window);
     this.list = this.list.filter((other) => other !== window);
+    this.stood.set(id, { place: window.frame.place, before: window.before, ...window.laid });
     this.order();
-    if (hadKeys) this.front()?.work.focus?.();
+    this.giveKeys();
     window.frame.leave(() => {
       window.work.unmount?.();
       window.frame.element.remove();
     });
   }
 
-  /** What is half written in it is saved, and the keys don't go on in something that isn't in front. @param {Open} window @returns {boolean} whether they were there */
+  /** What is half written in it is saved, and the keys don't go on in something that isn't in front. @param {Open} window */
   letGo({ frame, work }) {
     work.save?.();
     const { activeElement } = this.desk.document;
-    const hadKeys = frame.element.contains(activeElement);
-    if (hadKeys) /** @type {HTMLElement} */ (activeElement).blur();
-    return hadKeys;
+    if (frame.element.contains(activeElement)) /** @type {HTMLElement} */ (activeElement).blur();
   }
 
   /** Gone from the desk at once, as on a Mac, and nothing is closed. @param {(window: Open) => boolean} which */
@@ -224,6 +256,7 @@ export class Windows {
       window.frame.element.style.display = 'none';
     }
     this.order();
+    this.giveKeys();
   }
 
   /** @param {(window: Open) => boolean} which */
@@ -246,6 +279,7 @@ export class Windows {
     const front = this.front();
     if (front) front.z = this.highest() + 1;
     this.unhide(() => true);
+    this.giveKeys();
   }
 
   /** @param {any} app */
@@ -256,31 +290,34 @@ export class Windows {
   /** Fills the desk, or goes back to the size it had. @param {string} id */
   fill(id) {
     const window = this.get(id);
-    const { size, motion } = this.desk;
-    const whole = { x: 12, y: TOP + 4, w: size.w - 24, h: size.h - 138 };
-    const place = window.before ?? whole;
+    const { motion } = this.desk;
+    const place = window.before ? this.inReach(window.before) : this.whole();
     window.before = window.before ? null : window.frame.place;
     motion.begin('fill');
     window.frame.becomes(place, () => motion.end('fill'));
+    this.desk.notes.giveWay();
   }
 
   /** A window behind comes to the front, unless it is only its lights you want, or it is moved with ⌘ where it lies. */
   touch(event) {
-    this.isAside = false;
     const element = event.target.closest('.win');
     if (event.button || !element || element.classList.contains('gone')) return;
     const window = this.at(element);
     if (!window) return;
     const edge = event.target.closest('[data-edge]');
     const bar = !edge && event.target.closest('[data-drag]') && !event.target.closest('button');
-    this.isAside = Boolean(event.target.closest('.ctl') || (bar && event.metaKey));
-    if (!this.isAside) this.raise(window);
+    const isAside = event.target.closest('.ctl') || ((bar || edge) && event.metaKey);
+    if (!isAside) {
+      this.raise(window);
+      this.giveKeys();
+    }
     if (!edge && !bar) return;
     event.preventDefault();
     this.desk.motion.pressed(edge ? 'edge' : 'title bar');
     const moved = () => (window.before = null);
-    if (edge) resizeWindow(event, window.frame, window.app.least ?? { w: 420, h: 240 }, moved);
-    else dragWindow(event, window.frame, this.desk.size, moved);
+    const laid = () => this.desk.notes.giveWay();
+    if (edge) resizeWindow(event, window.frame, window.app.least ?? { w: 420, h: 240 }, moved, laid);
+    else dragWindow(event, window.frame, this.desk.size, moved, laid);
   }
 
   /** @param {string} act @param {Element} button */
@@ -292,14 +329,12 @@ export class Windows {
     if (act === 'share') this.desk.palette.share(id);
   }
 
-  /** The screen has another size: nothing may be out of reach, nor go back to where it would be. */
+  /** The screen has another size: what fills the desk goes on filling it, and nothing else is out of reach. */
   fit() {
-    const { size } = this.desk;
-    const inReach = ({ x, y, w, h }) => ({ x: Math.max(80 - w, Math.min(x, size.w - 80)), y: Math.max(TOP, Math.min(y, size.h - 48)), w, h });
+    this.stood.clear();
     for (const window of this.list) {
-      window.frame.place = inReach(window.frame.place);
+      window.frame.place = window.before ? this.whole() : this.inReach(window.frame.place);
       window.frame.put();
-      if (window.before) window.before = inReach(window.before);
     }
   }
 }

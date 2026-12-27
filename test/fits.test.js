@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { layOut } from '../src/scenes.js';
-import { readStyles } from './stand-in/boxes.js';
+import { readStyles, rulesOf } from './stand-in/boxes.js';
 import { open } from './stand-in/browser.js';
 
 /**
@@ -72,3 +72,64 @@ for (const [w, h] of [[1280, 720], [1280, 800], [1440, 900], [1470, 840], [1512,
     assert.equal(columnsOf('.lr', 5, page).columns, 5, `the page is ${page} px`);
     assert.ok(columnsOf('.row', 8, table).columns >= 4, `the table is ${table} px`);
   });
+
+test('Share and the faces stay beside a title with no message', () => {
+  for (const part of ['.pp', '.bt']) {
+    assert.notEqual(says(`.document .tb ${part}`, 'display', LEAST), 'none');
+    const withWords = `.document .tb:has(.sub:not(:empty)) ${part}`;
+    assert.equal(says(withWords, 'display', 560), 'none');
+    assert.notEqual(says(withWords, 'display', 561), 'none');
+  }
+});
+
+test('in a window made small the page still says whether your words are saved, and every task can be read', () => {
+  const longest = 'Not saved. Barkpark would not take this change, so it is not saved.'.length * 6.5; // px, in letters of 12
+  assert.deepEqual([says('.tb .sub', 'white-space', LEAST), says('.tk1 .tx', 'white-space', LEAST), says('.list', 'overflow-y', LEAST)], ['normal', 'normal', 'auto']);
+  for (let wide = LEAST; wide <= 1920; wide++) {
+    const beside = [['.pp', 46], ['.bt', 81]].filter(([one]) => says(`.document .tb:has(.sub:not(:empty)) ${one}`, 'display', wide) !== 'none');
+    const room = wide - 243 - beside.reduce((sum, [, px]) => sum + px, 0); // without the edges, the lights and the title
+    assert.ok(Math.ceil(longest / (room * 0.85)) <= 3, `at ${wide} px it needs more than the three lines a title bar has`);
+  }
+});
+
+for (const [w, h] of [[1093, 504], [1000, 600], [1280, 800]])
+  test(`at ${w} × ${h} the still has room for its picture and its button, and ends where the page ends`, () => {
+    const [still, list, page] = layOut('write', { w, h }).map(({ place }) => place);
+    assert.ok(still.h >= 160 && list.h >= 190 && still.y + still.h === page.y + page.h);
+  });
+
+test('a message opened from the menu bar can scroll without bars along its edges', () => {
+  const note = '.note[data-at="bar"]';
+  assert.equal(says(note, 'overflow-y', 1000), 'auto');
+  assert.equal(says(note, 'scrollbar-width', 1000), 'none');
+});
+
+/** Rules for screens from 480 px, at the given width. */
+function desktop(wide) {
+  const blocks = css.matchAll(/@media \(min-width: 480px\)(?: and \(max-width: (\d+)px\))? \{((?:[^{}]*\{[^{}]*\})*)\s*\}/g);
+  const plain = [...blocks].filter(([, most]) => !most || wide <= Number(most)).map(([, , body]) => body).join('\n');
+  const rules = rulesOf(plain);
+  return (selector) => rules.findLast((rule) => rule.selector === selector)?.body ?? '';
+}
+
+test('the trial and Offline leave room for two messages even with four faces in the menu bar', () => {
+  const sign = numbers(says('.told', 'min-width', 1000))[0];
+  const margin = numbers(says('.net', 'margin-right', 1000))[0];
+  for (const wide of [1000, 1080]) {
+    const rule = desktop(wide);
+    const trial = /min-width: (\d+)px/.exec(rule('.menubar:has(.told) .lent'));
+    assert.match(rule('.menubar:has(.told) .lent .dim'), /overflow: hidden; text-overflow: ellipsis;/);
+    const short = rule('.menubar:has(.told):has(.lent) .net .dim').includes('display: none');
+    // Pictures and its menus, four faces, search and theme, then the clock. Geist at 13 px, including margins.
+    const fixed = 322 + 108 + 56 + 130;
+    const needed = fixed + 2 * (sign + margin) + (trial ? Number(trial[1]) + 14 : 287) + (short ? 67 : 192);
+    assert.ok(needed <= wide, `at ${wide} px the menu bar needs ${needed}`);
+  }
+});
+
+test('the summary, the reminder and long words on a page can run to another line', () => {
+  const rule = desktop(1000);
+  assert.match(rule('.sum .say'), /white-space: normal; line-height: 20px;/);
+  assert.match(rule('.under'), /white-space: normal;/);
+  for (const part of ['h1', 'h2', 'p']) assert.match(rule(`.col ${part}`), /overflow-wrap: anywhere;/);
+});

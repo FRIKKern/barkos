@@ -16,5 +16,6 @@ export const theme = (plant) => [
     ['the old desk takes the keys', '  copy.inert = true;\n', ''],
     ['what is scrolled jumps to the top while the theme changes', '(box.scrollTop = scrolled[i].scrollTop)', '{}'],
   ]),
+  ...plant('theme', 'apps/tasks/index.js', [['the list jumps to the top while the theme changes', 'class="list" data-scrolls', 'class="list"']]),
   ...plant('theme', 'styles/base.css', [['a press is lost while the theme changes', 'z-index: 99999; pointer-events: none;', 'z-index: 99999;']]),
 ];

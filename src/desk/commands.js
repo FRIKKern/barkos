@@ -61,9 +61,10 @@ function app({ windows }) {
 }
 
 /** @param {Desk} desk @returns {Lines} */
-function file({ palette, windows, isInstalled }) {
+function file({ apps, services, palette, windows, isInstalled }) {
   const front = windows.front();
   return [
+    ...apps.flatMap(({ makes }) => (makes ? [{ text: `New ${makes.name}`, run: () => makes.run(services) }] : [])),
     { text: 'Open…', key: 'K', run: () => palette.open() },
     ...(front?.app.shares ? [{ text: 'Share…', run: () => palette.share(front.id) }] : []),
     null,

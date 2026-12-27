@@ -34,6 +34,7 @@ function laidOut(element, view) {
   if (has(element, 'win')) return { left: px(style.left), top: px(style.top), width: px(style.width), height: px(style.height) };
   if (has(element, 'dock')) return { left: view.w / 2 - 172, top: view.h - 76, width: 344, height: 64 };
   if (has(element, 'di')) return { left: view.w / 2 - 164 + 56 * inRow(element).indexOf(element), top: view.h - 68, width: 48, height: 48 };
+  if (has(element, 'note')) return noteBox(element, view);
   const box = boxOf(parent, view);
   if (has(element, 'menu')) return { ...box, width: 296 }; // as wide as what is said about a trial
   const at = inRow(element).indexOf(element);
@@ -131,4 +132,29 @@ export function lightOf(element) {
     visibility ||= own(one, 'visibility');
   }
   return visibility === 'hidden' ? 0 : light;
+}
+
+// ---------- what the desk says ----------
+
+const NOTES = rulesOf(readStyles()).filter(({ selector }) => /^\.note(\[|$)/.test(selector));
+
+/** As the style sheet says it: “16px”, “calc(50% + 132px)”. @param {any} note @param {string} name @param {number} whole */
+function lengthOf(note, name, whole) {
+  const says = new RegExp(`[;\\s]${name}:\\s*(?:calc\\()?(?:([\\d.]+)%)?\\s*([+-]?)\\s*(?:([\\d.]+)px)?`);
+  const rule = NOTES.findLast(({ selector, body }) => says.test(body) && note.matches(selector));
+  const [, part = 0, sign = '', px = 0] = says.exec(rule?.body) ?? [];
+  return (whole * part) / 100 + Number(sign + px);
+}
+
+/** Its words have as many lines as they need there, and buttons that have no room beside them stand below. @param {any} note */
+function noteBox(note, view) {
+  const { at } = note.dataset;
+  const [left, end, bottom] = [lengthOf(note, 'left', view.w), view.w - lengthOf(note, 'right', view.w), view.h - lengthOf(note, 'bottom', view.h)];
+  const [words, ...others] = note.children.map((one) => one.textContent.length * WIDE);
+  const beside = others.reduce((sum, one) => sum + one + 40, 0);
+  const width = Math.min(end - left, 22 + words + beside);
+  const lines = (long) => Math.ceil(long / (width - 22));
+  const height = 22 + words + beside <= end - left ? 40 : Math.max(40, 12 + 18 * lines(words) + 32 * lines(beside));
+  const top = at === 'over' ? bottom - height : at === 'bar' ? lengthOf(note, 'top', view.h) : (lengthOf(note, 'top', view.h) + bottom - height) / 2;
+  return { left: at === 'right' ? left : at === 'over' ? (left + end - width) / 2 : end - width, top, width, height };
 }

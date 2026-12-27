@@ -22,7 +22,8 @@ const sees = (b) => b.all('.win').filter((one) => one.style.display !== 'none').
 function touch(b, one, more = {}) {
   const at = { ...b.middle(one), ...more };
   b.fire(one, 'pointerdown', at);
-  if (!b.fire(one, 'mousedown', at).prevented) (one.closest('button, input') ?? b.document.body).focus?.();
+  const next = one.closest('button, input');
+  if (!b.fire(one, 'mousedown', at).prevented) next ? next.focus() : b.document.activeElement.blur();
   b.fire(one, 'pointerup', at);
   if (one.isConnected && !at.button) b.fire(one, 'click', at);
 }

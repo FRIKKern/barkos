@@ -325,6 +325,9 @@ export class Element extends Node {
     this.listeners.set(key, (this.listeners.get(key) ?? []).filter((one) => one !== listen));
   }
   focus() {
+    if (this !== this.ownerDocument.body) this.takeFocus();
+  }
+  takeFocus() {
     const before = this.ownerDocument.activeElement;
     if (!this.isConnected || before === this) return;
     this.ownerDocument.activeElement = this;
@@ -337,7 +340,7 @@ export class Element extends Node {
     if (this.ownerDocument.activeElement === this) tell('focusin', this);
   }
   blur() {
-    if (this.ownerDocument.activeElement === this) this.ownerDocument.body.focus();
+    if (this.ownerDocument.activeElement === this) this.ownerDocument.body.takeFocus();
   }
   select() {
     [this.selectionStart, this.selectionEnd] = [0, this.value.length];

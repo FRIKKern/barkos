@@ -42,7 +42,7 @@ export class Sheet {
     element.addEventListener('pointerdown', (event) => this.touch(event));
     element.addEventListener('dblclick', (event) => event.target.closest('[data-stock]') && this.edit(event.target.closest('.tr').dataset.market));
     element.addEventListener('keydown', (event) => this.key(event));
-    this.elsewhere = (event) => !event.target.closest('.cell input, .mi, .menu') && this.finish(true);
+    this.elsewhere = (event) => !event.target.closest('.cell input') && !host.keepsField(event) && this.finish(true);
     host.watch({ type: 'market' }, (seen) => this.see(seen));
     this.deaf = host.here.listen(() => this.showVisitors());
   }
@@ -278,7 +278,7 @@ export class Sheet {
     const field = this.field();
     field.focus();
     field.select();
-    // a press anywhere else on the desk saves it, before that press does what it was meant for
+    // a press elsewhere in the work saves it before that press does what it was meant for
     this.host.document.addEventListener('pointerdown', this.elsewhere, true);
   }
 

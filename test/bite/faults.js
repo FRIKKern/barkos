@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fields } from './fields.js';
+import { files } from './files.js';
 import { fits } from './fits.js';
 import { mac } from './mac.js';
 import { theme } from './theme.js';
@@ -114,6 +115,7 @@ export const faults = [
   ...plant('windows', 'desk/windows.js', [['a smaller screen leaves windows out of reach', 'Math.max(80 - w, Math.min(x, size.w - 80))', 'x']]),
 
   ...fields(plant),
+  ...files(plant),
   ...fits(plant),
 
   // ---------- light and dark ----------
@@ -239,6 +241,7 @@ export const faults = [
   ]),
   ...plant('menus', 'desk/desk.js', [
     ['a name with nothing behind it is shown', '!file.empty && this.appFor(file.kind)', 'true'],
+    ['the field closes when a menu is opened', "'.mi, .menu, .dock", "'.dock"],
     ['somebody signed in is offered to be somebody else', 'this.here.areOthers ? [] : this.others', 'false ? [] : this.others'],
   ]),
   ...plant('menus', 'desk/keys.js', [['⇧⌘Z takes back one more', 'if (event.shiftKey) desk.redo();', 'if (event.shiftKey) desk.undo();']]),
@@ -250,11 +253,11 @@ export const faults = [
   ...plant('menus', 'desk/windows.js', [
     ['a hidden app is still in front', '!window.away && !window.hidden).sort', '!window.away).sort'],
     ['Show All puts you somewhere else', 'if (front) front.z = this.highest() + 1;', ''],
-    ['the number goes with the app that is quit', 'const hadKeys = this.letGo(window);\n    this.list', 'const hadKeys = false;\n    this.list'],
+    ['the number goes with the app that is quit', 'this.letGo(window);\n    this.list', 'this.list'],
     ['the number goes with the app that is hidden', '    work.save?.();\n', ''],
+    ['a menu takes the caret away', '!event.target.closest(TAKES) && event.preventDefault()', 'false'],
   ]),
   ...plant('menus', 'desk/menus.js', [
-    ['a menu takes the caret away', "event.target.closest('.mi, .menu, .dock') && event.preventDefault()", 'false'],
     ['Escape in a menu throws away the number, too', 'this.key(event) && event.stopPropagation()', 'this.key(event)'],
     ['pointer and keys light a line each', "this.lit?.classList.remove('at');", ''],
     ['nothing says which line was chosen', "      button.classList.add('at');\n      if (menu)", '      if (menu)'],
@@ -262,7 +265,6 @@ export const faults = [
     ['letters never make a word', 'this.typed = longer ? this.typed + letter : letter;', "this.typed = '';"],
   ]),
   ...plant('menus', 'apps/sheets/sheet.js', [
-    ['the field closes when a menu is opened', "'.cell input, .mi, .menu'", "'.cell input'"],
     ['View throws away the number you wrote', "this.finish(true); // a press in a menu", "this.editing = null; // a press in a menu"],
     ['a column throws away the number you wrote', "      this.finish(true);\n      this.sort", "      this.editing = null;\n      this.sort"],
   ]),

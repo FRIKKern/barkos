@@ -19,6 +19,8 @@ export class Caret {
     this.box = hand.box;
     this.column = hand.column;
     this.paper = hand.paper;
+    /** The two ends of what was chosen when the keys left the page, for as long as they are away. @type {Spot[] | undefined} */
+    this.left = undefined;
   }
 
   // ---------- reading ----------
@@ -80,14 +82,32 @@ export class Caret {
 
   /** Does something to the page, and the caret, or what is chosen, stands by the same letters afterwards. @param {() => void} run @param {(spot: Spot) => Spot} [moved] */
   keep(run, moved = (spot) => spot) {
-    if (!this.hand.isWriting || this.paper.composing) return run();
-    const [from, to] = this.ends();
+    const isAway = !this.hand.isWriting || this.paper.composing;
+    const [from, to] = isAway ? [] : this.ends();
     run();
-    if (!from || !to) return;
-    const wanted = [from, to].map(moved).map((spot) => (spot.para.gone ? this.nearest(spot.para) : spot));
+    this.left = this.left?.map(moved);
+    if (from && to) this.standBy([from, to].map(moved));
+  }
+
+  /** @param {Spot[]} spots */
+  standBy(spots) {
+    const wanted = spots.map((spot) => (spot.para.gone ? this.nearest(spot.para) : spot));
     const now = this.ends();
     // left alone where it stands already: placed anew, it would forget which column the arrows go in
     if (!wanted.every((spot, i) => spot.para === now[i]?.para && spot.offset === now[i].offset)) this.place(wanted[0], wanted[1]);
+  }
+
+  /** The keys leave the page. A field somewhere else takes the browser's own caret along, so where it stood is kept here. */
+  leave() {
+    const [from, to] = this.ends();
+    this.left = from && to ? [from, to] : undefined;
+  }
+
+  /** They are back, and the caret with them. By itself a browser would begin at the top of the page. */
+  comeBack() {
+    const { left } = this;
+    this.left = undefined;
+    if (left) this.standBy(left);
   }
 
   /** The end of what stands above something that is gone. @param {import('./paras.js').Para} para @returns {Spot} */

@@ -8,7 +8,7 @@ index.html ── src/main.js        chooses the content: this page's memory, or
               src/start.js       reads the address, lays the desk
    src/gate/     │   the way in to a Barkpark: signing in, and a calm wall while it waits
    src/desk/     │   windows, Dock, menu bar, ⌘K, theme, backdrop. Knows no app by name
-   src/apps/     │   sheets, document, tasks, pictures. Each knows only its host
+   src/apps/     │   files, sheets, document, tasks, pictures. Each knows only its host
    src/launch/   │   what a launch is: pure functions from content to words, numbers and changes
    src/store/    │   the door to the content, and the pace at which the eye follows it
    src/motion/   │   one clock, one spring, one place for every duration, the press of a finger
@@ -39,12 +39,15 @@ An app draws from `value` (what the eye has come to) and never keeps numbers of 
 | | |
 |---|---|
 | `id`, `name`, `icon`, `opens` | what it is called, and which kinds of file it opens |
+| `own`, `holds`, `makes` | a window that belongs to the desk and lies in no store; the type of thing a file’s name must have behind it to be shown in Files; and what it can make, `{ name, run(host) }` |
 | `size(low)`, `least` | how large its window is at first, and how small it can be |
 | `mount(host)` | fills a window, and gives back `{ show, focus, reopen, viewed, save, writing, unmount }`, whichever it needs. `save` keeps what is half written before the window goes; `writing` is what the Edit menu can do in its words (`src/desk/editing.js`) |
 | `lines(desk)` | what it offers in ⌘K, each line with its own answer (`src/desk/lines.js`) |
 | `menu(desk, work)` | its own lines in Edit and View, there while it is in front |
 
-For now each app also knows the name of its one file (`markets`, `launch`, `still`, `tasks`); a second table needs that taken out first.
+A page somebody makes is a `page` and the `file` that leads to it, saved in one change. Its paragraphs say which page they are on, and its undo and its drafts go by its id, so no page touches another. It is called what stands at its top (`src/desk/content.js`). ⌘Z on the desk never takes one away: others may have written in it.
+
+The other apps still know the name of their one file (`markets`, `still`, `tasks`); a second table needs that taken out first.
 
 `host` is all it knows of the rest:
 
@@ -58,6 +61,7 @@ For now each app also knows the name of its one file (`markets`, `launch`, `stil
 | `motion`, `moves`, `press` | the clock, the movements, and what a finger does |
 | `me`, `who()`, `person(id)`, `others(ids)` | you, whoever you look as, anybody, and everybody but you |
 | `here`, `at(row)` | who is here and what they have in front of them, and where in the file you are yourself |
+| `files()`, `appFor(kind)`, `apps` | what can be opened, which app opens it, and every app |
 | `open(file, at)`, `note(text, button)`, `bar(control)` | ask the desk for something |
 | `lasting(key, make)`, `writing`, `saved(words)` | for what people write: something that outlives the window, the way to the store, and the words beside the title |
 
@@ -78,7 +82,7 @@ There are two of them:
 Which of them it is comes from how the page is served: `npm start` or `npm run trial` (`tools/serve.js`).
 
 ## Menus, and taking back
-`src/desk/commands.js` says what stands in each menu, and `menus.js` how a menu behaves. The keys stay where the person was, so nothing is lost by looking in a menu. `editing.js` finds whom Undo, Cut and Paste are for: the words of a page, a field, or the desk.
+`src/desk/commands.js` says what stands in each menu, and `menus.js` how a menu behaves. The keys stay where the person was, so nothing is lost by looking in a menu. A press beside an open one only closes it. `editing.js` finds whom Undo, Cut and Paste are for: the words of a page, a field, or the desk.
 
 The browser keeps one list of what can be undone for the whole page and all its fields. `fields.js` stops when an undo has brought back what the field held when the person came to it, from the menu and from ⌘Z, so a field never takes words from the page behind. What they emptied themselves can be had back.
 
@@ -97,7 +101,7 @@ A window's ways go by the clock (`frame.js`): 160 ms for a new one, which comes 
 Not solved: the first change of theme after the page is opened still costs one picture of 50 to 100 ms, measured in Chrome without a graphics card. To paint each piece of the desk once in the other theme beforehand, unseen, was tried and made it no quicker.
 
 ## Which window is in front, and where the keys are
-`src/desk/windows.js`. A press brings a window to the front, except on its three lights (`lights.js`) and with ⌘ on its title bar. The keys are never left in a window that has come behind: what was half written there is saved, and they go to the one that is in front now, if its app can take them.
+`src/desk/windows.js`. A press brings a window to the front, except on its three lights (`lights.js`) and with ⌘ on its title bar or an edge. The keys are never left in a window that has come behind: what was half written there is saved, and they go to the one that is in front now, if its app can take them. Whoever was writing on a page goes on at the same letters. A press gives the keys only to something in an app, or to a field: title bars, menus, the Dock and the wall leave them where they are. A window that is closed and opened again stands where it stood.
 
 `media/app.json` says what BarkOS is as an app of its own, so Chrome can install it. ⌘W comes to us only there (`Desk.isInstalled`), and only there it stands in the menu.
 
@@ -107,7 +111,7 @@ Not solved: the first change of theme after the page is opened still costs one p
 ## What reaches you
 When somebody shares a window with you or reminds you of something, a note on your own desk says who and what, and opens it (`src/desk/told.js`). It is read from the list of what has been done, so nothing more is saved for it. An app says what else is meant for you with `tells(desk, edit)`. You are told once in each browser. Somebody without an account can't be told, and nobody can where nobody else can be: then Share and Remind say so.
 
-A question has the gap over the Dock for itself. A window that reaches down there goes in under it, and its lowest row can be covered. A note that was there gives way, and what is said meanwhile stands above it. Neither moves once it is there.
+What is said, and what is asked, stands on free ground: never on a window, and never on each other. It takes the first place where all of it has room, over the Dock, to the right of it or to the left, and is measured there, so there are no widths to remember. Where your windows have all three, its first words stand in the menu bar, where no window comes, and a press brings all of it down. It stays where it came, and gives way only when you put a window on it.
 
 ## Who is here
 `src/desk/here.js` is the only place that knows. Where nobody else can be, as with `npm start`, the people in the content stand in for them. Where others can be, a face is somebody who has the desk open right now, and nobody the content speaks of is ever drawn as if they were. When it isn't known there are no faces, and nothing says that nobody is here. On a Barkpark it isn't known yet, so the faces and the cursors of others are only seen in the tests (`test/help/company.js`).

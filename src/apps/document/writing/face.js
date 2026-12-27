@@ -27,7 +27,7 @@ export class Face {
    * @param {import('./paper.js').Paper} given.paper @param {import('./hand.js').Hand} given.hand
    * @param {Map<string, { who: string, mine: string | null, isMine?: boolean }>} given.choices where somebody has to choose, by the paragraph the question stands under
    * @param {(name: any, text: string) => HTMLElement} given.sentence draws a sentence the content has written
-   * @param {{ live: HTMLElement, decide: HTMLElement }} given.blocks the markets and the decision. They belong here, whatever a browser has done to the page
+   * @param {{ live?: HTMLElement, decide?: HTMLElement }} given.blocks the markets and the decision, on a page that has them. They belong here, whatever a browser has done to the page
    * @param {() => void} given.renew lets those sentences say what is true now
    * @param {(change: () => void, moved?: (spot: import('./caret.js').Spot) => import('./caret.js').Spot) => void} given.reshape one movement for everything a change moves
    */
@@ -56,7 +56,7 @@ export class Face {
       { id: 'live', place: FIXED.live, elements: [this.blocks.live] },
       { id: 'decide', place: FIXED.decide, elements: [this.blocks.decide] },
     ].sort(inOrder);
-    const elements = blocks.flatMap((block) => block.elements);
+    const elements = blocks.flatMap((block) => block.elements).filter(Boolean);
     if (this.cursors) elements.push(this.cursors.layer);
     const belongs = new Set(elements);
     for (const element of [...column.children]) if (!belongs.has(element)) element.remove();

@@ -10,6 +10,7 @@ import { isLow, measures } from './desk/density.js';
 
 const TOP = 32;
 const DOCK = 76;
+const STILL = 160; // px: its title bar, some of its picture and its button
 
 /** @param {{ w: number, h: number }} size @returns {Laid[]} the window at the back first */
 export function layOut(scene, size) {
@@ -26,7 +27,7 @@ function workspace({ w, h }) {
   const side = w < 1400 ? 380 : 400;
   const wide = Math.min(816, w - side - gap - 80);
   const high = low ? free - 28 : 777; // the page ends 64 px under its last button
-  const [, list] = tasks.size(low);
+  const list = Math.min(tasks.size(low)[1], high - gap - STILL); // on a very low screen the tasks are scrolled
   const x = Math.round((w - wide - gap - side) / 2);
   const y = TOP + Math.round((free - high) / 2);
   const right = x + wide + gap;

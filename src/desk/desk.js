@@ -47,6 +47,9 @@ const ANYBODY = 'you';
 /** The desk still stands when what describes the workspace has been deleted. */
 const NOWHERE = { title: 'No workspace', date: '', time: '', here: [], viewAs: [] };
 
+/** A file that has been made stays: somebody else may have written in it by now, and undo would take their words along. @param {{ edits: { type: string, set?: Record<string, any> }[] }} change */
+const isMaking = ({ edits }) => edits.some(({ type, set }) => type === 'file' && set && 'kind' in set);
+
 export class Desk {
   /** @param {Options} options */
   constructor({ window, element, store, types, apps, motion, theme, fields, remember = () => {}, leave, others = false, drafts = forgetful }) {
@@ -66,7 +69,7 @@ export class Desk {
       leave();
     });
     this.size = { w: window.innerWidth, h: window.innerHeight };
-    this.content = createContent(store, types);
+    this.content = createContent(store, types, apps.flatMap(({ own }) => own ?? []));
     [this.workspace = NOWHERE] = this.content.all('workspace');
     this.time = new Time(window, isPainted(window) ? this.workspace : null);
     this.me = this.personOf(store.me.id)?.id ?? ANYBODY;
@@ -123,7 +126,7 @@ export class Desk {
 
   /** What you have done and taken back, the last first. */
   mine() {
-    return this.content.all('change').filter((change) => change.by === this.store.me.id && !this.isWriting(change));
+    return this.content.all('change').filter((change) => change.by === this.store.me.id && !isMaking(change) && !this.isWriting(change));
   }
 
   /** What can be opened. A name that has nothing behind it, or that no app opens, isn't shown. */
@@ -202,6 +205,9 @@ export class Desk {
       whoDid: (change) => this.whoDid(change),
       lastDone: () => this.lastDone(),
       theme: () => this.theme,
+      apps: this.apps,
+      files: () => this.files(),
+      appFor: (kind) => this.appFor(kind),
       open: (file, at) => this.open(file, at),
       watch: (query, listen) => this.pace.watch(query, listen),
       commit: (change, how) => this.commit(change, how),
@@ -223,6 +229,11 @@ export class Desk {
     return {
       ...this.services,
       element: /** @type {HTMLElement} */ (element.querySelector('.app')),
+      // A press here can leave the work alone. If its window goes, the desk calls save itself.
+      keepsField: ({ target, defaultPrevented }) => {
+        const bar = target.closest('[data-drag]') && !target.closest('button');
+        return defaultPrevented || Boolean(bar || target.closest('.mi, .menu, .dock, .asking, .ctl, [data-edge], .notes, .told'));
+      },
       file: this.content.one('file', window.id),
       watch: (query, listen) => {
         const stop = this.pace.watch(query, listen);
@@ -260,6 +271,7 @@ export class Desk {
       refused = true;
       this.notes.clear();
       const seen = () => this.store.seen(made.id);
+      if (this.clashes.retryFile(made.id, change, no.say, seen)) return;
       if (no.code === 'clash') return this.clashes.see(change, how, no, seen);
       this.notes.say(no.say ?? 'That could not be saved.');
       seen();
@@ -323,8 +335,10 @@ export class Desk {
 
   /** @param {import('./windows.js').Open | undefined} front */
   changedFront(front) {
+    this.notes.giveWay(); // a window may have come
     this.dock.mark(this.windows.list, front);
     this.bar.showApp(front ? front.app.name : 'Desk');
+    if (front?.app.own) return this.here.turnTo(undefined);
     this.here.turnTo(front?.id, front?.row);
   }
 
@@ -363,6 +377,7 @@ export class Desk {
     if (act === 'theme') this.look.to();
     if (act === 'as-you') this.viewAs(this.me);
     if (act === 'sign-in') this.leave?.();
+    if (act === 'read') this.notes.read(button, !event.detail);
   }
 
   /** @param {string} id */
@@ -377,6 +392,7 @@ export class Desk {
   fit() {
     this.size = { w: this.window.innerWidth, h: this.window.innerHeight };
     this.windows.fit();
+    this.notes.giveWay();
     this.dock.fit();
     if (this.palette.isOpen) this.backdrop.show();
   }

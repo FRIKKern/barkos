@@ -37,6 +37,9 @@ export class Dock {
     this.named = null;
     this.spots = null;
     this.isNear = false;
+    /** Whether what the finger holds was taken here: something else that is dragged over the tray doesn't wake it. */
+    this.isOurs = false;
+    desk.element.addEventListener('pointerdown', (event) => (this.isOurs = Boolean(event.target.closest('.dock'))));
     desk.element.addEventListener('pointermove', (event) => this.wave(event));
     desk.element.addEventListener('pointerleave', () => this.wave(null));
   }
@@ -81,19 +84,19 @@ export class Dock {
     }
   }
 
-  /** @param {string} app @param {number} much */
-  bounce(app, much) {
+  /** As on a Mac, only when it opens. @param {string} app */
+  bounce(app) {
     const icon = this.find(app);
-    if (!much || this.motion.calm) return;
+    if (this.motion.calm) return;
     this.motion.begin('dock-open');
-    icon.jump.to(0, { rest: this.T.rest.away, speed: -this.T.dock.kick * much, done: () => this.motion.end('dock-open') });
+    icon.jump.to(0, { rest: this.T.rest.away, speed: -this.T.dock.kick, done: () => this.motion.end('dock-open') });
   }
 
   /** @param {{ clientX: number, clientY: number } | null} event */
   wave(event) {
     this.spots ??= this.measure();
     const { box, middles } = this.spots;
-    const isFree = !this.desk.palette.isOpen && !this.desk.menus.open;
+    const isFree = !this.desk.palette.isOpen && !this.desk.menus.open && (!event?.buttons || this.isOurs);
     const inside = event && isFree && event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
     if (!inside && !this.isNear) return;
     const [isNear, wasNear] = [Boolean(inside), this.isNear];

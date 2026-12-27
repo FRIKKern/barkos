@@ -56,7 +56,7 @@ export const sheets = {
     const sheet = new Sheet(host);
     return {
       sheet,
-      focus: () => focus(sheet.rows),
+      focus: () => focus(sheet.field() ?? sheet.rows),
       show({ row, only, edit }) {
         if (edit) sheet.edit(edit);
         else if (only) sheet.show(only);

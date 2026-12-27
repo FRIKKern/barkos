@@ -155,14 +155,14 @@ export class Frame {
     return { x: x - IN_DOCK.w / 2 - place.x, y: y - IN_DOCK.h / 2 - place.y, wide: IN_DOCK.w / place.w, high: IN_DOCK.h / place.h };
   }
 
-  /** @param {Spot} spot @param {{ near(): void, done(): void }} tell */
-  intoDock(spot, { near, done }) {
+  /** @param {Spot} spot @param {() => void} done */
+  intoDock(spot, done) {
     this.element.style.pointerEvents = 'none';
     if (this.motion.calm) return this.moves.fade(this.element, null, 0, this.T.light.shut, () => (done(), this.moves.fade(this.element, null, 1, 1)));
     const to = this.inDock(spot);
     this.small = to.wide;
     let left = OFF.length;
-    for (const name of OFF) this.send(name, to[name], { light: this.T.light.dock, start: 0.5, near: name === 'wide' ? near : undefined, done: () => --left || done() });
+    for (const name of OFF) this.send(name, to[name], { light: this.T.light.dock, start: 0.5, done: () => --left || done() });
   }
 
   /** Turned round on its way in, it comes back from where it is. @param {Spot} spot @param {boolean} fresh whether it was put away @param {() => void} done */

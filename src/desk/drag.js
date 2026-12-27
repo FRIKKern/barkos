@@ -28,8 +28,8 @@ function follow(event, element, { move, end }) {
 
 const between = (low, x, high) => Math.max(low, Math.min(high, x));
 
-/** @param {PointerEvent} event @param {Frame} frame @param {Size} desk @param {() => void} moved */
-export function dragWindow(event, frame, desk, moved) {
+/** @param {PointerEvent} event @param {Frame} frame @param {Size} desk @param {() => void} moved @param {() => void} laid it has been let go */
+export function dragWindow(event, frame, desk, moved, laid) {
   const { motion, place } = frame;
   frame.x.stop();
   frame.y.stop();
@@ -45,15 +45,16 @@ export function dragWindow(event, frame, desk, moved) {
   const end = () => {
     frame.stay();
     motion.end('drag');
+    laid();
   };
   follow(event, /** @type {HTMLElement} */ (event.target.closest('[data-drag]')), { move, end });
 }
 
 /**
  * A press alone changes nothing, and a window on its way goes on. It is caught when the hand first moves.
- * @param {PointerEvent} event @param {Frame} frame @param {Size} least @param {() => void} moved
+ * @param {PointerEvent} event @param {Frame} frame @param {Size} least @param {() => void} moved @param {() => void} laid it has been let go
  */
-export function resizeWindow(event, frame, least, moved) {
+export function resizeWindow(event, frame, least, moved, laid) {
   const handle = event.target.closest('[data-edge]');
   const edge = handle.dataset.edge;
   const { window } = frame.motion.clock;
@@ -96,6 +97,7 @@ export function resizeWindow(event, frame, least, moved) {
   const end = () => {
     if (asked) window.cancelAnimationFrame(asked);
     if (last !== event) draw();
+    laid();
   };
   follow(event, handle, { move, end });
 }

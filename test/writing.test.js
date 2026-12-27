@@ -152,10 +152,10 @@ test('⌘Z in the text takes back my own words and never theirs; on the desk it 
   assert.ok(page(mateo).some((text) => text.endsWith('Hers.')));
 
   nora.click(nora.button(/^Move 1,700/, '.decide button'));
-  nora.document.body.focus();
+  nora.document.activeElement.blur();
   nora.pen.at('Hers.').type(' More.');
   await run(1500);
-  nora.document.body.focus();
+  nora.document.activeElement.blur();
   nora.command('z');
   await run(1500);
   assert.match(mateo.text('.decide'), /Move 1,700 units/, 'the move is taken back');
@@ -259,7 +259,7 @@ test('the lead and the headline go like any other line, and come back with ⌘Z;
 test('what you leave is saved at once: another place on the desk, another window, or the page itself', async () => {
   const { place, nora, run } = await two();
   const ways = [
-    () => nora.document.body.focus(),
+    () => nora.document.activeElement.blur(),
     () => ((nora.document.hidden = true), nora.document.listeners.get('visibilitychange').forEach((tell) => tell({}))),
     () => nora.window.listeners.get('pagehide').forEach((tell) => tell({})),
   ];

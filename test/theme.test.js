@@ -111,6 +111,17 @@ test('the caret, what is written, an open menu and where things are scrolled sta
   assert.ok(isIn(b, 'light') && isOver(b));
 });
 
+test('scrolled down in Tasks, you see the same tasks while the theme changes and the window fills the desk', async () => {
+  const b = await open('?theme=dark#write', { size: { w: 1093, h: 504 } });
+  const list = b.win('tasks').querySelector('.list');
+  list.scrollTop = 60;
+  b.tap(button(b));
+  assert.equal(old(b).querySelector('.list').scrollTop, 60);
+  b.settle();
+  b.tap(b.win('tasks').querySelector('[data-window-act="fill"]'));
+  assert.equal(b.element.querySelector('.win.gone .list').scrollTop, 60);
+});
+
 test('the camera can hold it and step it', async () => {
   const b = await open('?camera=1&theme=dark#write');
   const camera = b.window.__motion;

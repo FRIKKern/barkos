@@ -25,6 +25,8 @@ export class Menus {
     /** @type {import('./commands.js').Lines} */
     this.lines = [];
     this.stroke = false;
+    /** Whether the last press was beside an open menu, and only closed it. */
+    this.wasBeside = false;
     /** @type {HTMLElement | null} the line that is lit */
     this.lit = null;
     this.isPointed = false;
@@ -32,10 +34,11 @@ export class Menus {
     /** @type {any} where the keys were, if a menu has borrowed them */
     this.before = null;
     const { document, element } = desk;
+    for (const name of ['pointerdown', 'mousedown', 'click']) document.addEventListener(name, (event) => this.isBeside(event) && (event.preventDefault(), event.stopPropagation()), true);
     element.addEventListener('pointerdown', (event) => this.touch(event));
     element.addEventListener('pointermove', (event) => this.slide(event));
     element.addEventListener('pointerup', (event) => this.lift(event));
-    element.addEventListener('mousedown', (event) => event.target.closest('.mi, .menu, .dock') && event.preventDefault()); // or the browser would take the caret away
+    element.addEventListener('pointercancel', () => this.stroke && this.show(null));
     // the browser's own menu is of use where there are words, and nowhere else
     element.addEventListener('contextmenu', (event) => !event.target.closest('.app, input') && event.preventDefault());
     document.addEventListener('keydown', (event) => this.key(event) && event.stopPropagation(), true);
@@ -46,6 +49,7 @@ export class Menus {
     const { element, document } = this.desk;
     const old = this.element();
     this.open = name;
+    if (!name) this.stroke = false;
     this.icon = icon;
     this.mark(null);
     this.typed = '';
@@ -99,7 +103,7 @@ export class Menus {
     const key = line.key && html`<span class="k">${line.shift && '⇧'}${icon('command', 14)}${line.key}</span>`;
     // the names stand on one line, after the icons if any of them has one
     const mark = this.lines.some((one) => one?.icon) && html`<span class="ic">${typeof line.icon === 'string' ? icon(line.icon) : line.icon}</span>`;
-    return html`<button role="menuitem" tabindex="-1" data-line="${i}"${!line.run && ' disabled'}>${mark}${line.text}${key}</button>`;
+    return html`<button role="menuitem" tabindex="-1" data-press="none" data-line="${i}"${!line.run && ' disabled'}>${mark}${line.text}${key}</button>`;
   }
 
   // ---------- which line is lit ----------
@@ -144,13 +148,25 @@ export class Menus {
 
   // ---------- the hand ----------
 
+  /**
+   * As on a Mac, a press beside an open menu closes it and is over: what lies under the finger isn't pressed, and no window comes forward.
+   * @param {any} event @returns {boolean} whether it is such a press, or what a browser makes of it afterwards
+   */
+  isBeside({ type, target, button, detail }) {
+    if (type !== 'pointerdown') return this.wasBeside && (type === 'mousedown' || detail > 0);
+    this.wasBeside = Boolean(this.open) && !button && !target.closest('.menubar, .menu, .dock');
+    if (this.wasBeside) this.show(null);
+    return this.wasBeside;
+  }
+
   touch(event) {
     this.holding?.off();
     const inDock = event.target.closest('.di');
     if (inDock) return this.touchIcon(event, inDock);
     if (event.button) return void (this.open && !event.target.closest('.menu') && this.show(null));
     const title = event.target.closest('.mi');
-    this.stroke = false;
+    this.stroke = Boolean(event.target.closest('.menu')); // begun on one line, it can end on another
+    if (this.stroke && event.target.hasPointerCapture?.(event.pointerId)) event.target.releasePointerCapture(event.pointerId);
     if (title) {
       this.stroke = this.open !== title.dataset.menu;
       this.show(this.stroke ? title.dataset.menu : null);
@@ -188,10 +204,14 @@ export class Menus {
     this.show(title.dataset.menu);
   }
 
+  /** Let go on a line, a stroke chooses it. Let go beside the menu, it has changed its mind. */
   lift(event) {
-    const button = this.stroke && event.target.closest('.menu:not(.leaving) button');
+    const { stroke } = this;
     this.stroke = false;
-    if (button && !button.disabled) this.choose(button);
+    if (!stroke || !this.open) return;
+    const line = event.target.closest('.menu:not(.leaving) button');
+    if (line && !line.disabled) this.choose(line);
+    if (!event.target.closest('.mi, .di, .menu')) this.show(null);
   }
 
   // ---------- the keys ----------

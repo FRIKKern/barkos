@@ -7,6 +7,7 @@ export function pressKey(desk, event) {
   const letter = event.key.toLowerCase();
   if (command && letter === 'k') {
     event.preventDefault();
+    if (event.repeat) return;
     motion.pressed('⌘K');
     return palette.isOpen ? palette.leave() : palette.open();
   }

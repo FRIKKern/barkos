@@ -1,4 +1,4 @@
-import { all, become, carrying, say } from '../../desk/dom.js';
+import { all, become, carrying, focus, say } from '../../desk/dom.js';
 import { hue } from '../../desk/people.js';
 import { draw, fill, html, icon } from '../../html.js';
 import { moveWords, story } from '../../launch/decision.js';
@@ -43,8 +43,10 @@ export class Page {
     /** @type {import('../../motion/clock.js').Due[]} */
     this.coming = [];
     this.written = host.content.one('page', host.file.id);
-    host.watch({ type: 'decision', id: 'february' }, (seen) => this.seeDecision(seen));
-    host.watch({ type: 'market' }, (seen) => this.seeMarkets(seen));
+    /** Whether it has the content’s own sentences, and with them the markets and the decision. A page somebody has made has only their words. */
+    this.isStory = STORY.some((name) => this.written[name]);
+    if (this.isStory) host.watch({ type: 'decision', id: 'february' }, (seen) => this.seeDecision(seen));
+    if (this.isStory) host.watch({ type: 'market' }, (seen) => this.seeMarkets(seen));
     this.draw();
     this.write();
     host.element.addEventListener('click', (event) => this.click(event));
@@ -57,8 +59,13 @@ export class Page {
     fill(host.element, html`<div class="page" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="${written.title || host.file.title}" data-scrolls><div class="col"></div></div>`);
     this.column = host.element.querySelector('.col');
     /** They stand on the page for as long as it does. Asked for here, and not on the page: a browser can take them off it. */
-    this.blocks = { live: this.block(), decide: this.decide() };
-    this.column.append(this.blocks.live, this.blocks.decide);
+    this.blocks = this.makeBlocks();
+    this.column.append(...Object.values(this.blocks));
+  }
+
+  /** @returns {{ live?: HTMLElement, decide?: HTMLElement }} */
+  makeBlocks() {
+    return this.isStory ? { live: this.block(), decide: this.decide() } : {};
   }
 
   /** The words themselves, and the hand that writes them. */
@@ -77,6 +84,14 @@ export class Page {
     this.isNew = false;
   }
 
+  /** It has just been made: its name is chosen, and the keys are there. */
+  name() {
+    const { hand, paper } = this.face;
+    const title = paper.paras.get('title');
+    focus(hand.box);
+    hand.caret.place({ para: title, offset: 0 }, { para: title, offset: title.text.length });
+  }
+
   /** @param {Name} name @returns {import('./writing/paras.js').Para | undefined} the paragraph, as long as nobody has made it their own */
   ours(name) {
     const { paper } = this;
@@ -87,7 +102,7 @@ export class Page {
 
   /** What is written from the content says what is true now. On its way to something new it does so by itself. */
   renew() {
-    if (this.telling) return;
+    if (this.telling || !this.isStory) return;
     for (const [name, kind] of Object.entries(KINDS)) this.paper.sentence(name, this.text(name), kind);
   }
 
@@ -155,7 +170,7 @@ export class Page {
     for (const step of this.coming) step.off();
     this.host.moves.settle(this.column);
     for (const element of all(this.column, '[data-sentence]')) element.style.minHeight = '';
-    for (const [name, fresh] of [['live', this.block()], ['decide', this.decide()]]) {
+    for (const [name, fresh] of Object.entries(this.makeBlocks())) {
       this.blocks[name].replaceWith(fresh);
       this.blocks[name] = fresh;
     }
@@ -210,7 +225,7 @@ export class Page {
   }
 
   showDecision() {
-    if (become(this.decided(), this.decide())) this.host.moves.turned([this.decided()]);
+    if (this.blocks.decide && become(this.decided(), this.decide())) this.host.moves.turned([this.decided()]);
   }
 
   stillIn() {
@@ -285,16 +300,16 @@ export class Page {
     if (this.isNew) return change();
     const { rows } = this.host.moves;
     const block = this.blocks.live;
-    const before = block.offsetHeight;
+    const before = block?.offsetHeight;
     this.stillAt = this.host.motion.now() + this.T.closed;
     const parts = { box: this.column, rows: '[data-para], .choice, .live, .decide', key: ({ dataset, className }) => dataset.para ?? `${className} ${dataset.choice}` };
     const all = () => {
       change();
-      this.addRows();
+      if (block) this.addRows();
     };
     rows.shift(parts, () => this.face.still(all, moved), { name: 'page' });
     this.face.cursors?.follow();
-    this.stretch(block, before);
+    if (block) this.stretch(block, before);
   }
 
   /** Rows that should be there and aren't. */

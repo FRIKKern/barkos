@@ -77,6 +77,7 @@ test('whoever was away is told when they next open the desk, two one by one, and
   await share(mateo, 'markets', 'aiko');
   const aiko = await comeIn(place, 'aiko', { address: '#desk' });
   assert.match(said(aiko), /^Mateo reminded you/);
+  assert.equal(aiko.one('.note.asks').dataset.at, 'right', 'it was there before the windows, and lies over none of them');
   answer(aiko, /^Fine$/);
   assert.equal(said(aiko), 'Mateo shared Launch markets with you');
   await share(mateo, 'tasks', 'aiko');

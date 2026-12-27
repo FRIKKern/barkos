@@ -1,0 +1,43 @@
+/** Faults in Files, and in what keeps one page apart from another. */
+
+/** @param {(tests: string, file: string, list: [string, string, string][]) => import('./faults.js').Fault[]} plant */
+export const files = (plant) => [
+  ...plant('files', 'apps/files/index.js', [
+    ['a name with nothing behind it stands in Files', '(!app.holds || content.one(app.holds, id))', 'true'],
+    ['two presses do no more than one', 'this.open(this.at(event))', 'this.at(event)'],
+    ['Enter opens nothing', "if (event.key === 'Enter') this.open(this.chosen);", "if (event.key === 'Enter') return;"],
+    ['what others make isn’t seen until Files is opened again', " || moment === 'land'", ''],
+  ]),
+  ...plant('files', 'apps/document/index.js', [['the name of a new page isn’t chosen, and has to be taken away first', 'desk.open(id).work.name();', 'desk.open(id);']]),
+  ...plant('files', 'apps/document/page.js', [
+    ['every new page speaks of the launch', 'STORY.some((name) => this.written[name])', 'true'],
+    ['a new page breaks when it is seen as somebody else', 'if (this.blocks.decide && become(', 'if (become('],
+    ['all pages are one paper, with one undo', '`writing ${host.file.id}`', "'writing'"],
+  ]),
+  ...plant('files', 'apps/document/writing/begin.js', [['what wasn’t saved comes back on another page', 'drafts: drafts(file.id)', "drafts: drafts('launch')"]]),
+  ...plant('files', 'apps/document/writing/there.js', [['the words of one page stand on another too', 'page === this.page', 'page']]),
+  ...plant('files', 'desk/content.js', [['a page is still called what it was called when it was made', 'page?.title?.trim() || file.title', 'file.title']]),
+  ...plant('files', 'desk/windows.js', [['the title bar keeps the old name', "desk.store.watch({ type: 'page' }, () => this.showTitles());", '']]),
+  ...plant('files', 'desk/desk.js', [['⌘Z on the desk takes a page away, with everybody’s words', ' && !isMaking(change)', '']]),
+  ...plant('files', 'desk/content.js', [['Files comes before the stored files in Window', '[...list.map(named), ...own]', '[...own, ...list.map(named)]']]),
+  ...plant('files', 'apps/files/index.js', [['a page opens without the keys', 'this.host.open(id)?.work.write?.()', 'this.host.open(id)']]),
+  ...plant('files', 'apps/document/index.js', [
+    ['the first letter goes into the title', "one.type === 'passage'", "one.id === 'title'"],
+    ['the launch opens for writing', 'page.isStory || ', ''],
+  ]),
+  ...plant('files', 'desk/editing.js', [
+    ['the browser undoes on the page behind', 'if (!writing?.isHere()) return;', 'return;'],
+    ['the browser takes back one more on Redo', 'else writing.redo();', 'else writing.undo();'],
+  ]),
+  ...plant('files', 'desk/desk.js', [
+    ['a refused page has no way back', 'if (this.clashes.retryFile(made.id, change, no.say, seen)) return;', ''],
+    ['others see you looking in Files', 'if (front?.app.own) return this.here.turnTo(undefined);', ''],
+  ]),
+  ...plant('files', 'desk/clash.js', [
+    ['a reload loses the way back to a refused page', 'if (this.retryFile(one.id, change, one.say, seen)) continue;', ''],
+    ['Try Again makes no file for the draft', "if (!desk.content.one('file', file.id)) desk.commit(change);", ''],
+    ['a second tab tries to make a file that has been saved', "if (!desk.content.one('file', file.id)) ", ''],
+  ]),
+  ...plant('files', 'apps/document/writing/hand.js', [['a late input reads the other title', 'if (!this.column.contains(node)) return null;', '']]),
+  ...plant('files', 'apps/document/writing/places.js', [['each sees their own first line first', 'a.place - b.place || (a.id < b.id ? -1 : Number(a.id > b.id))', 'a.place - b.place']]),
+];

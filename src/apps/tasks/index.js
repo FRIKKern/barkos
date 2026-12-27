@@ -22,7 +22,7 @@ class Tasks {
     this.tasks = [];
     /** The task that has just been ticked here. @type {string | null} */
     this.ticked = null;
-    fill(host.element, html`<div class="list"></div>`);
+    fill(host.element, html`<div class="list" data-scrolls></div>`);
     host.watch({ type: 'task' }, (seen) => this.see(seen));
     host.element.addEventListener('click', (event) => this.click(event));
   }

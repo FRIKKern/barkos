@@ -20,6 +20,7 @@ function giveBoxes(view) {
   Object.defineProperties(Element.prototype, {
     offsetWidth: { configurable: true, get() { return widthOf(this, view()); } },
     offsetHeight: { configurable: true, get() { return heightOf(this, view()); } },
+    scrollWidth: { configurable: true, get() { return this.matches('.menubar') ? 620 : 0; } }, // all that stands in the menu bar, reckoned
     offsetLeft: { configurable: true, get() { return this.closest('.col') ? 0 : 50; } },
     offsetTop: { configurable: true, get() { return topOf(this, view()); } },
   });
@@ -247,7 +248,7 @@ class Browser {
   fire(target, type, more = {}) {
     const event = {
       type, target, button: 0, buttons: 0, pointerId: 1, clientX: 0, clientY: 0, key: '', detail: type === 'click' ? 1 : 0,
-      preventDefault: () => (event.prevented = true),
+      preventDefault: () => (event.defaultPrevented = event.prevented = true),
       stopPropagation: () => (event.stopped = true),
       ...more,
     };
