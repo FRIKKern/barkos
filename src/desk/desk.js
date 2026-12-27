@@ -250,13 +250,12 @@ export class Desk {
     };
   }
 
-  // ---------- doing something ----------
-
   /** @param {string} file @param {any} [at] a place in it, which the app understands */
   open(file, at) {
     if (!this.content.one('file', file)) return this.notes.say('That file is gone');
     const window = this.windows.open(file);
-    if (at !== undefined) window.work.show?.(at);
+    if (at === undefined) window.work.write?.();
+    else window.work.show?.(at);
     return window;
   }
 

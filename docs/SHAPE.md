@@ -41,7 +41,8 @@ An app draws from `value` (what the eye has come to) and never keeps numbers of 
 | `id`, `name`, `icon`, `opens` | what it is called, and which kinds of file it opens |
 | `own`, `holds`, `makes` | a window that belongs to the desk and lies in no store; the type of thing a file’s name must have behind it to be shown in Files; and what it can make, `{ name, run(host) }` |
 | `size(low)`, `least` | how large its window is at first, and how small it can be |
-| `mount(host)` | fills a window, and gives back `{ show, focus, reopen, viewed, save, writing, unmount }`, whichever it needs. `save` keeps what is half written before the window goes; `writing` is what the Edit menu can do in its words (`src/desk/editing.js`) |
+| `resume(host)` | carries on saving a draft after a reload, without opening a window |
+| `mount(host)` | fills a window, and gives back `{ show, focus, write, reopen, viewed, save, writing, unmount }`, whichever it needs. `write` puts the keys on a page somebody made, however it was opened. The launch opens for reading. `save` keeps what is half written before the window goes; `writing` is what the Edit menu can do in its words (`src/desk/editing.js`) |
 | `lines(desk)` | what it offers in ⌘K, each line with its own answer (`src/desk/lines.js`) |
 | `menu(desk, work)` | its own lines in Edit and View, there while it is in front |
 
@@ -144,7 +145,8 @@ What is said, and what is asked, stands on free ground: never on a window, and n
 - **A line both have taken away stays away.** What it says then is what was saved, and nobody saves their own words over it. If one of the two brings it back, it says that for both.
 - **The words, whether they stand and which page they are on are said together.** Otherwise somebody could write in a line that is already gone, and be told that it is saved.
 - **When the page itself is gone, the title bar says so, and never "Saved".** Its paragraphs are still saved, since that outlives the browser, and the title and the lead wait in the draft. All of it is there if the page comes back.
-- The paper goes on when its window is closed (`host.lasting`), until everything is saved.
+- A new page waits for its first yes before any paragraph goes. If it is refused, all the words stay in the browser.
+- The paper goes on when its window is closed (`host.lasting`). After a reload, the desk asks each app to resume the drafts of the person who signed in. Only one tab takes a draft. Opening the page finds the same paper, with any save on its way and any question about two versions waiting for an answer.
 - An app that names the types it `writes` keeps its own undo and its own questions; ⌘Z on the desk leaves them alone.
 
 `test/letters.test.js` lets two whole desks write by chance while the net goes, pages are loaded again and saves are refused, and follows every letter to the end. `test/paper.test.js` does the same without a screen, many more times. In `test/elsewhere.test.js` other tools take their paragraphs and their page. In `test/sentences.test.js` the two use the same everyday words and take things back, and in `test/tabs.test.js` one of them has the page in two tabs. In `test/same-beginning.test.js` they begin a sentence with the same words and end it in two ways. In `test/keep-mine.test.js` one keeps their own words over the other's in the title, the lead and the headline. In `test/one-stroke.test.js` lines are joined and split while saves are refused, and after every single save the words must be saved somewhere. So they must in `test/both-away.test.js`, where the two take the same line away at the same moment, and in `test/long-paste.test.js`, where the store takes only a little at a time. In `test/half-letter.test.js` the browser itself joins two lines in the middle of a letter.

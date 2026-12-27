@@ -211,3 +211,181 @@ test('two drafts come back to their own pages after the net and the browser go',
   const saved = (id) => park.store.list('osPassage').find((one) => one.page === id)?.text;
   await until(back, () => saved(first.id) === 'Buds' && saved(second.id) === 'Moss', 'both drafts saved');
 });
+
+/** Leave a saved page with a change that has only reached this browser. */
+async function offline() {
+  const park = await lend();
+  const b = await comeIn(park, 'nora');
+  const { id, pen } = make(b, 'Plan');
+  pen.enter().type('Seeds');
+  await until(b, () => part(b, id, '.sub') === 'Saved', 'the first line is saved');
+  b.net.pull();
+  await until(b, () => b.store.state === 'offline', 'the net goes');
+  pen.choose(['Seeds', 0], ['Seeds', 5]).type('Moss');
+  assert.match(part(b, id, '.sub'), /^Kept/);
+  const lines = () => park.store.list('osPassage').filter((one) => one.page === id && !one.gone);
+  return { park, b, id, lines };
+}
+
+test('after a reload the words go without anybody opening the page', async () => {
+  const { park, b, id, lines } = await offline();
+  b.net.cut = false;
+  const back = await again(park, b);
+  await until(back, () => lines()[0].text === 'Moss', 'the draft is saved');
+  assert.ok(!back.win(id));
+});
+
+for (const way of ['⌘K', 'Window', 'Open in a message']) test(`a page opened from ${way} takes the very next letter`, async () => {
+  const park = await lend();
+  const nora = await comeIn(park, 'nora');
+  const { id } = make(nora, 'Garden');
+  await until(nora, () => part(nora, id, '.sub') === 'Saved', 'the name is saved');
+  const b = await comeIn(park, 'mateo');
+  if (way === '⌘K') {
+    b.ask('garden');
+    b.key('Enter');
+  } else if (way === 'Window') {
+    b.click(b.button(/^Window$/, '.mi'));
+    b.click(b.button(/^Garden$/, '.menu button'));
+  } else {
+    const { rev } = nora.desk.content.one('file', id);
+    await nora.desk.commit({ label: 'Share', edits: [{ type: 'file', id, rev, set: { people: ['mateo'] } }] }).done;
+    await until(b, () => b.has('.note.asks'), 'the page is shared');
+    b.click(b.button(/^Open$/, '.note.asks button'));
+  }
+  assert.equal(front(b), id);
+  const pen = hand(b, id);
+  assert.ok(b.document.activeElement === pen.box);
+  pen.type('s');
+  assert.deepEqual(words(b, id), ['Gardens']);
+});
+
+test('two tabs wake together and only one sends the draft', async () => {
+  const { park, b, id, lines } = await offline();
+  const before = park.saves;
+  b.net.cut = false;
+  const [one, two] = await Promise.all([again(park, b), comeIn(park, 'nora', { kept: { ...b.kept, session: undefined } })]);
+  await until(one, () => {
+    two.frame();
+    return [one, two].every((tab) => tab.store.state === 'live' && tab.desk.content.one('passage', lines()[0]._id)?.text === 'Moss');
+  }, 'both see the words');
+  assert.ok(!one.win(id) && !two.win(id));
+  assert.deepEqual(lines().map(({ text }) => text), ['Moss']);
+  assert.equal(park.saves - before, 1);
+});
+
+test('someone else changed the same word before the reload, both lines are saved and the choice waits on the page', async () => {
+  const { park, b, id, lines } = await offline();
+  const other = await comeIn(park, 'mateo');
+  other.desk.open(id);
+  hand(other, id).choose(['Seeds', 0], ['Seeds', 5]).type('Buds');
+  await until(other, () => part(other, id, '.sub') === 'Saved', 'the other version is saved');
+  b.net.cut = false;
+  const back = await again(park, b);
+  await until(back, () => lines().length === 2, 'both versions are saved');
+  assert.deepEqual(lines().map(({ text }) => text).sort(), ['Buds', 'Moss']);
+  back.desk.open(id);
+  assert.match(part(back, id, '.choice'), /Keep both/);
+});
+
+test('a missing page leaves the draft where it was', async () => {
+  const { park, b, id, lines } = await offline();
+  park.store.apply([{ delete: { type: 'osPage', id } }]);
+  b.net.cut = false;
+  const back = await again(park, b);
+  back.run(1500);
+  assert.equal(lines()[0].text, 'Seeds');
+  assert.ok(Object.keys(back.kept.local).some((key) => key.includes(id) && back.kept.local.getItem(key).includes('Moss')));
+});
+
+test('opening the page while the draft is on its way lets the next letters follow it', async () => {
+  const { park, b, id, lines } = await offline();
+  const before = park.saves;
+  let letGo;
+  const wait = new Promise((go) => (letGo = go));
+  park.slow = () => wait;
+  b.net.cut = false;
+  const back = await again(park, b);
+  try {
+    await until(back, () => park.saves > before, 'the draft is on its way');
+    back.desk.open(id);
+    assert.deepEqual(words(back, id), ['Plan', 'Moss']);
+    assert.equal(part(back, id, '.sub'), 'Saving');
+    hand(back, id).type('es');
+  } finally {
+    letGo();
+  }
+  await until(back, () => part(back, id, '.sub') === 'Saved', 'the last letters are saved too');
+  assert.deepEqual(lines().map(({ text }) => text), ['Mosses']);
+  assert.deepEqual(words(back, id), ['Plan', 'Mosses']);
+});
+
+for (const refused of [false, true]) test(`a page made offline is ${refused ? 'refused and stays in the browser' : 'saved with its name and words'} after a reload`, async () => {
+  const park = await lend();
+  const b = await comeIn(park, 'nora');
+  b.net.pull();
+  await until(b, () => b.store.state === 'offline', 'offline');
+  const { id, pen } = make(b, 'Garden');
+  pen.enter().type('Buds');
+  if (refused) park.instead.push(() => new No(403, 'forbidden', 'not now'));
+  b.net.cut = false;
+  const back = await again(park, b);
+  const saved = () => park.store.list('osPassage').some((one) => one.page === id && one.text === 'Buds');
+  if (refused) {
+    await until(back, () => back.has('.note.asks'), 'the page is refused');
+    back.run(2000);
+    await until(back, () => back.store.state === 'live', 'nothing left on its way');
+    assert.ok(!saved(), 'no paragraph without its page');
+    assert.ok(Object.keys(back.kept.local).some((key) => key.includes(id) && back.kept.local.getItem(key).includes('Buds')));
+  } else {
+    await until(back, () => park.store.read('osPage', id)?.title === 'Garden' && saved(), 'the page, its title and words are saved');
+    assert.ok(look(back).includes('Garden'));
+  }
+  assert.ok(!back.win(id));
+});
+
+test('the last letters follow a save that was on its way when the tab went', async () => {
+  const park = await lend();
+  const b = await comeIn(park, 'nora');
+  const { id, pen } = make(b, 'Plan');
+  await until(b, () => part(b, id, '.sub') === 'Saved', 'the name is saved');
+  const before = park.saves;
+  let letGo;
+  const wait = new Promise((go) => (letGo = go));
+  park.slow = () => wait;
+  try {
+    pen.enter().type('Moss');
+    await until(b, () => park.saves > before, 'the first words are on their way');
+    pen.type('es');
+  } finally {
+    letGo();
+  }
+  const back = await again(park, b);
+  const saved = () => park.store.list('osPassage').filter((one) => one.page === id).map((one) => one.text);
+  await until(back, () => saved().includes('Mosses'), 'the last letters arrive');
+  assert.deepEqual(saved(), ['Mosses']);
+  assert.ok(!back.win(id));
+});
+
+test('on the local desk a page somebody made stays closed and the launch opens for reading', async () => {
+  const { place, nora, run } = await two();
+  const { id } = make(nora, 'Garden');
+  await run(1000);
+  const b = await sit(place, 'nora', 'Nora Lind');
+  assert.equal(front(b), 'launch');
+  assert.ok(!b.win(id) && b.document.activeElement !== b.pen.box);
+  assert.ok(look(b).includes('Garden'));
+});
+
+test('when saving a draft is refused, the page shows why and a later reload still has the words', async () => {
+  const { park, b, id, lines } = await offline();
+  park.instead.push(() => new No(403, 'forbidden', 'not now'));
+  b.net.cut = false;
+  const back = await again(park, b);
+  await until(back, () => park.asked.some(([, , status]) => status === 403) && back.store.state === 'live', 'the draft is refused');
+  back.desk.open(id);
+  assert.match(part(back, id, '.sub'), /^Not saved/);
+  assert.deepEqual(words(back, id), ['Plan', 'Moss']);
+  const later = await again(park, back);
+  await until(later, () => lines()[0].text === 'Moss', 'the draft is saved another time');
+});

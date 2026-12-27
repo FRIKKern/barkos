@@ -26,7 +26,7 @@ export const writing = (plant) => [
     ['the others wait longer than a second', 'const REST = 400;', 'const REST = 1400;'],
   ]),
   ...plant('in-step', 'apps/document/page.js', [['a page on its way out takes in the news, and the new one never says it', 'if (paper.view !== this.face) return undefined;', '']]),
-  ...plant('in-step', 'apps/document/writing/paper.js', [['opened again before it has quite closed, the page is deaf, and writes over the others', 'if (this.view === view) this.view = nobody;', 'this.view = nobody;']]),
+  ...plant('in-step', 'apps/document/writing/paper.js', [['opened again before it has quite closed, the page is deaf, and writes over the others', 'if (this.view === view) this.view = this.away;', 'this.view = this.away;']]),
   ...plant('in-step', 'apps/document/writing/face.js', [['their words go when we clash in the middle of a letter', '      this.hand.drawn.delete(theirs.id);', '      ']]),
   ...plant('in-step', 'apps/document/writing/hand.js', [['old words on the screen are taken for new ones, over what the other wrote', 'const was = para && (this.drawn.get(para.id) ?? para.text);', 'const was = para?.text;']]),
   ...plant('writing', 'apps/document/writing/paras.js', [

@@ -85,9 +85,9 @@ Nothing tells the desk yet who else has it open on a Barkpark, so it draws no fa
 
 ## The shape of the content
 - **One document per thing**, as on the desk: a market, a task. Two people in two markets never meet, and a list is one call.
-- **What was done is a document too.** So undo survives a reload, the other browser can say what happened, and a change sent twice counts once.
+- **What was done is a document too.** The other browser can say what happened, and a change sent twice counts once. Undo of a change to a market or task survives a reload. Undo of writing on a page lasts only until the reload.
 - **Nobody can shut the door for the others.** Any member can write to these types with other tools. What lacks something is shown with what it has, or left out if it can't be used (`usable.js`), and so is a change that can't be read.
-- **A page somebody makes** is an `osPage` and an `osFile`, created in one change by an ordinary member. It needs no type and no field that `tools/barkpark/types.json` doesn’t have. Tried only on the stand-in in `test/store/`.
+- **A page somebody makes** is an `osPage` and an `osFile`, created in one change by an ordinary member. The paragraphs wait until that change is saved. After a reload, the tab looks for drafts kept for this account and resumes saving them even if the page stays closed. It needs no type and no field that `tools/barkpark/types.json` doesn’t have. Tried only on the stand-in in `test/store/`.
 - **`os` in front of every type** (`osMarket`). Barkpark's own `task` has rules about claiming, and its `page` belongs to Agility. `status` is called `status_` there, because Barkpark means "published or not" by it.
 - **Live** (`live_edit`, `B/content/live_edit.ex:72`): a save is there for all at once, with no draft and no approval. **Private**: a type that says nothing is open to everybody (`B/content/schema_definition.ex:11`).
 - It is made from `src/store/kelvin.js` by `tools/barkpark/make-content.js`.

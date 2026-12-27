@@ -3,6 +3,7 @@ import { fill, html } from '../../html.js';
 import { deciding } from '../shared/deciding.js';
 import { byMenu } from './by-menu.js';
 import { Page } from './page.js';
+import { writing } from './writing/begin.js';
 
 /** Agility: pages people write together. */
 
@@ -47,6 +48,9 @@ export const document = {
   size: () => [816, 777],
   lines,
   met: (desk, met) => (met.type === 'decision' ? deciding(desk).met(met) : undefined),
+  resume(host) {
+    if (host.content.one('page', host.file.id)) writing(host).paper.open();
+  },
   mount(host) {
     if (!host.content.one('page', host.file.id)) {
       const isKept = host.writing.drafts(host.file.id).any();

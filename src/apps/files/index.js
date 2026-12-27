@@ -81,7 +81,7 @@ class Files {
 
   /** @param {string | null} id */
   open(id) {
-    if (id) this.host.open(id)?.work.write?.();
+    if (id) this.host.open(id);
   }
 
   make(event) {

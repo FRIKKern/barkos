@@ -5,7 +5,7 @@ import { moveWords, story } from '../../launch/decision.js';
 import { howItStands, missingText, notReady, waiting } from '../../launch/markets.js';
 import { deciding } from '../shared/deciding.js';
 import { cover, followStock, status, turning, wordsOf } from '../shared/stock.js';
-import { begin } from './writing/begin.js';
+import { writing } from './writing/begin.js';
 import { Face } from './writing/face.js';
 import { Hand } from './writing/hand.js';
 
@@ -72,7 +72,7 @@ export class Page {
   write() {
     const { host, column } = this;
     const { window } = host.writing;
-    const { paper, history, choices } = host.lasting(`writing ${host.file.id}`, () => begin(host));
+    const { paper, history, choices } = writing(host);
     const box = host.element.firstElementChild;
     const hand = new Hand({ window, box, column, paper, history, redraw: () => this.face.show() });
     this.paper = paper;
@@ -80,6 +80,7 @@ export class Page {
     this.isNew = true; // it is there at once, and doesn't come in
     this.face = new Face({ host, box, column, paper, hand, choices, blocks: this.blocks, sentence: (name, text) => this.sentence(name, text), renew: () => this.renew(), reshape: (change, moved) => this.reshape(change, moved) });
     paper.open();
+    this.face.status();
     this.face.show();
     this.isNew = false;
   }

@@ -128,7 +128,7 @@ export class Face {
 
   /** My words go on in the element I am writing in, and theirs come under it. @param {Para} mine @param {Para} theirs */
   parted(mine, theirs) {
-    this.choices.set(theirs.id, { who: this.whoElse(theirs), mine: mine.id });
+    this.paper.away.parted(mine, theirs);
     const element = theirs.type === 'passage' && this.hand.elementOf(theirs.id);
     if (element) {
       element.dataset.para = mine.id;
@@ -141,7 +141,7 @@ export class Face {
 
   /** @param {Para} para @param {boolean} [isMine] it is mine that came back, and theirs that went */
   cameBack(para, isMine = false) {
-    this.choices.set(para.id, { who: this.whoElse(para), mine: null, isMine });
+    this.paper.away.cameBack(para, isMine);
     if (isMine) this.redraw();
   }
 

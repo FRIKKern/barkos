@@ -12,6 +12,16 @@
  * @property {() => boolean} any whether something lies here, from whichever window
  */
 
+/** @param {string} person */
+const prefix = (person) => `barkos draft ${person} `;
+
+/** Which pages may need another window to carry on saving. @param {Storage} storage @param {string} person */
+export function draftPages(storage, person) {
+  const start = prefix(person);
+  const names = Object.keys(storage).filter((name) => name.startsWith(start));
+  return new Set(names.map((name) => name.slice(start.length, name.lastIndexOf(' '))));
+}
+
 /** Where nothing outlives the window, there is nothing to keep it for. @returns {Drafts} */
 export const forgetful = () => ({ find() {}, write: () => true, any: () => false });
 
@@ -23,7 +33,7 @@ export const forgetful = () => ({ find() {}, write: () => true, any: () => false
  * @returns {Drafts}
  */
 export function draftsIn({ storage, locks, person, page, window }) {
-  const start = `barkos draft ${person} ${page} `;
+  const start = `${prefix(person)}${page} `;
   const mine = start + window;
   const forever = () => new Promise(() => {});
   locks.request(mine, forever);

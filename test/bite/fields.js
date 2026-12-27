@@ -21,6 +21,6 @@ export const fields = (plant) => [
   ...plant('fields', 'desk/editing.js', [
     ['Undo in the menu goes on into the page', "canUndo: fields.can(field, 'undo')", "canUndo: document.queryCommandEnabled('undo')"],
   ]),
-  ...plant('gate', 'start.js', [['undo in the password takes letters from the email', '  const fields = new Fields(window.document); // before anybody signs in, for those are fields too\n  const { store, lift, leave, others, drafts } = await open({ window, motion, theme });', '  const { store, lift, leave, others, drafts } = await open({ window, motion, theme });\n  const fields = new Fields(window.document);']]),
+  ...plant('gate', 'start.js', [['undo in the password takes letters from the email', '  const fields = new Fields(window.document); // before anybody signs in, for those are fields too\n  const { store, lift, leave, others, drafts, pending } = await open({ window, motion, theme });', '  const { store, lift, leave, others, drafts, pending } = await open({ window, motion, theme });\n  const fields = new Fields(window.document);']]),
   ...plant('gate', 'desk/fields.js', [['undo gives a sent password back', ' || this.at.is !== value', '']]),
 ];

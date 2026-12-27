@@ -58,7 +58,7 @@ export class Paper extends There {
   constructor({ page, title, store, all, window, drafts }) {
     super(page, all);
     Object.assign(this, { title, store, window, drafts });
-    this.view = nobody;
+    this.view = this.away = { ...nobody };
     /** What is on its way. @type {Sent[]} */
     this.sent = [];
     /** The paragraphs that something is on its way over, also from another window. Nobody knows yet what they will say. @type {Set<string>} */
@@ -86,8 +86,6 @@ export class Paper extends There {
   get isOnline() {
     return this.store.state !== 'offline' && this.store.state !== 'stuck';
   }
-
-  // ---------- saving ----------
 
   get isSaved() {
     return !this.sent.length && !this.unsaved().length;
@@ -152,6 +150,7 @@ export class Paper extends There {
    * has no title to save. What is tied to one that waits, waits with it.
    */
   ready() {
+    if (!this.hasStood) return []; // a new page may still be refused, and its words would have nowhere to go
     const hasPage = Boolean(this.own('page'));
     const canGo = ({ id, type }) => !this.unsure.has(id) && (hasPage || type === 'passage');
     return bundlesOf(this.unsaved()).filter((bundle) => bundle.every(canGo) && isOneVersion(bundle)).flat();
@@ -393,7 +392,7 @@ export class Paper extends There {
 
   /** The window it was shown in is closed. It goes on until everything is saved. @param {View} view which may have been taken over by a new window already */
   leave(view) {
-    if (this.view === view) this.view = nobody;
+    if (this.view === view) this.view = this.away;
     this.save(true);
   }
 }

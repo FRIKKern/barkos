@@ -14,6 +14,7 @@ export const TYPES = ['workspace', 'market', 'file', 'person', 'task', 'decision
  * @property {() => void} [lift] takes away what stands in front of the desk, once it is ready
  * @property {() => void} [leave] signs out
  * @property {boolean} [others] whether others than you can be here
+ * @property {Set<string>} [pending] pages with writing left in this browser
  * @property {(page: string) => import('./store/drafts.js').Drafts} [drafts] keeps in this browser what has been written and not saved
  */
 
@@ -36,7 +37,7 @@ export async function start({ window, element, open }) {
   element.classList.add(theme); // its own quiet ground, until the store knows what stands on it
   const motion = createMotion(window, { calm: asks('calm') === '1', camera: asks('camera') === '1' });
   const fields = new Fields(window.document); // before anybody signs in, for those are fields too
-  const { store, lift, leave, others, drafts } = await open({ window, motion, theme });
+  const { store, lift, leave, others, drafts, pending } = await open({ window, motion, theme });
   const types = [...TYPES, 'change'];
   await known(store, types);
 
@@ -47,6 +48,11 @@ export async function start({ window, element, open }) {
   const desk = new Desk({ window, element, store, types, apps, motion, theme, fields, remember, leave, others, drafts });
   const laid = layOut(scene, desk.size);
   for (const { file, ...how } of laid) if (desk.content.one('file', file)) desk.windows.open(file, { ...how, instantly: true });
+
+  for (const id of pending ?? []) {
+    const file = desk.content.one('file', id);
+    if (file && !desk.windows.get(id)) desk.appFor(file.kind)?.resume?.({ ...desk.services, file });
+  }
 
   await settled(desk);
   for (const { file, shows } of laid) if (shows) bring(desk.windows.get(file)?.frame.element, shows);

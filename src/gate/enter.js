@@ -1,6 +1,6 @@
 import { openBarkpark } from '../store/barkpark/open.js';
 import { signIn, signOut } from '../store/barkpark/session.js';
-import { draftsIn } from '../store/drafts.js';
+import { draftPages, draftsIn } from '../store/drafts.js';
 import { TYPES } from '../start.js';
 import { Gate } from './gate.js';
 import { trialUntil } from './trial.js';
@@ -49,7 +49,7 @@ export async function enter({ site, until, net, now = Date.now, tempo, ...room }
         window.location.reload();
       };
       const drafts = (page) => draftsIn({ storage: window.localStorage, locks: window.navigator.locks, person: mine.me.id, page, window: tab });
-      return { store, leave, drafts, others: true, lift: () => gate.lift() };
+      return { store, leave, drafts, pending: draftPages(window.localStorage, mine.me.id), others: true, lift: () => gate.lift() };
     }
     store.close();
     kept.removeItem(KEPT);

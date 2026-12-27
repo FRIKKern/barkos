@@ -32,6 +32,7 @@ export class There extends Paras {
     this.ids = new Map();
     /** The page, and the file that leads to it, once they have been seen. From then on, not there is gone, and not "the store doesn't know yet". @type {Set<string>} */
     this.known = new Set();
+    this.hasStood = false;
   }
 
   /** @param {string} type @returns {Doc | undefined} the page itself, or its file */
@@ -74,6 +75,7 @@ export class There extends Paras {
     const waiting = new Set(this.all('change').filter(({ at }) => at === null).flatMap(({ edits }) => edits.map(keyOf)));
     const version = (doc) => (waiting.has(keyOf(doc)) ? undefined : doc.rev); // what is on its way lies over it, and has none yet
     const page = this.own('page');
+    this.hasStood ||= Boolean(page?.rev);
     const named = this.named();
     this.ids = new Map([...named].map(([name, { id }]) => [name, id]));
     return [
