@@ -18,10 +18,12 @@ const writes = (b) => b.document.activeElement === b.pen.box;
 /** A press as a browser has it: what can take the keys gets them, and anywhere else nobody has them. */
 function touch(b, one) {
   const at = b.middle(one);
-  b.fire(one, 'pointerdown', at);
-  const next = one.closest('button, input, [tabindex], [contenteditable]');
-  if (!b.fire(one, 'mousedown', at).prevented) next ? next.focus() : b.document.activeElement.blur();
-  b.fire(one, 'pointerup', at);
+  const down = b.fire(one, 'pointerdown', at);
+  // Search can close under the pointer. A cancelled pointerdown has no mousedown after it.
+  const under = one.isConnected ? one : b.element;
+  const next = under.closest('button, input, [tabindex], [contenteditable]');
+  if (!down.prevented && !b.fire(under, 'mousedown', at).prevented) next ? next.focus() : b.document.activeElement.blur();
+  b.fire(under, 'pointerup', at);
   if (one.isConnected) b.fire(one, 'click', at);
 }
 
@@ -259,9 +261,15 @@ test('a number stays in the hand through ⌘-drag, a light behind and a look in 
 test('back from search or the Window menu the keys still go to the number', async () => {
   const b = await open();
   const field = half(b);
-  b.command('k');
-  touch(b, b.one('.veil'));
-  stillWriting(b, field);
+  for (const atOnce of [true, false]) {
+    b.command('k');
+    if (!atOnce) b.settle();
+    touch(b, b.one('.veil'));
+    await null;
+    stillWriting(b, field);
+    b.settle();
+    assert.ok(!b.has('.cmd'));
+  }
   touch(b, menu(b, 'Window'));
   touch(b, b.button(/Launch markets/, '.menu button'));
   stillWriting(b, field);
