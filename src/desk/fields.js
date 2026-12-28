@@ -1,5 +1,5 @@
 import { keys } from '../keyboard.js';
-import { fieldOf } from './editing.js';
+import { fieldOf, isWriting } from './editing.js';
 
 /**
  * What can be taken back in a field. The browser remembers it, but in one list for the whole page: when nothing is left of
@@ -32,10 +32,12 @@ export class Fields {
     });
     on('input', (event, field) => field && event.inputType !== undefined && this.did(field, WAYS[event.inputType] ?? 'write'));
     on('keydown', (event, field) => {
-      const { z, composing } = keys(event);
-      if (!z) return;
+      const { z, redo, old, composing } = keys(event);
+      if (old && !field && !isWriting(event.target)) return event.preventDefault();
+      if (!z && !redo) return;
       if (composing) event.preventDefault();
-      else if (field) this.guard(event, field, event.shiftKey ? 'redo' : 'undo');
+      else if (field) this.guard(event, field, redo ? 'redo' : 'undo');
+      else if (!isWriting(event.target)) event.preventDefault(); // nobody is writing, so no field changes
     });
   }
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { kelvin } from '../src/store/kelvin.js';
 import { Place } from '../src/store/place.js';
-import { comeIn, lend, until, visit } from './help/lent.js';
+import { comeIn, lend, signIn, until, visit } from './help/lent.js';
 import { page, sit } from './help/pages.js';
 import { Pen } from './stand-in/pen.js';
 
@@ -232,6 +232,71 @@ test('what is put into a field by the browser or by us can’t be taken back int
   for (const { undo } of Object.values(ways)) undo(b);
   assert.equal(field.value, 'filled in');
   assert.ok(told());
+});
+
+test('with nobody in a field, no key for undo changes what is in one', async () => {
+  const b = visit(await lend());
+  const [email, password] = [b.field('email'), b.field('password')];
+  const places = { 'beside the fields': () => b.document.activeElement.blur(), 'on a button': () => b.gate().querySelector('.pair button').focus() };
+  const stands = (when) => {
+    for (const [where, go] of Object.entries(places)) {
+      for (const again of [false, false, true]) {
+        go();
+        b.press(again ? 'Z' : 'z', { metaKey: true, shiftKey: again });
+        assert.deepEqual([email.value, password.value], ['nora@kelvin.example', ''], `${where}, ${when}`);
+      }
+    }
+  };
+  b.document.writes('nora@kelvin.example');
+  password.focus();
+  for (const words of ['not ', 'the one']) b.document.writes(words);
+  b.press('Enter');
+  stands('before the answer');
+  await until(b, () => /do not go together/.test(b.gate().querySelector('.why').textContent), 'the answer');
+  stands('after the answer');
+});
+
+test('nor do the keys of Windows', async () => {
+  const b = visit(await lend());
+  b.window.navigator.platform = 'Win32';
+  signIn(b, 'nora@kelvin.example', 'not the one');
+  b.document.activeElement.blur();
+  for (const [key, shiftKey] of [['z', false], ['Z', true], ['y', false]]) assert.ok(b.press(key, { ctrlKey: true, shiftKey }).prevented, key);
+});
+
+/** Somebody on Windows who has written in both fields and is in neither. */
+async function besideTheFields() {
+  const b = visit(await lend());
+  b.window.navigator.platform = 'Win32';
+  signIn(b, 'nora@kelvin.example', 'not the one');
+  b.document.activeElement.blur();
+  return b;
+}
+
+test('nor does the key for undo where the letters are Russian', async () => {
+  const b = await besideTheFields();
+  for (const [key, shiftKey] of [['я', false], ['Я', true]]) assert.ok(b.press(key, { ctrlKey: true, shiftKey, keyCode: 90 }).prevented, key);
+  assert.ok(!b.press('q', { ctrlKey: true, keyCode: 90 }).prevented, 'a Latin letter is the one it says');
+  b.window.navigator.platform = 'MacIntel';
+  assert.ok(b.press('я', { metaKey: true, keyCode: 90 }).prevented);
+});
+
+test('nor does the key for redo there', async () => {
+  const b = await besideTheFields();
+  assert.ok(b.press('н', { ctrlKey: true, keyCode: 89 }).prevented);
+  assert.ok(!b.press('к', { ctrlKey: true, keyCode: 82 }).prevented, 'any other key is the browser’s');
+});
+
+test('nor does Alt+Backspace on Windows, and in a field and on a Mac it is left alone', async () => {
+  const b = await besideTheFields();
+  const old = (shiftKey = false) => b.press('Backspace', { altKey: true, shiftKey }).prevented;
+  assert.ok(old() && old(true));
+  assert.ok(!b.press('Backspace').prevented);
+  b.field('email').focus();
+  assert.ok(!old());
+  b.document.activeElement.blur();
+  b.window.navigator.platform = 'MacIntel';
+  assert.ok(!old());
 });
 
 test('while a letter is put together, ⌘Z is not for the page', async () => {

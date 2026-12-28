@@ -89,13 +89,13 @@ Which of them it is comes from how the page is served: `npm start` or `npm run t
 ## Menus, and taking back
 `src/desk/commands.js` says what stands in each menu, and `menus.js` how a menu behaves. The keys stay where the person was, so nothing is lost by looking in a menu. A press beside an open one only closes it. `editing.js` finds whom Undo, Cut and Paste are for: the words of a page, a field, or the desk.
 
-The browser keeps one list of what can be undone for the whole page and all its fields. `fields.js` stops when an undo has brought back what the field held when the person came to it, from the menu and from ⌘Z, so a field never takes words from the page behind. What they emptied themselves can be had back.
+The browser keeps one list of what can be undone for the whole page and all its fields. `fields.js` stops when an undo has brought back what the field held when the person came to it, from the menu and from ⌘Z, so a field never takes words from the page behind. What they emptied themselves can be had back. When nobody is in a field, the keys for undo and redo change none.
 
 An undo is a change that can itself be undone, so the list of changes holds redo as well (`done.js`): ⇧⌘Z undoes the last undo, until something new is done.
 
 The Dock's menus are the same ones, over an icon instead of under a title. `keys.js` has the keys that belong to the desk. ⌘O opens search like ⌘K. ⌘S saves the number in front and the pages that are waiting, with the caret where it was. Select All belongs only to words.
 
-`src/keyboard.js` asks each browser which key to take and show. Here ⌘ means Command on a Mac, an iPhone or an iPad, or when the browser says nothing, and Ctrl elsewhere. Ctrl+Y also does Redo there, except in a field where the browser handles it. AltGr and letters still being put together have the keys to themselves. Undo is kept from the browser until the letter is finished.
+`src/keyboard.js` asks each browser which key to take and show. Here ⌘ means Command on a Mac, an iPhone or an iPad, or when the browser says nothing, and Ctrl elsewhere. Ctrl+Y also does Redo there. In a field `fields.js` is asked first, and then the browser does it. Where the letters aren’t Latin, undo and redo are known by the key’s number. AltGr and letters still being put together have the keys to themselves. Undo is kept from the browser until the letter is finished.
 
 ## How long things take
 Never longer than on a Mac, counted to the last pixel, and what a Mac does at once has no time here: light under the pointer, a menu that opens, a window that comes to the front. Every time stands in `src/motion/tokens.js`.
