@@ -14,7 +14,7 @@ import { MemoryStore } from './store/memory.js';
 const inMemory = async ({ window }) => {
   const channel = new window.BroadcastChannel('barkos');
   const me = { id: 'you', name: 'You' };
-  return { store: await shared({ locks: window.navigator.locks, channel, start: { docs: kelvin(), changes: [] } }, (line) => new MemoryStore({ line, me })) };
+  return { store: await shared({ locks: window.navigator.locks, channel, start: { docs: kelvin(), changes: [] } }, (line) => Object.assign(new MemoryStore({ line, me }), { began: kelvin() })) };
 };
 
 /** @param {Window & typeof globalThis} window */

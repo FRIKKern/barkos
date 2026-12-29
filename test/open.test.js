@@ -92,6 +92,7 @@ test('the demo opens without sign-in tools or Promise.withResolvers and shows no
   window.Promise = { allSettled: Promise.allSettled };
   await openDesk(window);
   assert.ok(element.querySelector('.tr') && element.querySelector('.page'));
+  assert.ok(element.querySelector('.clock[role="slider"]'), 'and its clock can be drawn');
   assert.ok(warning.hidden && !messages.length);
 });
 

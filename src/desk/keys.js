@@ -4,7 +4,7 @@ import { fieldOf, isWriting } from './editing.js';
 /** The keys that belong to the desk, whatever is in front. @param {import('./desk.js').Desk} desk @param {KeyboardEvent} event */
 export function pressKey(desk, event) {
   const { motion, palette, about, document } = desk;
-  const { command, composing, z, redo } = keys(event);
+  const { plain, command, composing, z, redo } = keys(event);
   const target = /** @type {Element} */ (event.target);
   const letter = event.key?.toLowerCase();
   if (composing) return;
@@ -26,6 +26,10 @@ export function pressKey(desk, event) {
     return event.repeat || closeFront(desk);
   }
   if (palette.key(event) || about.key(event)) return;
+  if (plain && !event.repeat && target === document.body && !about.element && /^\S$/u.test(event.key)) {
+    const front = desk.windows.front();
+    front?.work.letter?.(event, front.isTapped); // a finger gave nobody the keys, and the letter would be lost
+  }
   if ((z || redo) && !fieldOf(target)) {
     event.preventDefault();
     motion.pressed(prefix(document, event.shiftKey) + letter.toUpperCase());

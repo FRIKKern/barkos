@@ -51,6 +51,7 @@ export class Frame {
   put() {
     const { x, y, w, h } = this.place;
     Object.assign(this.element.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+    this.element.style.setProperty('--end', `${x + w}px`);
   }
 
   show() {

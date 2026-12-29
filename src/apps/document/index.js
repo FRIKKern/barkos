@@ -65,8 +65,17 @@ export const document = {
         const para = paper.shown().find((one) => one.type === 'passage') ?? paper.paras.get('title');
         hand.goTo(hand.caret.chosen()?.end ?? { para, offset: para.text.length });
       },
+      /** The first letter, when nobody has the keys. The browser has nowhere to write it, so it is done here. @param {KeyboardEvent} event @param {boolean} [isAsked] somebody has opened the page: it needn’t have been written on before */
+      letter(event, isAsked) {
+        const { hand } = page.face;
+        hand.goOn();
+        if (isAsked) this.write();
+        const end = hand.isWriting && hand.caret.chosen()?.end;
+        if (end) hand.replace(event, { start: end, end }, [event.key], true); // what was chosen before the tap stays
+      },
       writing: byMenu(page.face.hand, host.document),
       name: () => page.name(),
+      stands: () => page.markets.filter(({ id }) => page.rowOf(id)),
       reopen: () => page.reopen(),
       viewed: () => page.showDecision(),
       focus: () => page.face.hand.goOn(),

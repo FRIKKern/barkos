@@ -279,7 +279,7 @@ export class Element extends Node {
     node.parentNode = this;
     this.childNodes.splice(before ? this.childNodes.indexOf(before) : this.childNodes.length, 0, node);
     this.ownerDocument.selection.inserted(node);
-    this.ownerDocument.changed(this, 'childList');
+    this.ownerDocument.changed(this, 'childList', [node]);
     return node;
   }
   cloneNode() {

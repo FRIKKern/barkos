@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { lend, signIn, until, visit } from './help/lent.js';
 import { open } from './stand-in/browser.js';
 
 const upright = { w: 390, h: 844 };
@@ -81,4 +82,36 @@ test('the same change of size with a mouse leaves a window at the size it had', 
   assert.deepEqual(places(b), before);
   const low = await open('#desk', { size: across });
   assert.equal(low.desk.windows.front().frame.place.h, 182);
+});
+
+/** A phone whose keyboard stands over the lower part of the page for as long as a field at the gate has the keys. */
+async function atTheGate() {
+  const b = visit(await lend(), { address: '', touch: true, size: { ...upright } });
+  const high = (h) => (b.window.innerHeight = b.document.view.h = h);
+  b.gate().addEventListener('focusin', ({ target }) => target.tag === 'input' && high(544));
+  b.gate().addEventListener('focusout', () => high(upright.h));
+  return b;
+}
+
+for (const last of ['password', 'email'])
+  test('signed in from the ' + last + ' field on a phone, the windows are laid out on the whole screen', async () => {
+    const b = await atTheGate();
+    b.field('email').value = 'nora@kelvin.example';
+    b.field('password').value = 'nora-in-the-test';
+    b.field('password').focus();
+    b.field(last).focus();
+    assert.equal(b.window.innerHeight, 544, 'the keyboard is up while it is written');
+    b.press('Enter');
+    await until(b, () => b.desk && !b.gate(), 'the desk opens');
+    b.settle();
+    const whole = await open('', { touch: true, size: { ...upright } });
+    assert.deepEqual(places(b), places(whole));
+  });
+
+test('a wrong password on a phone brings the keys back to the field', async () => {
+  const b = await atTheGate();
+  signIn(b, 'nora@kelvin.example', 'wrong');
+  assert.ok(b.document.activeElement === b.document.body, 'nothing has the keys while it is asked');
+  await until(b, () => b.gate().querySelector('.no'), 'it is said');
+  assert.ok(b.document.activeElement === b.field('password'));
 });

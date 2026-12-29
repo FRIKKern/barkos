@@ -1,41 +1,31 @@
 # The Dock icons
 
-![The whole family](family.png)
+![The whole family, light and dark, and under each the drawing for 24 px](family.svg)
 
-Small objects of metal and porcelain, drawn as numbers and lit by one lamp up to the left.
-Turn a number, render, and the whole family follows.
+One flat mark in ink on a quiet tile, drawn as numbers. Turn a number, draw, and light and dark follow.
 
 ```
-python tools/icons/render.py src/icons/dock                          all, 192 px, about 3½ minutes
-python tools/icons/render.py src/icons/dock/large --size 512 --rays 600
-python tools/icons/render.py tmp/try sheets bin --rays 60            a quick look, a second or two
+node tools/icons/draw.js      writes src/icons/dock/ and family.svg, in a moment
 ```
 
-It needs Python with numpy and Pillow, and a C compiler (`clang`). Nothing of this runs in BarkOS itself.
+Nothing is installed for it, and nothing of it runs in BarkOS itself.
 
 | File | What you change there |
 |---|---|
-| `shapes.h` | The drawings. Measures the family shares stand at the top |
-| `look.py` | Colours, the lamp, the shadow, and where one icon is calmer than the others |
-| `render.py` | Size, transparency, how the shadow ends |
-| `tracer.c` | The light itself. You will hardly need it |
+| `marks.js` | The drawings |
+| `draw.js` | The tile, the colours, and where the mark stands |
+| `shapes.js` | How sides become a shape and corners become round. You will hardly need it |
 
 ## What makes them one family
 
-**Sheets is the yardstick.** One flat plate, thin cuts, one inlay, an edge that is only a hairline of light.
-
-- One unit is one Dock pixel. A round plate is 41 across, a square one 38, a wide one 42 × 34, a tall one 32 × 41.
-- The plate is 6 high with a 0.7 bevel. Cuts are 1.5 wide and 1.6 deep. The inlay stands 1.6 above the plate.
-- The inlay is dark in light and pale in dark. It is what you came for: the file, the cell, the tick.
-- One warm light at most, small, and only where something is alive.
-- Never glossy, coloured or cute. No faces.
+- **The mark is a silhouette in ink, parted by a cut or two.** No outlines, no light, no faces.
+- **A corner begins early and gathers slowly.** So it never looks like a circle set into a square.
+- **It weighs the same.** Every mark covers about a sixth of its tile, so none is seen first.
+- **It has no colour.** Colour in the Dock would say that somebody is in that app, and the Dock doesn't know that. The day it does, one piece of the mark can carry it.
+- **It is drawn twice.** `big` is for 48 px and all above. `small` is for 24, where a scaled mark goes soft: its edges and gaps are on whole pixels. Each file holds both and shows the right one.
 
 ## A new icon
 
-1. Write it as a function in `shapes.h`.
-2. Add its name **last** in `NAMES` in `look.py`; the order gives each icon its grain. A `-` in the name is a `_` in `shapes.h`.
-3. Draw three small versions with `--rays 60` before you choose. Look at them at 48 px, in the row, in both themes. If yours is seen first, it isn't calm enough.
-
-Show them at 48 px and at full strength; faded metal looks dirty.
-
-Known: straight down along an inner wall a few rays get lost, so a thin line there is slightly see-through. It shows only on a background far from the tray's colour. More steps in `meet` in `tracer.c` cures it, but then the approved six must be rendered again and looked at.
+1. Draw it in `marks.js`, `big` and `small`, and add its name to `marks`.
+2. Run `draw.js`, and look at `family.svg`, which shows it at 48 and 24 in both themes, and at the icon in the Dock. If yours is seen first, it isn't calm enough.
+3. An app asks for it by name: `icon` in `src/apps/`.

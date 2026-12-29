@@ -1,4 +1,5 @@
-import { all, carrying, focus, say } from '../../desk/dom.js';
+import { all, carrying, focus, onBar, onPress, say } from '../../desk/dom.js';
+import { isWriting } from '../../desk/editing.js';
 import { draw, fill, html } from '../../html.js';
 import { keys } from '../../keyboard.js';
 import { headline, waiting } from '../../launch/markets.js';
@@ -6,6 +7,16 @@ import { number } from '../../launch/words.js';
 import { onTopOf, sameContent } from '../../store/edits.js';
 import { followStock, turning, wordsOf } from '../shared/stock.js';
 import { emptyHtml, FIRST, headHtml, inOrder, rowHtml, sortBy, summary, summaryHtml, visitorHtml } from './table.js';
+
+/** Those that belong here, each where it stands already, and new ones where they belong. @param {string[]} ids @param {string[]} right */
+function standing(ids, right) {
+  const all = ids.filter((id) => right.includes(id));
+  for (const id of right.filter((one) => !ids.includes(one))) {
+    const next = all.findIndex((one) => right.indexOf(one) > right.indexOf(id));
+    all.splice(next < 0 ? all.length : next, 0, id);
+  }
+  return all;
+}
 
 /**
  * One table of markets. It holds what is chosen, how it is sorted and filtered, and which cell is being written in; every
@@ -22,6 +33,7 @@ export class Sheet {
     this.chosen = 'GB';
     this.only = 'all';
     this.sort = FIRST;
+    if (host.like) ({ sort: this.sort, only: this.only, chosen: this.chosen } = host.like); // the past has the order you have now
     /** The markets that are shown, in their order. They stand still until somebody asks for another order. @type {string[]} */
     this.ids = [];
     /** They were picked while a number was on its way, and it may change which they are, or their order. */
@@ -40,7 +52,7 @@ export class Sheet {
 
     this.filter.addEventListener('click', (event) => this.click(event));
     element.addEventListener('click', (event) => this.click(event));
-    element.addEventListener('pointerdown', (event) => this.touch(event));
+    onPress(element, (event) => this.touch(event));
     element.addEventListener('dblclick', (event) => event.target.closest('[data-stock]') && this.edit(event.target.closest('.tr').dataset.market));
     element.addEventListener('keydown', (event) => this.key(event));
     // Done on a phone leaves the keys with nobody. Let a new field or a redrawn row take them first.
@@ -51,7 +63,7 @@ export class Sheet {
         if (document.activeElement === document.body && target === this.field()) this.finish(true);
       });
     });
-    this.elsewhere = (event) => !event.target.closest('.cell input') && !host.keepsField(event) && this.finish(true);
+    this.elsewhere = (event) => !onBar(event) && !event.target.closest('.cell input') && !host.keepsField(event) && this.finish(true);
     host.watch({ type: 'market' }, (seen) => this.see(seen));
     this.deaf = host.here.listen(() => this.showVisitors());
   }
@@ -170,9 +182,10 @@ export class Sheet {
     to?.scrollIntoView({ block: 'nearest' });
   }
 
-  /** By the numbers that can be seen. */
+  /** By the numbers that can be seen. The past has each row where it stands now. */
   pick() {
-    this.ids = this.wanted(this.markets);
+    const right = this.wanted(this.markets);
+    this.ids = this.host.like ? standing(this.host.like.ids, right) : right;
     this.isEarly = this.isBehind();
   }
 
@@ -196,11 +209,7 @@ export class Sheet {
    */
   putRight() {
     const right = this.wanted(this.markets);
-    let ids = this.ids.filter((id) => right.includes(id));
-    for (const id of this.editing ? [] : right.filter((one) => !this.ids.includes(one))) {
-      const next = ids.findIndex((one) => right.indexOf(one) > right.indexOf(id));
-      ids.splice(next < 0 ? ids.length : next, 0, id);
-    }
+    let ids = standing(this.ids, this.editing ? right.filter((id) => this.ids.includes(id)) : right);
     if (this.isEarly && !this.editing && !this.isBehind()) {
       ids = right;
       this.isEarly = false;
@@ -249,7 +258,7 @@ export class Sheet {
 
   touch(event) {
     const row = event.target.closest('.tr');
-    if (event.button || !row || event.target.closest('input')) return;
+    if (event.button || !this.ids.includes(row?.dataset.market) || event.target.closest('input')) return; // a row on its way out isn't there
     this.host.motion.pressed(`row ${row.dataset.market}`);
     this.choose(row.dataset.market);
   }
@@ -289,7 +298,7 @@ export class Sheet {
     field.focus();
     field.select();
     // a press elsewhere in the work saves it before that press does what it was meant for
-    this.host.document.addEventListener('pointerdown', this.elsewhere, true);
+    this.stopHearing = onPress(this.host.document, this.elsewhere, true);
   }
 
   /** Somebody has deleted the market while a number was being written in it. */
@@ -305,11 +314,12 @@ export class Sheet {
     const digits = this.field().value.replace(/[０-９]/g, (digit) => digit.normalize('NFKC'));
     const written = parseInt(digits.replace(/[^\d]/g, ''), 10);
     if (!stay) {
+      const isElsewhere = isWriting(this.host.document.activeElement) && this.host.document.activeElement !== this.field();
       this.editing = null;
-      this.host.document.removeEventListener('pointerdown', this.elsewhere, true);
+      this.stopHearing();
       this.drawRows();
       this.putRight(); // what waited while it was being written
-      focus(this.rows);
+      if (!isElsewhere) focus(this.rows);
     }
     const market = this.began;
     const stock = Math.min(99999, written);

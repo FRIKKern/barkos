@@ -110,14 +110,17 @@ export class Hand {
     return this.tell('Input.dispatchMouseEvent', { type: 'mouseMoved', ...place });
   }
 
-  /** Presses in the middle of what is seen, and takes the pointer away, so nothing is lit under it. @param {string} selector @param {(on: 'over' | 'down') => Promise<void>} [see] called while the pointer is over it, and while it is pressed */
-  async press(selector, see = async () => {}) {
+  /** Presses in the middle of what is seen, and takes the pointer away, so nothing is lit under it. @param {string} selector @param {(on: 'over' | 'down' | 'up') => Promise<void>} [see] called while the pointer is over it, while it is pressed and when it is let go @param {number} [times] */
+  async press(selector, see = async () => {}, times = 1) {
     const place = await this.middle(selector);
     await this.move(place);
     await see('over');
-    await this.tell('Input.dispatchMouseEvent', { type: 'mousePressed', ...place, button: 'left', buttons: 1, clickCount: 1 });
-    await see('down');
-    await this.tell('Input.dispatchMouseEvent', { type: 'mouseReleased', ...place, button: 'left', buttons: 0, clickCount: 1 });
+    for (let clickCount = 1; clickCount <= times; clickCount++) {
+      await this.tell('Input.dispatchMouseEvent', { type: 'mousePressed', ...place, button: 'left', buttons: 1, clickCount });
+      await see('down');
+      await this.tell('Input.dispatchMouseEvent', { type: 'mouseReleased', ...place, button: 'left', buttons: 0, clickCount });
+      await see('up');
+    }
     await this.move({ x: 4, y: 400 });
   }
 
@@ -133,8 +136,8 @@ export class Hand {
     await this.tell('Input.dispatchKeyEvent', { type: 'keyUp', ...key });
   }
 
-  /** What is seen, or a part of it. @param {{ format: 'png' | 'jpeg', quality?: number, clip?: { x: number, y: number, width: number, height: number } }} how @returns {Promise<string>} in base64 */
-  async look({ clip, ...how }) {
-    return (await this.tell('Page.captureScreenshot', { ...how, ...(clip && { clip: { ...clip, scale: 1 } }) })).data;
+  /** What is seen. @param {{ format: 'png' | 'jpeg', quality?: number }} how @returns {Promise<string>} in base64 */
+  async look(how) {
+    return (await this.tell('Page.captureScreenshot', how)).data;
   }
 }

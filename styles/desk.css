@@ -14,7 +14,7 @@
 .clip { container-type: inline-size; position: absolute; inset: 0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
 .app { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
 
-.tb { touch-action: none; height: 48px; flex: none; display: flex; align-items: center; padding: 0 var(--side, 16px); }
+.tb { touch-action: none; height: 48px; flex: none; display: flex; align-items: center; padding: 0 16px; }
 .tb .title { font-weight: 500; margin-left: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tb .sub:empty { display: none; }
 .tb .sub { color: var(--fg3); margin-left: 8px; font-size: 12px; line-height: 16px; white-space: normal; }
@@ -40,13 +40,15 @@
 .h { position: absolute; z-index: 5; touch-action: none; }
 .h.n, .h.s { left: 10px; right: 10px; height: 7px; cursor: ns-resize; }
 .h.w, .h.e { top: 10px; bottom: 10px; width: 7px; cursor: ew-resize; }
+/* The right side and its corner lie outside the window, or they would take the scroll bar. At the very side of the desk there is no
+   room for that, and they come 3 px in. The corner goes round the window, up to its curve. */
 .h.n { top: -4px; }
-.h.s { bottom: -4px; }
+.h.s { bottom: -4px; right: 17px; }
 .h.w { left: -4px; }
-.h.e { right: -4px; }
+.h.e, .h.se { right: clamp(-7px, var(--end) - 100vw, -4px); }
 .h.nw, .h.se, .h.ne, .h.sw { width: 15px; height: 15px; }
 .h.nw { left: -5px; top: -5px; cursor: nwse-resize; }
-.h.se { right: -5px; bottom: -5px; cursor: nwse-resize; }
+.h.se { width: 24px; height: 24px; bottom: -7px; cursor: nwse-resize; clip-path: polygon(17px 0, 100% 0, 100% 100%, 0 100%, 0 17px, 10px 17px, 17px 10px); }
 .h.ne { right: -5px; top: -5px; cursor: nesw-resize; }
 .h.sw { left: -5px; bottom: -5px; cursor: nesw-resize; }
 
@@ -150,12 +152,12 @@
 .light .dock { box-shadow: 0 0 0 1px rgba(0, 0, 0, .07), 0 1px 2px rgba(0, 0, 0, .05), 0 12px 32px -8px rgba(0, 0, 0, .14); }
 .di { --r: 12px; width: 48px; height: 48px; }
 .di::before { display: none; }
-/* objects of matt metal with their own soft shadow, always at full strength; the mark below says which app is in front */
+/* quiet tiles with one flat mark, always at full strength; what is below says which app is in front */
 .di.press img { filter: brightness(.86); }
 .di .ic { display: flex; width: 48px; height: 48px; margin-top: -3px; align-items: center; justify-content: center; transform-origin: 50% 90%; }
 .di img { display: block; }
 /* open: a dot. In front: a bar. The same two ends, drawn apart */
-.di u { position: absolute; left: 16px; bottom: -1px; width: 16px; height: 4px; opacity: 0; text-decoration: none; }
+.di u { position: absolute; left: 16px; bottom: -3px; width: 16px; height: 4px; opacity: 0; text-decoration: none; }
 .di u.run { opacity: .42; }
 .di u.f { opacity: 1; }
 .di u > * { position: absolute; top: 0; height: 4px; background: var(--fg); }

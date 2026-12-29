@@ -15,6 +15,8 @@ import { tickedBy } from '../shared/ticked.js';
 /** The height the seven tasks need. */
 const tall = (low) => (low ? 356 : 386);
 
+const groupOf = ({ state }) => (state === 'done' ? 'done' : 'open');
+
 class Tasks {
   /** @param {any} host */
   constructor(host) {
@@ -44,13 +46,29 @@ class Tasks {
     this.list = /** @type {HTMLElement} */ (box.firstElementChild);
   }
 
-  listHtml() {
+  /** @param {boolean} [isWhole] with the name of a group that has nothing in it */
+  listHtml(isWhole = false) {
     const group = (name, state) => {
-      const tasks = this.tasks.filter((task) => (task.state === 'done') === (state === 'done'));
-      const head = html`<div class="gl" data-task="${state}"><span>${name}</span><span class="n">${tasks.length}</span></div>`;
-      return tasks.length > 0 && [head, ...tasks.map((task) => this.taskHtml(task))];
+      const tasks = this.tasks.filter((task) => this.groupOf(task) === state);
+      const count = this.tasks.filter((task) => groupOf(task) === state).length;
+      const head = html`<div class="gl" data-task="${state}"><span>${name}</span><span class="n">${count}</span></div>`;
+      return (isWhole || tasks.length > 0) && [head, ...tasks.map((task) => this.taskHtml(task))];
     };
     return html`${group('Open', 'open')}${group('Done', 'done')}`;
+  }
+
+  /** Each task that has a line: whether it is done, and the group it stands in. */
+  stands() {
+    let group;
+    const line = ({ dataset: { task }, classList }) => (classList.contains('gl') && (group = task), [task, group]);
+    const groups = new Map(all(this.list, '[data-task]').map(line));
+    return new Map(this.tasks.filter(({ id }) => groups.has(id)).map((task) => [task.id, { is: groupOf(task), stands: groups.get(task.id) }]));
+  }
+
+  /** In the past a task that was as it is now stands where it stands now, also when it was ticked from elsewhere. */
+  groupOf(task) {
+    const now = this.host.like?.get(task.id);
+    return now?.is === groupOf(task) ? now.stands : groupOf(task);
   }
 
   /** What is done carries the name of whoever did it, as far as anybody knows, and what is open the one it is for. */
@@ -63,7 +81,7 @@ class Tasks {
 
   /** Lines that no longer say what is so, each with what it should look like. */
   outdated() {
-    const fresh = draw(this.host.document, html`<div>${this.listHtml()}</div>`);
+    const fresh = draw(this.host.document, html`<div>${this.listHtml(true)}</div>`);
     const now = (line) => carrying(fresh, 'task', line.dataset.task);
     return all(this.list, '[data-task]')
       .map((line) => ({ line, now: now(line) }))
@@ -129,6 +147,7 @@ export const tasks = {
   mount(host) {
     const list = new Tasks(host);
     return {
+      stands: () => list.stands(),
       reopen: () => list.draw(),
       viewed: () => list.follow(),
       unmount: () => host.stop(),

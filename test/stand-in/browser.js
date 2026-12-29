@@ -41,7 +41,7 @@ function makeDocument(size) {
     view: size,
     canPaint: true,
     pen: makePen(),
-    changed: (target, type) => watchers.forEach((watcher) => watcher.note({ target, type })),
+    changed: (target, type, addedNodes = []) => watchers.forEach((watcher) => watcher.note({ target, type, addedNodes })),
     watchers,
     listeners: new Map(),
     addEventListener: Element.prototype.addEventListener,
@@ -253,6 +253,8 @@ class Browser {
       stopPropagation: () => (event.stopped = true),
       ...more,
     };
+    for (const listen of this.window.listeners.get(`${type} first`) ?? []) listen(event);
+    if (event.stopped) return event;
     const path = [];
     for (let node = target; node; node = node.parentNode) path.push(node);
     for (const listen of this.document.listeners.get(`${type} first`) ?? []) listen(event);

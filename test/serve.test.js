@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { get } from 'node:http';
-import { registerHooks } from 'node:module';
+import { registerHooks, syncBuiltinESMExports } from 'node:module';
 import { after, test } from 'node:test';
+import zlib, { brotliDecompressSync, gunzipSync } from 'node:zlib';
 import { serve, TRIAL } from '../tools/serve.js';
 
 /** What the desk stands on is chosen by how it is served, never by something in the address. */
@@ -60,6 +61,94 @@ test('the trial is opened on one address, whichever of its names was asked for',
   const { status, to } = await ask('/?theme=light', 'localhost:18960');
   assert.equal(status, 302);
   assert.equal(to, 'http://127.0.0.1:18960/?theme=light');
+});
+
+/** Asks, and gives back what came over the wire as it came. */
+async function wire(options, path, headers = {}) {
+  const server = serve(options);
+  servers.push(server);
+  await new Promise((ready) => server.listen(0, '127.0.0.1', () => ready(undefined)));
+  const { port } = /** @type {import('node:net').AddressInfo} */ (server.address());
+  const ask = (to, more) =>
+    new Promise((yes, no) => {
+      get({ port, host: '127.0.0.1', path: to, headers: { host: `127.0.0.1:${options.port}`, ...more }, agent: false }, async (answer) => {
+        const pieces = [];
+        for await (const piece of answer) pieces.push(piece);
+        yes({ status: answer.statusCode, body: Buffer.concat(pieces), headers: answer.headers });
+      }).on('error', no);
+    });
+  return Object.assign(await ask(path, headers), { ask });
+}
+const bytes = (path) => readFileSync(new URL(`..${path}`, import.meta.url));
+
+test('words come as small as the browser can read them, and are the same words', async () => {
+  const own = bytes('/styles/apps.css');
+  const { ask } = await wire({ port: 8970 }, '/');
+  for (const [reads, way, read] of [['gzip, deflate, br, zstd', 'br', brotliDecompressSync], ['gzip, deflate', 'gzip', gunzipSync], ['br;q=0, gzip;q=0.5', 'gzip', gunzipSync], ['deflate', undefined, (body) => body], ['', undefined, (body) => body]]) {
+    const { body, headers } = await ask('/styles/apps.css', { 'accept-encoding': reads });
+    assert.equal(headers['content-encoding'], way, reads);
+    assert.equal(Number(headers['content-length']), body.length, reads);
+    assert.ok(read(body).equals(own), reads);
+    assert.match(headers.vary, /accept-encoding/i, 'a cache on the way keeps them apart');
+    if (way) assert.ok(body.length < own.length / 3, `${reads}: ${body.length} of ${own.length}`);
+  }
+  const photo = await ask('/media/desk-dark-480.jpg', { 'accept-encoding': 'gzip, br' });
+  assert.equal(photo.headers['content-encoding'], undefined, 'a photograph is small already');
+  assert.ok(photo.body.equals(bytes('/media/desk-dark-480.jpg')));
+});
+
+test('who has the file already is told so, and gets nothing twice', async () => {
+  const reads = { 'accept-encoding': 'gzip, br' };
+  const { ask } = await wire({ port: 8970 }, '/');
+  for (const path of ['/', '/src/main.js', '/styles/base.css', '/media/desk-dark-480.jpg', '/fonts/Geist-var-latin.woff2']) {
+    const { headers } = await ask(path, reads);
+    assert.equal(headers['cache-control'], 'no-cache', 'it asks each time');
+    const again = await ask(path, { ...reads, 'if-none-match': `"another", W/${headers.etag}` });
+    assert.deepEqual([again.status, again.body.length, again.headers.etag], [304, 0, headers.etag], path);
+    assert.equal((await ask(path, { ...reads, 'if-none-match': '"another"' })).status, 200, path);
+  }
+  const small = await ask('/src/main.js', reads);
+  const { status } = await ask('/src/main.js', { 'if-none-match': small.headers.etag });
+  assert.equal(status, 200, 'whoever can’t read what was sent small has not got it');
+});
+
+test('a file that was changed a moment ago is sent as it is now, also when it is as long as it was', async () => {
+  let says = 'export const a = 1;';
+  const { ask } = await wire({ port: 8970, read: async () => Buffer.from(says) }, '/');
+  const reads = { 'accept-encoding': 'br' };
+  const before = await ask('/src/main.js', reads);
+  says = 'export const a = 2;';
+  const after = await ask('/src/main.js', { ...reads, 'if-none-match': before.headers.etag });
+  assert.equal(after.status, 200);
+  assert.equal(brotliDecompressSync(after.body).toString(), says);
+});
+
+test('a file is made small once, however many ask, and once more when it has changed', async () => {
+  const { brotliCompress } = zlib;
+  let times = 0;
+  zlib.brotliCompress = (...how) => (times++, brotliCompress(...how));
+  syncBuiltinESMExports();
+  try {
+    let says = 'export const a = 1;';
+    const { ask } = await wire({ port: 8970, read: async () => Buffer.from(says) }, '/');
+    const reads = { 'accept-encoding': 'br' };
+    await Promise.all([1, 2, 3].map(() => ask('/src/main.js', reads)));
+    await ask('/src/main.js', reads);
+    assert.equal(times, 1);
+    says = 'export const a = 2;';
+    await ask('/src/main.js', reads);
+    assert.equal(times, 2);
+  } finally {
+    zlib.brotliCompress = brotliCompress;
+    syncBuiltinESMExports();
+  }
+});
+
+test('the page that knows its Barkpark is never taken for the one that knows of none', async () => {
+  const usual = await wire({ port: 8970 }, '/');
+  const trial = await wire(TRIAL, '/', { 'if-none-match': usual.headers.etag });
+  assert.equal(trial.status, 200);
+  assert.equal(named(trial.body.toString()), TRIAL.barkpark);
 });
 
 test('no question stops the server, however strange', async () => {

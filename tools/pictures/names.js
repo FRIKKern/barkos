@@ -12,7 +12,7 @@ export const SAID = `(() => {
   return '';
 })()`;
 
-/** What the README asks you to look at must be seen whole: Italy's row, and the first sentence about where we stand. Runs in the page. @returns what is wrong */
+/** What the README asks you to look at must be seen whole: Italy's row, the first sentence about where we stand, and the table on the page. Runs in the page. @returns what is wrong */
 export const SEEN = `(() => {
   const isIn = (box, edge) => box.width > 0 && box.left >= edge.left - 0.5 && box.right <= edge.right + 0.5 && box.top >= edge.top - 0.5 && box.bottom <= edge.bottom + 0.5;
   const row = document.querySelector('.win.sheets [data-market="IT"]');
@@ -23,8 +23,11 @@ export const SEEN = `(() => {
   const range = document.createRange();
   range.setStart(words, 0);
   range.setEnd(words, end);
-  const edge = words.parentNode.closest('.page').getBoundingClientRect();
-  return [...range.getClientRects()].every((line) => isIn(line, edge)) ? '' : 'the sentence “' + words.data.slice(0, end) + '” isn’t seen whole';
+  const page = words.parentNode.closest('.page');
+  const edge = page.getBoundingClientRect();
+  if (![...range.getClientRects()].every((line) => isIn(line, edge))) return 'the sentence “' + words.data.slice(0, end) + '” isn’t seen whole';
+  const table = page.querySelector('.live');
+  return table && isIn(table.getBoundingClientRect(), edge) ? '' : 'the table on the page isn’t seen whole';
 })()`;
 
 /** Where the two windows and every market in the table stand. Runs in the page. */
@@ -32,7 +35,8 @@ export const PLACES = `[...document.querySelectorAll('.win, .win.sheets .tr')].m
 
 /**
  * The names beside the cursors on the page: each must be seen whole, and lie on nobody's words. Runs in the page. A name may touch
- * the line it belongs to by a px or two. @returns what is wrong
+ * the line it belongs to by a px or two. On a narrow page only the first letter of “Aiko” is drawn, though all of it is in the text.
+ * @returns what is wrong
  */
 export const NAMES = `(() => {
   const page = document.querySelector('.win.document .page');
