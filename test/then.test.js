@@ -4,6 +4,8 @@ import { kelvin } from '../src/store/kelvin.js';
 import { here } from '../src/store/lines.js';
 import { MemoryStore } from '../src/store/memory.js';
 import { Place } from '../src/store/place.js';
+import { Company } from './help/company.js';
+import { until } from './help/lent.js';
 import { breath } from './help/pages.js';
 import { begin, open } from './stand-in/browser.js';
 import { Pen } from './stand-in/pen.js';
@@ -11,8 +13,12 @@ import { Pen } from './stand-in/pen.js';
 /** Take the clock, and draw the whole desk back. Looking changes nothing, and letting go is now. */
 
 /** A desk where the start is known, and a hand on its clock. */
-async function sit(place = new Place({ docs: kelvin() }), id = 'you', name = 'You') {
-  const { browser: b, opened } = begin({ address: '#write' }, async () => ({ store: Object.assign(new MemoryStore({ line: here(place), me: { id, name } }), { began: kelvin() }) }));
+async function sit(place = new Place({ docs: kelvin() }), id = 'you', name = 'You', company = null) {
+  const me = { id, name };
+  const { browser: b, opened } = begin({ address: '#write' }, async () => ({
+    store: Object.assign(new MemoryStore({ line: here(place), me, ...(company && { faces: company.join(me) }) }), { began: kelvin() }),
+    others: Boolean(company),
+  }));
   await opened;
   for (const file of ['markets', 'files']) b.desk.open(file);
   const hand = (type, px = 0) => b.fire(b.one('.clock'), type, { clientX: 1500 - px, buttons: type === 'pointerup' ? 0 : 1 });
@@ -168,6 +174,24 @@ test('nobody is there in the past, and a page that wasn’t made yet says so', a
   b.pull(48);
   assert.equal(b.was(id).querySelector('.app').textContent, 'Not made yet');
   assert.equal(b.one('.then').innerHTML.includes(title), false, 'and nothing tells of it');
+});
+
+test('where others can be, a page goes back too, and the one who is on it now has no cursor there', async () => {
+  const company = new Company();
+  const nora = await sit(undefined, 'nora', 'Nora Lind', company);
+  const mateo = await sit(nora.place, 'mateo', 'Mateo Cruz', company);
+  const before = says((file) => nora.win(file));
+  await save(nora, 7000);
+  mateo.desk.open('launch'); // where somebody is, is told of the window in front
+  mateo.settle();
+  mateo.pen.at('Nora recommends', 20);
+  const cursor = () => nora.win('launch').querySelector('.others .car');
+  await until(nora, () => (mateo.frame(), cursor()), 'she sees where he is');
+  nora.draw(39);
+  assert.deepEqual(says(nora.was), before);
+  assert.equal(nora.all('.then .others, .then .car').length, 0);
+  nora.letGo();
+  assert.ok(!nora.isPast() && cursor(), 'and now he is there again');
 });
 
 test('without a past that is proved, and where the start isn’t known, the clock is a clock', async () => {

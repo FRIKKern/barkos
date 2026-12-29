@@ -17,7 +17,8 @@ export class PageThen extends Page {
     this.renew();
     for (const { id, kind, from, ...base } of paper.look()) paper.add({ ...paper.paras.get(id), id, kind, from, text: base.text, gone: base.gone, place: base.place, base });
     const still = { hand: { standing: () => new Map(), elementOf: () => null }, choices: new Map(), renew() {}, reshape() {} };
-    this.face = new Face(/** @type {any} */ ({ host, column, paper, blocks, ...still, sentence: (name, text) => this.sentence(name, text) }));
+    const alone = { ...host, here: { ...host.here, areOthers: false } }; // where others can be, nobody has a cursor here either
+    this.face = new Face(/** @type {any} */ ({ host: alone, column, paper, blocks, ...still, sentence: (name, text) => this.sentence(name, text) }));
     this.face.show();
   }
 

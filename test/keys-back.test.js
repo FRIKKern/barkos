@@ -70,6 +70,14 @@ for (const [way, leave] of Object.entries(everyWay)) {
       assert.equal(b.one('.tr.on').dataset.market, 'DK');
     });
 
+  test(`${way}: when no window is left, nobody has the keys`, async () => {
+    const b = await open();
+    rows(b).focus();
+    through(b, leave, () => [...b.desk.windows.list].forEach(({ id }) => b.desk.windows.close(id)));
+    assert.equal(b.desk.windows.front(), undefined);
+    assert.ok(isNobodys(b));
+  });
+
   test(`${way}: if nobody had the keys, nobody has them, and search lets go of them at once`, async () => {
     const b = await open();
     active(b).blur();
@@ -89,6 +97,19 @@ for (const [way, leave] of Object.entries(everyWay)) {
     assert.equal(b.pen.text(b.pen.para('recommends')), `${was.slice(0, 4)}s${was.slice(4)}`);
   });
 }
+
+test('Enter on an answer: what it opens has the keys, and not whoever had them', async () => {
+  const b = await open();
+  b.desk.open('tasks');
+  b.settle();
+  b.win('tasks').querySelector('.app button').focus();
+  b.ask('norw');
+  b.run(200);
+  b.press('Enter');
+  assert.equal(b.desk.windows.front().id, 'markets');
+  assert.ok(active(b) === rows(b));
+  assert.equal(b.one('.tr.on').dataset.market, 'NO');
+});
 
 /** Nora has written on the page, and the table lies over it with the keys. */
 async function overThePage() {
