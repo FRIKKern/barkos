@@ -68,7 +68,7 @@ test('undo in the password doesn’t take letters from the email, and never give
   b.press('Enter');
   await until(b, () => /do not go together/.test(b.gate().querySelector('.why').textContent), 'it says what is wrong');
   undo();
-  assert.deepEqual([email.value, password.value], ['nora@kelvin.example', '']);
+  assert.deepEqual([email.value, password.value, b.field('password').value], ['nora@kelvin.example', '', '']);
 });
 
 test('a password can be seen while it is written, and is hidden again when it is sent', async () => {

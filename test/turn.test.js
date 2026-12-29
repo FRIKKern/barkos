@@ -42,6 +42,22 @@ for (const [from, to] of [[upright, across], [across, upright]]) {
   });
 }
 
+test('turned while search is open, it asks in words there is room for, and what is written stays', async () => {
+  const b = await open('#desk', { size: across, touch: true });
+  b.ask('Ital');
+  const field = b.one('.cmd input');
+  const hints = [upright, across].map((size) => (resize(b, size), field.getAttribute('placeholder')));
+  assert.deepEqual(hints, ['Find a file or a person', 'Find a file, a person or something to do']);
+  assert.ok(b.one('.cmd input') === field && b.document.activeElement === field && field.value === 'Ital');
+});
+
+test('and while it asks for a person, it still does', async () => {
+  const b = await open();
+  b.click(b.button(/^Share$/, '[data-file="markets"] button'));
+  resize(b, upright);
+  assert.equal(b.one('.cmd input').getAttribute('placeholder'), 'Name a person');
+});
+
 test('at 360 px the table still has room for the status after a turn', async () => {
   const b = await open('#desk', { size: { w: 780, h: 360 }, touch: true });
   resize(b, { w: 360, h: 780 });

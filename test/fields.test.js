@@ -243,7 +243,7 @@ test('with nobody in a field, no key for undo changes what is in one', async () 
       for (const again of [false, false, true]) {
         go();
         b.press(again ? 'Z' : 'z', { metaKey: true, shiftKey: again });
-        assert.deepEqual([email.value, password.value], ['nora@kelvin.example', ''], `${where}, ${when}`);
+        assert.deepEqual([email.value, password.value, b.field('password').value], ['nora@kelvin.example', '', ''], `${where}, ${when}`);
       }
     }
   };
