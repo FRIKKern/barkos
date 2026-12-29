@@ -172,8 +172,8 @@ const tasks = mark(({ gap, front, rear, round, swell, lean, inner, tick, wide, s
 });
 
 /**
- * A compass: a ring and one plump needle, parted once. The parting lies off the middle, or it would be the bar of a sign
- * that says no. Drawn upright and turned. `blunt` is how blunt the needle's tips are, and `full` how full its sides.
+ * A compass: a ring and one plump needle, parted once. The parting lies off the middle, so it is less like the bar of a sign
+ * that says no. It is still a little like one, most of all in the dark. Drawn upright and turned. `blunt` is how blunt the needle's tips are, and `full` how full its sides.
  */
 const scout = mark(({ gap, ring, bore, wide, blunt, full, inner, parting }) => {
   const long = bore - gap;
