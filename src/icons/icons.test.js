@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
 import { pictures } from '../../tools/icons/draw.js';
 import { apps } from '../apps/index.js';
 import { picture } from '../desk/dock.js';
@@ -9,22 +8,25 @@ import { icon, icons } from './ui.js';
 
 const here = new URL('./dock/', import.meta.url);
 const files = readdirSync(here).sort();
-const read = (file) => readFileSync(fileURLToPath(new URL(file, here)), 'utf8');
+// as they are drawn now, and the third test says that the files are the same
+const drawn = pictures();
+const read = (file) => drawn[`src/icons/dock/${file}`];
 
-/** Every point one of the two drawings goes through or bends towards, path by path. */
+/** The paths of one of the two drawings, each a row of closed shapes, and each shape as points along its curves. */
 function outlines(file, size) {
   const [, drawing] = new RegExp(`<g class="${size}">(.*?)</g>`).exec(read(file));
-  return [...drawing.matchAll(/ d="([^"]+)"/g)].map(([, path]) => {
-    const points = [];
-    let at = [0, 0];
-    for (const [, letter, numbers] of path.matchAll(/([Mlc])([^Mlcz]+)/g)) {
-      const flat = numbers.match(/-?(?:\d+\.?\d*|\.\d+)/g).map(Number);
-      const from = letter === 'M' ? [0, 0] : at;
-      for (let i = 0; i < flat.length; i += 2) points.push([from[0] + flat[i], from[1] + flat[i + 1]]);
-      at = points.at(-1);
-    }
-    return points;
-  });
+  return [...drawing.matchAll(/<path (?:fill|opacity)="([^"]+)" d="([^"]+)"/g)].map(([, paint, path]) => ({ paint, shapes: path.split('z').filter(Boolean).map(along) }));
+}
+function along(path) {
+  const points = [];
+  for (const [, letter, numbers] of path.matchAll(/([Mlc])([^Mlc]+)/g)) {
+    const flat = numbers.match(/-?(?:\d+\.?\d*|\.\d+)/g).map(Number);
+    const from = points.at(-1) ?? [0, 0];
+    const [a, b, c] = [0, 2, 4].map((i) => [from[0] + flat[i], from[1] + flat[i + 1]]);
+    if (letter !== 'c') points.push(a);
+    else for (let t = 1 / 32; t <= 1; t += 1 / 32) points.push([0, 1].map((i) => (1 - t) ** 3 * from[i] + 3 * (1 - t) ** 2 * t * a[i] + 3 * (1 - t) * t * t * b[i] + t ** 3 * c[i]));
+  }
+  return points;
 }
 const reach = (points) => [0, 1].flatMap((side) => [Math.min, Math.max].map((most) => Number(most(...points.map((point) => point[side])).toFixed(2))));
 
@@ -43,9 +45,9 @@ test('a small icon that does not exist is an error, not an empty button', () => 
 });
 
 test('the Dock icons are the ones the drawings make, in light and dark, and none is left over', () => {
-  const drawn = Object.entries(pictures()).filter(([file]) => file.startsWith('src/icons/dock/'));
-  assert.deepEqual(files, drawn.map(([file]) => file.replace('src/icons/dock/', '')).sort());
-  for (const [file, text] of Object.entries(pictures())) {
+  const names = Object.keys(drawn).filter((file) => file.startsWith('src/icons/dock/'));
+  assert.deepEqual(files, names.map((file) => file.replace('src/icons/dock/', '')).sort());
+  for (const [file, text] of Object.entries(drawn)) {
     assert.ok(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8') === text, `${file} is not as it is drawn: node tools/icons/draw.js`);
   }
 });
@@ -62,13 +64,46 @@ for (const [at, size, pixel] of [[48, 'big', 1], [24, 'small', 2]]) {
   test(`at ${at} px every Dock icon stands on whole pixels, and nothing is cut off at the side`, () => {
     assert.ok(files.length > 0, 'there are icons to look at');
     for (const file of files) {
-      const [shadow, edge, face, ...mark] = outlines(file, size);
+      const [shadow, edge, face, ...mark] = outlines(file, size).map(({ shapes }) => shapes.flat());
       for (const side of [...reach(edge), ...reach(face)]) assert.equal(side % pixel, 0, `${file} has a soft edge at ${side}`);
       assert.ok(mark.length > 0, `${file} has a mark`);
       for (const side of reach([shadow, edge, face, ...mark].flat())) assert.ok(side > 0 && side < 48, `${file} reaches ${side} of 48`);
     }
-    const table = outlines('sheets-light.svg', size)[3];
-    for (const [i, name] of ['left', 'right', 'top', 'foot'].entries()) assert.equal(reach(table)[i] % pixel, 0, `the table is soft at its ${name}`);
+    // its sides swell a little, so each one touches its pixel at the middle and lies a hair inside it elsewhere
+    const table = reach(outlines('sheets-light.svg', size)[3].shapes.flat());
+    for (const [i, name] of ['left', 'right', 'top', 'foot'].entries()) {
+      assert.ok(Math.abs(table[i] / pixel - Math.round(table[i] / pixel)) < 0.05, `the table is soft at its ${name}: ${table[i]}`);
+    }
+  });
+}
+
+/** How far it is from a point to an outline. */
+const away = ([x, y], outline) => Math.min(...outline.map(([ax, ay], i) => {
+  const [bx, by] = outline[(i + 1) % outline.length];
+  const [dx, dy] = [bx - ax, by - ay];
+  const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - ax - t * dx, y - ay - t * dy);
+}));
+
+for (const [at, size, pixel, air] of [[48, 'big', 1, 2], [24, 'small', 2, 1.8]]) {
+  test(`at ${at} px there is ${air} px of air between the parts of every mark, all along where they meet`, () => {
+    // the parts are the last ink: what lies under an opening is one piece, like the ring of the compass
+    const parted = files.map((file) => ({ file, parts: outlines(file, size).filter(({ paint }) => /^#/.test(paint)).at(-1).shapes })).filter(({ parts }) => parts.length > 1);
+    assert.equal(parted.length, files.length - 2, 'every mark but the wheel has parts');
+    for (const { file, parts } of parted) {
+      let [even, wider] = [0, 0];
+      for (const [i, part] of parts.entries()) {
+        const widths = part.map((point) => Math.min(...parts.filter((other) => other !== part).map((other) => away(point, other))) / pixel);
+        const least = Math.min(...widths);
+        assert.ok(Math.abs(least - air) < 0.05, `${file}: part ${i + 1} comes ${least.toFixed(2)} px from the next`);
+        for (const [k, width] of widths.entries()) {
+          const step = k ? Math.hypot(part[k][0] - part[k - 1][0], part[k][1] - part[k - 1][1]) : 0;
+          if (width < air + 0.1) even += step;
+          else if (width < air + 0.8) wider += step;
+        }
+      }
+      assert.ok(even > wider, `${file}: the air is even for ${even.toFixed(1)} px, and opens up for ${wider.toFixed(1)}`);
+    }
   });
 }
 

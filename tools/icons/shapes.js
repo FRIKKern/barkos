@@ -30,7 +30,8 @@ function long(curve) {
   return points.slice(1).reduce((sum, point, i) => sum + far(points[i], point), 0);
 }
 
-const turned = (side) => side.map((curve) => [...curve].reverse()).reverse();
+/** The same side, walked the other way. @param {Curve[]} side @returns {Curve[]} */
+export const back = (side) => side.map((curve) => [...curve].reverse()).reverse();
 
 /** What is left of a side when `much` is taken off its beginning. @param {Curve[]} side @returns {Curve[]} */
 function shorter([first, ...rest], much) {
@@ -50,7 +51,7 @@ function way([[from, ...on]]) {
   const to = on.find((point) => far(from, point) > TINY);
   return to ? between([0, 0], [to[0] - from[0], to[1] - from[1]], 1 / far(from, to)) : [1, 0];
 }
-const wayOut = (side) => way(turned(side)).map((v) => -v);
+const wayOut = (side) => way(back(side)).map((v) => -v);
 
 /** Curves end to end, each beginning where the last one ended. @param {...Point} points */
 export const side = (...points) =>
@@ -71,7 +72,7 @@ export function shape(sides, radii) {
   const reach = bends.map((bend, i) => radii[i] * Math.tan(bend / 2));
   const room = (i) => (sides[i].reduce((sum, curve) => sum + long(curve), 0) * 0.98) / (reach[i] + reach[last(i)] || TINY);
   const taken = reach.map((much, i) => much * Math.min(1.35, room(i), room(next(i))));
-  const kept = sides.map((one, i) => turned(shorter(turned(shorter(one, taken[last(i)])), taken[i])));
+  const kept = sides.map((one, i) => back(shorter(back(shorter(one, taken[last(i)])), taken[i])));
   return kept.flatMap((one, i) => (radii[i] ? [...one, corner(one, kept[next(i)], bends[i], radii[i], taken[i] / (reach[i] || 1))] : one));
 }
 
@@ -85,26 +86,99 @@ function corner(one, next, bend, radius, early) {
   return [from, [from[0] + out[0] * handle, from[1] + out[1] * handle], [to[0] - into[0] * handle, to[1] - into[1] * handle], to];
 }
 
-/** A shape from SVG's own words: M, L and C with full numbers, and Z. @param {string} words @returns {Shape} */
-export function outline(words) {
-  /** @type {Shape} */
-  const curves = [];
-  let at;
-  for (const [, letter, numbers] of words.matchAll(/([MLC])([^MLCZ]+)/g)) {
-    const flat = numbers.match(/-?[\d.]+/g).map(Number);
-    const points = Array.from({ length: flat.length / 2 }, (_, i) => /** @type {Point} */ ([flat[i * 2], flat[i * 2 + 1]]));
-    if (letter !== 'M') curves.push([at, ...points]);
-    at = points.at(-1);
-  }
-  return curves;
+/** From a to b, swelling `much` to the left of the way at the middle: outwards, in a shape drawn clockwise. */
+export function bow(a, b, much) {
+  const lean = (much * 4) / 3 / far(a, b);
+  const handle = (t) => between([a[0] + (b[1] - a[1]) * lean, a[1] - (b[0] - a[0]) * lean], [b[0] + (b[1] - a[1]) * lean, b[1] - (b[0] - a[0]) * lean], t);
+  return side(a, handle(1 / 3), handle(2 / 3), b);
 }
 
-/** Four quarters, near enough to a circle that no screen can tell. @returns {Shape} */
-export function disc(x, y, r) {
-  const h = r * 0.5523;
-  const quarter = [[r, 0], [r, h], [h, r], [0, r]];
-  return [0, 90, 180, 270].map((angle) => quarter.map((point) => turn(angle)(point)).map(([a, b]) => [x + a, y + b]));
+/** The side as it lies `much` to the right of itself, or to the left when `much` is below 0. @param {Curve[]} one @returns {Curve[]} */
+export const beside = (one, much) => one.flatMap((curve) => (curve.length === 2 ? [curve] : part(curve, 0.5))).map((curve) => {
+  const [out, into] = [way([curve]), wayOut([curve])];
+  const [from, to] = [[curve[0], out], [curve.at(-1), into]].map(([[x, y], [a, b]]) => /** @type {Point} */ ([x - b * much, y + a * much]));
+  if (curve.length === 2) return [from, to];
+  const [first, last] = [far(curve[0], curve[1]), far(curve[2], curve[3])].map((handle) => (handle * far(from, to)) / far(curve[0], curve[3]));
+  return [from, [from[0] + out[0] * first, from[1] + out[1] * first], [to[0] - into[0] * last, to[1] - into[1] * last], to];
+});
+
+/** The side with a straight piece more at its beginning and at its end. @param {Curve[]} one @returns {Curve[]} */
+export function longer(one, before, after) {
+  const [from, to] = [one[0][0], one.at(-1).at(-1)];
+  const [out, into] = [way(one), wayOut(one)];
+  const head = [[from[0] - out[0] * before, from[1] - out[1] * before], from];
+  const tail = [to, [to[0] + into[0] * after, to[1] + into[1] * after]];
+  return [...(before ? [head] : []), ...one, ...(after ? [tail] : [])];
 }
+
+/** How far along each of two curves they first meet. Both are halved until what is left of them is a point. */
+function meeting(one, other, halvings = 40) {
+  const apart = [0, 1].some((i) => {
+    const [a, b] = [one, other].map((curve) => curve.map((point) => point[i]));
+    return Math.max(...a) < Math.min(...b) || Math.max(...b) < Math.min(...a);
+  });
+  if (apart) return null;
+  if (!halvings) return [0, 0];
+  const [halves, others] = [part(one, 0.5), part(other, 0.5)];
+  for (const i of [0, 1]) {
+    for (const j of [0, 1]) {
+      const found = meeting(halves[i], others[j], halvings - 1);
+      if (found) return [(i + found[0]) / 2, (j + found[1]) / 2];
+    }
+  }
+  return null;
+}
+
+/** Two sides, each parted where the first one meets the other: [[before, after], [before, after]]. @param {Curve[]} one @param {Curve[]} other */
+export function cut(one, other) {
+  for (const [i, a] of one.entries()) {
+    for (const [j, b] of other.entries()) {
+      const found = meeting(a, b);
+      if (!found) continue;
+      return [[one, i, found[0]], [other, j, found[1]]].map(([all, at, t]) => {
+        const [head, tail] = part(all[at], t);
+        return [[...all.slice(0, at), head], [tail, ...all.slice(at + 1)]];
+      });
+    }
+  }
+  throw new Error('these two sides never meet');
+}
+
+/** What lies between two sides that meet twice: along the first one, and back along the other. */
+export function loop(one, other) {
+  const [[, there], [home]] = cut(one, back(other));
+  const [[, last], [first]] = cut(home, there);
+  return [first, last];
+}
+
+/** Part of a circle, from one angle to another in radians. @returns {Curve[]} */
+export function arc(x, y, r, from, to) {
+  const pieces = Math.ceil(Math.abs(to - from) / (Math.PI / 2) - TINY);
+  const step = (to - from) / pieces;
+  const handle = (4 / 3) * Math.tan(step / 4);
+  return Array.from({ length: pieces }, (_, i) => {
+    const [a, b] = [from + i * step, from + (i + 1) * step].map((angle) => [Math.cos(angle), Math.sin(angle)]);
+    const points = [a, [a[0] - a[1] * handle, a[1] + a[0] * handle], [b[0] + b[1] * handle, b[1] - b[0] * handle], b];
+    return points.map(([c, s]) => /** @type {Point} */ ([x + c * r, y + s * r]));
+  });
+}
+
+/**
+ * Two sides with a true round corner between them, turning right. `shape` begins its corners early and needs room for it;
+ * this is for a piece so small that there is none.
+ */
+export function rounded(one, next, r) {
+  const [[before], [, after]] = cut(beside(one, r), beside(next, r));
+  const [x, y] = after[0][0];
+  const [from, to] = [wayOut(before), way(after)].map(([a, b]) => Math.atan2(-a, b));
+  const spoke = (angle) => side([x, y], [x + Math.cos(angle) * r * 1.01, y + Math.sin(angle) * r * 1.01]);
+  const [[kept]] = cut(one, spoke(from));
+  const [[, rest]] = cut(next, spoke(to));
+  return [...kept, ...arc(x, y, r, from, to < from ? to + 2 * Math.PI : to), ...rest];
+}
+
+/** @returns {Shape} */
+export const disc = (x, y, r) => arc(x, y, r, 0, 2 * Math.PI);
 
 /** @param {number} degrees @returns {(point: Point) => Point} clockwise, round [0, 0] */
 export function turn(degrees) {

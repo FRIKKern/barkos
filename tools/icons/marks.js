@@ -1,234 +1,231 @@
 /**
- * The marks themselves, each drawn twice.
+ * The marks themselves, each drawn once with two sets of numbers.
  *
- * `big` is for 48 px and upwards. Its frame is 84 units and becomes 23 px, with [0, 0] in the middle.
- * `small` is for 24 px, where a scaled mark would go soft. One unit is one pixel, and its edges and gaps are on whole pixels.
+ * The frame is 84 units with [0, 0] in the middle. `big` is for 48 px and upwards, where the frame is 23 px. `small` is for
+ * 24 px, where it is 14 px and a scaled mark would close up.
+ *
+ * Between two parts of a mark there is always the same air. Where they meet, one edge is drawn and the other is laid exactly
+ * one gap beside it, so the channel can't drift. A corner is round outside the mark and small where it meets a channel.
  *
  * A drawing is a pile of layers. Ink is the mark, and an opening shows the tile through it.
  * Every mark is one colour. A second one would say that something is alive in there, and the Dock doesn't know that.
  */
-import { disc, moved, shape, side, outline, turn } from './shapes.js';
+import { arc, back, beside, bow, cut, disc, longer, loop, moved, rounded, shape, side, turn } from './shapes.js';
+
+/** Units to a pixel, and the air between two parts in pixels. This is the only place it is set. */
+const SIZES = { big: { pixel: 84 / 23, air: 2 }, small: { pixel: 84 / 14, air: 1.8 } };
 
 const ink = (...shapes) => ({ paint: 'ink', shapes });
 const opening = (...shapes) => ({ paint: 'face', shapes });
-const shift = (x, y) => ([a, b]) => [a + x, b + y];
-const grow = (x, y = x) => ([a, b]) => [a * x, b * y];
-const inkMoved = (moves, ...shapes) => ink(...shapes.map((one) => moved(one, ...moves)));
-
-/** An open folder: the front leans out over the edge. The gap is widest at the fold and closes toward the hand that opens it. */
-const files = {
-  big: [
-    ink(
-      outline('M-42 -20.4C-42 -33 -36.5 -38.35 -25 -38.35L-19 -38.35C-6 -38.35 -6 -28 7 -28L17 -28C29 -28 34.3 -23.8 35.3 -14.2C21 -15.6 8 -16.2 -4 -16C-20 -15.7 -28.4 -10.4 -32.4 3L-39.4 27.4C-41.3 24.5 -42 21 -42 16.5Z'),
-      shape([
-        side([-24, 38.35], [-34, 38.35]),
-        side([-34, 38.35], [-21.5, -5.4]),
-        side([-21.5, -5.4], [-4, -6.4], [18, -6.8], [45, -6.2]),
-        side([45, -6.2], [31.2, 38.35]),
-        side([31.2, 38.35], [-24, 38.35]),
-      ], [13, 12, 14, 17, 0]),
-    ),
-  ],
-  small: [
-    ink(
-      outline('M-7 -4.4C-7 -6.2 -6.1 -7 -4.5 -7L-3.4 -7C-1.4 -7 -1.4 -5.4 .6 -5.4L3.2 -5.4C5 -5.4 5.8 -4.6 5.9 -2.7L-1.5 -2.7C-4 -2.7 -5 -1.7 -5.6 .2L-6.7 3.9C-6.9 3.5 -7 2.9 -7 2.3Z'),
-      outline('M-4.2 .8C-3.7 -.6 -2.9 -1 -1.4 -1L5.2 -1C7 -1 7.5 -.1 7 1.3L6 4C5.4 5.5 4.6 6 3 6L-3.6 6C-5.4 6 -6 5.2 -5.5 3.7Z'),
-    ),
-  ],
-};
-
-/** A tall page. Its spine draws in a little at the waist and its foot settles; the fore edge and the foot answer with a smaller bend. */
-const agility = {
-  big: [
-    inkMoved([grow(1.028, 1), shift(0.77, 0)],
-      shape([
-        side([-34.6, 42], [-31, 16], [-30.8, -14], [-32.8, -42]),
-        side([-32.8, -42], [-0.6, -42]),
-        side([-0.6, -42], [-2.6, -10], [4.4, 3.4], [33, 2.4]),
-        side([33, 2.4], [32.2, 16], [32.4, 30], [33.4, 42]),
-        side([33.4, 42], [12, 40.6], [-14, 40.8], [-34.6, 42]),
-      ], [13, 2, 2.5, 16, 10]),
-      shape([side([8.4, -42], [6.4, -13.5], [9.8, -5.8], [33, -6.8]), side([33, -6.8], [30.5, -20.5], [21.5, -33.5], [8.4, -42])], [2.6, 2.6]),
-    ),
-  ],
-  small: [
-    ink(
-      shape([
-        side([-5.35, 7], [-4.9, 2], [-4.9, -3], [-5, -7]),
-        side([-5, -7], [0, -7]),
-        side([0, -7], [-0.2, -2], [0.9, 0], [6, 0.1]),
-        side([6, 0.1], [6, 7]),
-        side([6, 7], [-5.35, 7]),
-      ], [1.6, 0.3, 0.4, 2, 1.6]),
-      shape([side([2, -7], [1.7, -2.6], [2.4, -1.8], [6, -1.9]), side([6, -1.9], [5.5, -3.9], [4.2, -5.9], [2, -7])], [0.3, 0.3]),
-    ),
-  ],
-};
+const start = (one) => one[0][0];
+const end = (one) => one.at(-1).at(-1);
 
 /**
- * A table in five pieces: a header over two rows of two. The last one is rounder, like the outer corners.
- * All in whole and half pixels from the middle, so every edge is sharp and every channel is as wide as the next.
- *
- * @param {number[]} columns @param {number[]} rows @param {{ inner: number, top: number, foot: number }} round
+ * A mark at both sizes. `small` holds only the numbers that differ. `fit` is the last touch on its size, and the air is
+ * counted so that it is right after it.
  */
-function table([left, before, after, right], [top, under, second, half, third, foot], round) {
-  const cell = (l, t, r, b, corners) => shape([side([l, t], [r, t]), side([r, t], [r, b]), side([r, b], [l, b]), side([l, b], [l, t])], corners);
-  const { inner } = round;
-  const even = [inner, inner, inner, inner];
-  return ink(
-    cell(left, top, right, under, [round.top, inner, inner, round.top]),
-    cell(left, second, before, half, even),
-    cell(after, second, right, half, even),
-    cell(left, third, before, foot, [inner, inner, round.foot, inner]),
-    cell(after, third, right, foot, [inner, round.top, inner, inner]),
-  );
+function mark(draw, big, small) {
+  const at = (size, numbers) => {
+    const { fit = 1, ...rest } = numbers;
+    const { pixel, air } = SIZES[size];
+    const layers = draw({ gap: (air * pixel) / fit, ...rest });
+    return layers.map(({ paint, shapes }) => ({ paint, shapes: shapes.map((one) => moved(one, ([x, y]) => [x * fit, y * fit])) }));
+  };
+  return { big: at('big', big), small: at('small', { ...big, ...small }) };
 }
-const frame = (px) => (px * 84) / 23;
-const sheets = {
-  big: [table([-11.5, -2.5, 0.5, 11.5].map(frame), [-11.5, -6.5, -3.5, 2.5, 5.5, 11.5].map(frame), { inner: 3, top: 11, foot: 10 })],
-  small: [table([-7, -1, 1, 7], [-7, -4, -2, 1, 3, 7], { inner: 0.4, top: 2, foot: 1.8 })],
-};
 
-/** The sun stands clear of both dunes. The far one leans out as it falls, and the near one keeps its weight to the end. */
-const pictures = {
-  big: [
-    ink(
-      outline('M-42 10C-42 1 -36.4 -2.6 -28.4 .4C-8 8 11 22.6 36.4 26.6C41.6 27.4 43.4 29.6 42.6 33C41.6 37 38.6 38.2 33.6 38.4C14 39.2 -8 38.4 -27 38.4C-37.4 38.4 -42 34 -42 25Z'),
-      outline('M-11.6 -.6C5.4 -7.6 7.6 -29.8 21.8 -36.4C31.4 -40.8 38 -34.6 39.8 -24.6C41.6 -14.4 43.4 -3 43 9.4C42.7 17.6 40.4 20.2 35.4 18.9C18.6 14.6 4 8.6 -11.4 2.4C-13.4 1.6 -13.4 .1 -11.6 -.6Z'),
-      disc(-20.6, -23.6, 13.3),
-    ),
-  ],
-  small: [
-    inkMoved([shift(0, 0.6)],
-      outline('M-7 1.6C-7 .1 -6.1 -.5 -4.7 0C-1.3 1.3 2 3.8 6 4.3C6.8 4.4 7.2 4.7 7.1 5.2C6.9 6 6.3 6.4 5.4 6.4L-4.5 6.4C-6.2 6.4 -7 5.7 -7 4.2Z'),
-      outline('M-1.7 -.3C1 -1.4 1.3 -5 3.7 -6.1C5.2 -6.8 6.1 -5.8 6.3 -4.2C6.5 -2.4 7.4 -.8 7.1 1.4C7 2.6 6.7 3 5.9 2.8C3.1 2.2 .8 1.2 -1.7 .3C-2 .2 -2 -.2 -1.7 -.3Z'),
-      disc(-3.5, -4.3, 2.4),
-    ),
-  ],
-};
+/** An open folder: the front leans out over the edge, and what is behind it follows it all the way round the corner. */
+const files = mark(({ gap, rear, front, round, inner }) => {
+  const flap = shape(front, round);
+  const [behind, edge] = loop(side(...rear), longer(beside(flap.slice(0, 4), -gap), 8, 8));
+  return [ink(shape([behind, edge], inner), flap)];
+}, {
+  rear: [[-38.4, 35], [-40.6, 29], [-42.8, 14], [-42.8, -8], [-42.8, -31], [-38, -39], [-25, -39.2], [-23, -39.3], [-21, -39.3], [-19, -39],
+    [-7, -37.6], [-6, -28.8], [7, -28.8], [11, -29], [14, -29], [18, -28.7], [30, -28], [36, -23.6], [36.8, -9]],
+  front: [bow([-34.6, 38.4], [-21.6, -5.8], 0.7), side([-21.6, -5.8], [-4, -7.2], [20, -7.4], [45.4, -6]), bow([45.4, -6], [31.6, 38.4], 1.3), bow([31.6, 38.4], [-34.6, 38.4], 1)],
+  round: [13.5, 14, 17, 8],
+  inner: [4.2, 5.4],
+  fit: 0.985,
+}, {
+  rear: [[-39, 33], [-41, 27], [-42, 16], [-42, 2], [-42, -14], [-42, -22], [-42, -26.4], [-42, -37.2], [-36.6, -42], [-27, -42], [-24, -42], [-22, -42], [-20.4, -42],
+    [-8.4, -42], [-8.4, -32.4], [3.6, -32.4], [9, -32.4], [14, -32.4], [19.2, -32.4], [30, -32.4], [35.4, -27.6], [35.4, -10]],
+  front: [bow([-36, 36], [-23.5, -6], 0.5), side([-23.5, -6], [45, -6]), bow([45, -6], [33, 36], 0.8), side([33, 36], [-36, 36])],
+  round: [12, 13, 15, 9],
+  inner: [3, 2],
+  fit: 1,
+});
 
-/** A loaded brush. The handle thins toward its end; the head swells wider than the handle, then gathers to a wet point. */
-const paint = {
-  big: [
-    ink(
-      outline('M37 -44.6C46.4 -46 49 -37.4 44.2 -28.6C36.2 -14 28.4 -1.6 18.2 10.6C6 7.6 -5.8 -3.8 -10.2 -16C1.6 -27.2 13.8 -35.8 27.6 -42C31 -43.6 34 -44.2 37 -44.6Z'),
-      outline('M-16 -11.6C-10.4 3.4 -.6 13.8 14 18.2C19.4 31.4 11 42.2 -5.6 43.8C-19.6 45.2 -31.6 42.6 -45.6 44.2C-47.2 44.4 -47.8 42.8 -46.8 41.4C-39.4 31 -42.8 19.4 -39.4 7.6C-35.6 -5.4 -27.6 -12 -16 -11.6Z'),
-    ),
-  ],
-  small: [
-    ink(
-      outline('M6 -7.1C7.6 -7.3 7.9 -6 7.2 -4.6C5.9 -2.2 4.6 -.2 3 1.6C1 1.1 -.9 -.7 -1.6 -2.7C.4 -4.6 2.4 -5.9 4.6 -6.8C5.1 -7 5.6 -7.1 6 -7.1Z'),
-      outline('M-2.9 -1.9C-1.9 .7 -.3 2.4 2.3 3.2C3.1 5.4 1.8 7 -.9 7L-7.2 7C-7.7 7 -7.8 6.7 -7.5 6.3C-6.3 4.8 -6.9 3 -6.3 1.1C-5.7 -1 -4.6 -2 -2.9 -1.9Z'),
-    ),
-  ],
-};
-
-/** One check in one stroke: a short way down, a long way up, swelling through the turn. Then a full stop on the same line: done. */
-const check = outline('M-49 -3.4C-45.4 -11 -37 -13.6 -29.6 -8.4C-23.4 -4 -18.8 1.2 -15.4 7.4C-5.4 -13.4 10.4 -31.6 30.2 -45.4C39.2 -51.2 48 -44.8 44.6 -34.8C36.4 -10.8 22.6 13.6 6.6 33.6C-1.4 43.6 -15.8 42.6 -22.4 31.4C-28.2 21.4 -35.6 13.6 -45 7C-49.4 3.8 -51 .8 -49 -3.4Z');
-const tasks = {
-  big: [ink(check, disc(36, 27.6, 14))],
-  small: [inkMoved([grow(1 / 6)], moved(check, shift(-2.5, -0.5)), disc(36, 30, 13.1))],
-};
-
-/** An open bin: the rim and the underside of the lid are one curve, so the lid would close. */
-const bin = {
-  big: [
-    ink(
-      shape([
-        side([-32, -13.4], [-15, -17.4], [15, -17.4], [32, -13.4]),
-        side([32, -13.4], [26, 42.8]),
-        side([26, 42.8], [-26, 42.8]),
-        side([-26, 42.8], [-32, -13.4]),
-      ], [2.8, 12.5, 12.5, 2.8]),
-      moved(shape([
-        side([0, 0], [18.2, -4], [54.8, -4], [73, 0]),
-        side([73, 0], [73, -9.4], [57, -17.4], [36.5, -17.4], [16, -17.4], [0, -9.4], [0, 0]),
-      ], [3.4, 3.4]), turn(-13.5), shift(-35, -17.4)),
-    ),
-  ],
-  small: [
-    ink(
-      shape([
-        side([-5.9, -1.8], [-2.7, -2.2], [2.7, -2.2], [5.9, -1.8]),
-        side([5.9, -1.8], [4.8, 7]),
-        side([4.8, 7], [-4.8, 7]),
-        side([-4.8, 7], [-5.9, -1.8]),
-      ], [0.4, 2.2, 2.2, 0.4]),
-      moved(shape([
-        side([0, 0], [3.2, -0.3], [10.2, -0.3], [13.4, 0]),
-        side([13.4, 0], [13.4, -1.6], [10.4, -2.8], [6.7, -2.8], [3, -2.8], [0, -1.6], [0, 0]),
-      ], [0.5, 0.5]), turn(-13.5), shift(-6.6, -3)),
-    ),
-  ],
-};
-
-/** @param {number} north the long end @param {number} south the short one @param {number} wide @param {number} tip @param {number} waist how round */
-const needle = (north, south, wide, tip, waist) =>
-  shape([
-    side([0, -north], [wide * 0.36, -north * 0.6], [wide * 0.8, -wide * 0.6], [wide, 0]),
-    side([wide, 0], [wide * 0.8, wide * 0.55], [wide * 0.36, south * 0.62], [0, south]),
-    side([0, south], [-wide * 0.36, south * 0.62], [-wide * 0.8, wide * 0.55], [-wide, 0]),
-    side([-wide, 0], [-wide * 0.8, -wide * 0.6], [-wide * 0.36, -north * 0.6], [0, -north]),
-  ], [tip, waist, tip, waist]);
-
-/** A compass that leans north east. The needle is open, with its long end that way, and the dot is the pin it turns on. */
-const scout = {
-  big: [
-    inkMoved([turn(45), shift(-4, 4)], shape([
-      side([0, -66], [10, -47.2], [40.8, -29.8], [40.8, 0], [40.8, 22.6], [22.6, 40.8], [0, 40.8],
-        [-22.6, 40.8], [-40.8, 22.6], [-40.8, 0], [-40.8, -29.8], [-10, -47.2], [0, -66]),
-    ], [5.5])),
-    opening(moved(needle(52, 33.6, 22.5, 12, 1), turn(45), shift(-4, 4))),
-    ink(disc(-4, 4, 8.65)),
-  ],
-  // The case and the needle each have a middle of their own, so that both stand on whole pixels.
-  small: [
-    inkMoved([turn(45), shift(-0.5, 0.5)], shape([
-      side([0, -10.8], [1.5, -7.7], [6.6, -5], [6.6, 0], [6.6, 3.65], [3.65, 6.6], [0, 6.6],
-        [-3.65, 6.6], [-6.6, 3.65], [-6.6, 0], [-6.6, -5], [-1.5, -7.7], [0, -10.8]),
-    ], [0.9])),
-    opening(...[disc(0, 0, 3.7), needle(8.9, 5.8, 4.7, 1.2, 0.2)].map((one) => moved(one, turn(45), shift(-1, 1)))),
-    ink(disc(-1, 1, 1.65)),
-  ],
-};
+/** A tall page with a turned leaf. The leaf lies along the cut in the page. */
+const agility = mark(({ gap, left, right, top, foot, swell, from, to, bend, round, inner, tip }) => {
+  const edge = side([from, top], ...bend, [right, to]);
+  const [, [, inside]] = cut(side([left, top], [right, top]), longer(beside(edge, -gap), 9, 9));
+  const [[near]] = cut(inside, side([right, top], [right, foot]));
+  const [high, low] = [start(near), end(near)];
+  return [ink(
+    shape([
+      bow([left, foot], [left, top], swell),
+      bow([left, top], [from, top], swell * 0.3),
+      edge,
+      bow([right, to], [right, foot], swell * 0.8),
+      bow([right, foot], [left, foot], swell * 0.8),
+    ], [round, inner, inner, round + 1, round]),
+    shape([near, side(low, [right - 1.8, low[1] - 15.5], [right - 11.5, top + 9.5], high)], [tip, tip]),
+  )];
+}, {
+  left: -33, right: 33, top: -41.8, foot: 40.6, swell: 1.9, from: -0.8, to: 3.4, bend: [[-2.6, -10.4], [4.6, 4]], round: 14.5, inner: 4.2, tip: 4,
+}, {
+  left: -34.4, right: 35.6, top: -42, foot: 42, swell: 0.4, from: -1, to: 0, bend: [[-1.2, -12], [5.4, 0.6]], round: 12.5, inner: 3, tip: 2.4,
+});
 
 /**
- * A wheel of six teeth. Each rises in a long curve to one firm corner, so the wheel leans the way it turns.
- *
- * One tooth is four points: valley, brow, corner and front. `at` is degrees round the wheel, `out` how far from the
- * middle, `way` where the outline is going (0 along the rim, -90 straight in), and `before` and `after` its two handles.
+ * A table in five pieces: a header over two rows of two, seen through a lens, so the corners draw in by `lens`.
+ * Only the middle of a channel goes through the lens. Half a gap is laid to each side of it, so all three are as wide.
+ * At 48 the pieces are 10 and 10 px across and 6, 6 and 6 down, and the table is moved half a pixel to have them whole.
  */
-function wheel(tooth, lean) {
-  const points = [0, 60, 120, 180, 240, 300].flatMap((round) => tooth.map(({ at, out, way, before, after }) => {
-    const angle = ((at + round + lean) * Math.PI) / 180;
-    const [x, y] = [out * Math.sin(angle), -out * Math.cos(angle)];
-    const [c, s] = [Math.cos(angle - (way * Math.PI) / 180), Math.sin(angle - (way * Math.PI) / 180)];
-    return { from: [x - c * before, y - s * before], point: [x, y], to: [x + c * after, y + s * after] };
-  }));
-  return points.map((one, i) => {
-    const next = points[(i + 1) % points.length];
-    return [one.point, one.to, next.from, next.point];
+const sheets = mark(({ gap, wide, high, first, second, round, inner, lens, shift = 0 }) => {
+  const at = ([x, right], [y, down]) => [x * (1 - lens * (y / high) ** 2) + right + shift, y * (1 - lens * (x / wide) ** 2) + down + shift];
+  // through the lens a straight edge is part of a parabola, and a curve with these handles is that parabola
+  const edge = (a, b) => {
+    const [from, middle, to] = [0, 0.5, 1].map((t) => at(...[0, 1].map((i) => a[i].map((v, k) => v + (b[i][k] - v) * t))));
+    const handle = (near) => near.map((v, i) => v + (4 * middle[i] - from[i] - to[i] - 2 * v) / 3);
+    return side(from, handle(from), handle(to), to);
+  };
+  const cell = (left, top, right, foot, corners) =>
+    shape([edge([left, top], [right, top]), edge([right, top], [right, foot]), edge([right, foot], [left, foot]), edge([left, foot], [left, top])], corners);
+  const [left, right, top, foot] = [[-wide, 0], [wide, 0], [-high, 0], [high, 0]];
+  const [before, after] = [(v) => [v, -gap / 2], (v) => [v, gap / 2]];
+  return [ink(
+    cell(left, top, right, before(first), [round, inner, inner, round]),
+    cell(left, after(first), before(0), before(second), [inner, inner, inner, inner]),
+    cell(after(0), after(first), right, before(second), [inner, inner, inner, inner]),
+    cell(left, after(second), before(0), foot, [inner, inner, round, inner]),
+    cell(after(0), after(second), right, foot, [inner, round, inner, inner]),
+  )];
+}, {
+  wide: 11 * SIZES.big.pixel, high: 11 * SIZES.big.pixel, first: -4 * SIZES.big.pixel, second: 4 * SIZES.big.pixel, shift: -SIZES.big.pixel / 2,
+  round: 11.4, inner: 6.6, lens: 0.045,
+}, {
+  wide: 42, high: 42, first: -12, second: 18, shift: 0, round: 12, inner: 4.4, lens: 0.03,
+});
+
+/** Two slim peaks with a valley between them, and a sun that hangs one gap over the lower one. */
+const pictures = mark(({ gap, top, near, slope, sun: [x, r], inner, swell }) => {
+  const steep = [...near, [23.5, top]];
+  const peak = shape([side(...steep, [37.4, top], [43.4, 14], [42, 41.4]), bow([42, 41.4], near[0], swell)], [18, inner + 0.6]);
+  const far = side([-41.6, 41.4], [-43.4, 14], [-34, -38.4], [-18.5, -38.4], ...slope);
+  const [[outer], [, valley]] = cut(far, longer(back(beside(side(...steep), -gap)), 12, 12));
+  const [[wall]] = cut(valley, side([-60, 41.4], [60, 41.4]));
+  const [[down]] = cut(side([x, -90], [x, 0]), beside(peak, -r - gap));
+  return [ink(shape([outer, wall, bow(end(wall), [-41.6, 41.4], swell * 0.6)], [inner, inner + 0.6, 18]), peak, disc(...end(down), r))];
+}, {
+  top: -12.4, near: [[-8, 41.4], [-1.6, 18], [6, -12.4]], slope: [[-6, -38.4], [2, -12], [15, 8]], sun: [24.4, 12.2], inner: 5.2, swell: 1,
+}, {
+  top: -9.6, near: [[-8, 41.4], [-1.6, 18], [6, -9.6]], sun: [24, 11.7], inner: 2.4, swell: 0.6,
+});
+
+/** A loaded brush. The foot ends one gap away from the head, along the same curve. `apart` pulls the two from each other. */
+const paint = mark(({ gap, wide, size, apart, inner, tip, by: [right, down] }) => {
+  // wider across the handle, which points north east
+  const lean = (wide - 1) / 2;
+  const put = (much, ...points) => side(...points.map(([x, y]) => [x + much, y - much]).map(([x, y]) => [right + size * ((1 + lean) * x + lean * y), down + size * (lean * x + (1 + lean) * y)]));
+  const head = put(apart, [-15.4, -12], [-5.6, -23], [5, -30.6], [17, -36.8], [24, -40.4], [30, -42.2], [35, -42.2], [46.2, -42.2], [46.4, -30], [40.8, -19], [33.6, -5], [26.6, 5.6], [16.8, 15.6]);
+  const rim = put(apart, [16.8, 15.6], [2.5, 12.6], [-10.6, 1], [-15.4, -12]);
+  const heel = put(-apart, [-45, 33.6], [-34, 31.6], [-41.8, 20.5], [-38.8, 8], [-36.2, -3.4], [-30, -8.2], [-20.6, -8]);
+  const toe = put(-apart, [11.6, 21.6], [15.6, 37.4], [-4, 43.2], [-22.5, 42.2], [-33.5, 41.6], [-42, 39.4], [-45, 33.6]);
+  const [[rise], [, rest]] = cut(longer(heel, 0, 6), longer(back(beside(rim, -gap)), 6, 6));
+  const [[edge], [, fall]] = cut(rest, longer(toe, 6, 0));
+  return [ink(shape([head, rim], [inner, inner]), shape([edge, fall, rise], [inner, tip, inner]))];
+}, {
+  wide: 1.15, size: 1.02, apart: 0.1, inner: 5, tip: 2.6, by: [0.6, 0],
+}, {
+  size: 1, apart: 0.3, inner: 3.4, tip: 3, by: [0, -0.4],
+});
+
+/** A check, `wide` across, through three points. */
+function check([from, low, to], wide, round) {
+  const edge = (much) => {
+    const [[down], [, up]] = cut(longer(beside(side(from, low), much), 0, wide), longer(beside(side(low, to), much), wide, 0));
+    return [start(down), end(down), end(up)];
+  };
+  const corners = [...edge(wide / 2), ...edge(-wide / 2).reverse()];
+  return shape(corners.map((corner, i) => side(corner, corners[(i + 1) % 6])), corners.map(() => round));
+}
+
+/** Two cards. The one in front is done, and the one behind leans out to the right. */
+const tasks = mark(({ gap, front, rear, round, swell, lean, inner, tick, wide, soft }) => {
+  const card = ([left, top, right, foot], degrees) => {
+    const [x, y] = [(left + right) / 2, (top + foot) / 2];
+    const whole = shape([
+      bow([left, foot], [left, top], swell),
+      bow([left, top], [right, top], swell),
+      bow([right, top], [right, foot], swell),
+      bow([right, foot], [left, foot], swell),
+    ], [round, round, round, round]);
+    return moved(whole, ([a, b]) => [a - x, b - y], turn(degrees), ([a, b]) => [a + x, b + y]);
+  };
+  const near = card(front, 0);
+  return [ink(shape(loop(card(rear, lean), beside(near, -gap)), [inner, inner]), near), opening(check(tick, wide, soft))];
+}, {
+  front: [-40, -23.4, 19, 40.2], rear: [-20, -40, 38.4, 30], round: 14.5, swell: 1.6, lean: 6.4, inner: 3, tick: [[-28, 9.4], [-15.4, 21.8], [6.4, -4.4]], wide: 13.6, soft: 3.2,
+}, {
+  front: [-42, -19, 18, 42], rear: [-18, -42, 42, 18], round: 12, swell: 0, lean: 0, inner: 1.8, tick: [[-29, 12], [-17, 24], [5, 1]], soft: 2.4,
+});
+
+/**
+ * A compass: a ring and one plump needle, parted once. The parting lies off the middle, or it would be the bar of a sign
+ * that says no. Drawn upright and turned. `blunt` is how blunt the needle's tips are, and `full` how full its sides.
+ */
+const scout = mark(({ gap, ring, bore, wide, blunt, full, inner, parting }) => {
+  const long = bore - gap;
+  const flip = (one) => back(moved(one, ([x, y]) => [-x, y]));
+  const east = side([0, -long], [blunt * wide, -long], [wide, -full * long], [wide, 0], [wide, full * long], [blunt * wide, long], [0, long]);
+  const [above, below] = [parting - gap / 2, parting + gap / 2];
+  const [[upper]] = cut(east, side([0, above], [ring, above]));
+  const [[, lower]] = cut(east, side([0, below], [ring, below]));
+  const halves = [rounded(upper, side(end(upper), [0, above]), inner), rounded(side([0, below], start(lower)), lower, inner)];
+  return [ink(disc(0, 0, ring)), opening(disc(0, 0, bore)), ink(...halves.map((one) => moved([...one, ...flip(one)], turn(45))))];
+}, {
+  ring: 46.5, bore: 31, wide: 22.8, blunt: 0.18, full: 0.49, inner: 5.4, parting: 7,
+}, {
+  ring: 44.6, bore: 32, wide: 22, blunt: 0.24, full: 0.48, inner: 3.4, parting: 6.8,
+});
+
+/** A wheel of six round lobes, `out` from the middle, with a valley of its own roundness between each two. */
+const settings = mark(({ out, lobe, valley, bore }) => {
+  const half = Math.PI / 6;
+  const deep = out * Math.cos(half) + Math.sqrt((lobe + valley) ** 2 - (out * Math.sin(half)) ** 2);
+  const at = (far, angle) => [far * Math.sin(angle), -far * Math.cos(angle)];
+  // how far round its own middle a lobe goes, to each side of straight out
+  const [x, y] = at(deep, half);
+  const reach = Math.PI / 2 + Math.atan2(y + out, x);
+  const wheel = [0, 1, 2, 3, 4, 5].flatMap((i) => {
+    const angle = 2 * half * i;
+    const north = angle - Math.PI / 2;
+    const south = north + half + Math.PI;
+    const lean = reach - half;
+    return [...arc(...at(out, angle), lobe, north - reach, north + reach), ...arc(...at(deep, angle + half), valley, south + lean, south - lean)];
   });
-}
-const settings = {
-  big: [
-    ink(wheel([
-      { at: -28, out: 31, way: 0, before: 4.4, after: 9 },
-      { at: -3, out: 43.2, way: 12, before: 10, after: 6 },
-      { at: 14.6, out: 45, way: 0, before: 5.5, after: 2.5 },
-      { at: 20, out: 40, way: -74, before: 3, after: 5 },
-    ], -4)),
-    opening(disc(0, 0, 14.2)),
-  ],
-  small: [
-    ink(wheel([
-      { at: -28, out: 5, way: 0, before: 0.75, after: 1.45 },
-      { at: -4, out: 6.85, way: 8, before: 1.6, after: 1 },
-      { at: 14.6, out: 7.05, way: 0, before: 0.9, after: 0.4 },
-      { at: 20, out: 6.35, way: -74, before: 0.5, after: 0.8 },
-    ], -3)),
-    opening(disc(0, 0, 2.3)),
-  ],
-};
+  return [ink(wheel), opening(disc(0, 0, bore))];
+}, {
+  out: 29.2, lobe: 14.7, valley: 9.4, bore: 3.5 * SIZES.big.pixel,
+}, {
+  out: 28.8, lobe: 14.2, valley: 8, bore: 12.6,
+});
+
+/** A wide bin with its lid ajar. The rim follows the underside of the lid. */
+const bin = mark(({ gap, rim: [y, wide], foot: [low, narrow], sag, swell, inner, round, hinge, lid, lean, end: thick, crown, lift, tip }) => {
+  const put = (...points) => moved(side(...points), turn(-lean), ([a, b]) => [a + hinge[0], b + hinge[1]]);
+  const under = put([0, 0], [lid * 0.262, -lift], [lid * 0.738, -lift], [lid, 0]);
+  const over = put([lid, 0], [lid - 0.6, -thick], [lid * 0.75, -crown], [lid / 2, -crown], [lid * 0.25, -crown], [0.6, -thick], [0, 0]);
+  const [[left], [, rest]] = cut(longer(bow([-narrow, low], [-wide, y], swell), 0, 20), longer(beside(under, gap), 9, 9));
+  const [[edge], [, right]] = cut(rest, longer(bow([wide, y], [narrow, low], swell), 20, 0));
+  return [ink(shape([edge, right, bow([narrow, low], [-narrow, low], sag), left], [inner, round, round, inner]), shape([under, over], [tip, tip]))];
+}, {
+  rim: [-7.6, 37.8], foot: [40.8, 30.2], sag: 1.2, swell: 1.2, inner: 5.6, round: 15.5,
+  hinge: [-42.4, -14.6], lid: 86, lean: 6.8, end: 14.6, crown: 21.4, lift: 4.4, tip: 4.4, fit: 0.975,
+}, {
+  rim: [-6, 37], foot: [42, 31], sag: 0, swell: 0.6, inner: 4, round: 13,
+  hinge: [-42, -16], lid: 84, lean: 4.6, end: 15, crown: 21, tip: 3.4, fit: 1,
+});
 
 export const marks = { files, agility, sheets, pictures, tasks, paint, scout, settings, bin };

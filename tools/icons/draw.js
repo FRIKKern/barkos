@@ -21,7 +21,7 @@ const LOOKS = {
  */
 const SIZES = {
   big: { pixel: 1, x: 3, y: 5, wide: 41, unit: 23 / 84 },
-  small: { pixel: 2, x: 4, y: 4, wide: 40, unit: 2 },
+  small: { pixel: 2, x: 4, y: 4, wide: 40, unit: 28 / 84 },
 };
 
 /** Shown this wide or less, an icon is the small drawing. The Dock's grow from 48 by a transform, so there it is always the big one. */
