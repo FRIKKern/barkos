@@ -1,14 +1,32 @@
 import { MemoryStore } from '../memory.js';
+import { beganAt } from './began.js';
 import { Doors } from './doors.js';
 import { keepIn } from './keep.js';
 import { BarkparkLine } from './line.js';
 import { typeHere } from './shape.js';
+import { usable } from './usable.js';
 
 /**
  * The store on real Barkpark. The screen is the same as in front of the memory: what Barkpark has said, and on top of it
  * what hasn't been answered yet. Only the line is another.
  */
 export class BarkparkStore extends MemoryStore {
+  /** How everything stood as the day began, as Barkpark has it, and from which moment on. Null until Barkpark has answered. */
+  began = null;
+  since = '';
+  mend = usable;
+
+  /** Asks for it, once a day, and again if there was no answer. @param {Date} morning */
+  async begin(morning) {
+    if (this.morning === morning.getTime()) return;
+    this.morning = morning.getTime();
+    this.began = null; // another day's beginning is not this one's
+    const start = await beganAt(this.line, this.morning).catch(() => null);
+    if (this.morning !== morning.getTime()) return; // the lid was closed meanwhile, and it is another day
+    if (start) Object.assign(this, start);
+    else this.morning = undefined;
+  }
+
   get state() {
     return this.line.shut ? 'stuck' : super.state;
   }

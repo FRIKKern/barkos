@@ -27,11 +27,19 @@ Short paths: `W/` = `api/lib/barkpark_web/`, `B/` = `api/lib/barkpark/`, `R:` = 
 | **Changes** `GET S/v1/data/listen/production` | `perspective=published&types=…`, header `Last-Event-ID` | an open stream, see below | member | R:3972, `W/controllers/listen_controller.ex:11` |
 | **Search** `GET S/v1/search/production` | `q`, `surfaces=documents`, `view=brief`, `disableSearchIntel=1` | `{results: {documents: {hits, total}}}` | member | R:3725, `W/controllers/federated_search_controller.ex:29`, `W/search_intel.ex:135` |
 | **History** `GET S/v1/data/history/production/<type>/<id>`, `…/revision/production/<rev id>` | `limit`, `offset` or `sinceRev` | versions of one document | member | R:3966, R:3969, `W/controllers/history_controller.ex:24`, `:149` |
+| **As it was** `GET S/v2021-10-21/data/history/production/documents/<id>,<id>…` | `time`; 100 ids are the most | `{documents}`, without those that weren't there, and without a title that is empty | member | read from the code, not yet run |
 | **Pictures** `GET S/v1/media/production` | `limit`, `offset` | what is there | member | R:4275, `W/controllers/v1/media_controller.ex:313` |
 | **Add one** `POST S/v1/media/production/upload` | multipart `file`, `title`, `altText` | 201, or 200 if the same bytes are there | member with write | R:4313, `media_controller.ex:503` |
 | **See one** `GET S/media/renditions/<id>/<size>`, `S/media/files/<path>` | | the picture | by its own visibility | R:3917, R:3916, `W/controllers/media_controller.ex:844`, `:304` |
 
-History and pictures have no code of ours yet.
+History of one document, and pictures, have no code of ours yet.
+
+**As it was** goes by the id alone. A page and its file have the same id, and then only the one that was saved last is told of. We can't tell how the other stood, so on a day when such a file has been changed the clock is only a clock.
+
+### What looking back can't see
+The past is shown only if the changes, played from midnight on, come to exactly what is there now (`src/then/past.js`). Two things done with other tools get past that:
+- a value that is changed and put back exactly as it was, between two changes of ours to the same thing. What nobody has a change for must still be the very version it was, so there it is noticed.
+- a thing that is deleted before the desk was opened. It isn't in the past either.
 
 ## Who
 - The token goes in `Authorization: Bearer …` on every call (`W/plugs/optional_session_token.ex:182`). A member may read, write and publish (`B/tenancy/role_permission.ex:20`). A bearer needs no `x-requested-with` (`W/plugs/require_bearer_or_session_token.ex:120`).

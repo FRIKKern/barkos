@@ -51,11 +51,15 @@ export const NEEDS = {
   stroke: { drawing: which, place: or(isNumber, 0), by: text, ink: text, width: or(isNumber, 1), points: which, gone: no },
 };
 
+/** Some have no name, and Barkpark says that in more than one way. @param {Doc} doc */
+const isNameless = ({ type, title }) => NEEDS[type] && !NEEDS[type].title && !title;
+
 /** @param {Doc} doc @returns {Doc | null} the thing as it can be shown, or null when it can't */
 export function usable(doc) {
   const fields = Object.entries(NEEDS[doc.type] ?? {}).map(([field, mend]) => [field, mend(doc[field], doc)]);
   if (fields.some(([, value]) => value === NONE)) return null;
   const mended = { ...doc, ...Object.fromEntries(fields) };
   for (const [field, value] of fields) if (value === undefined) delete mended[field];
+  if (isNameless(mended)) delete mended.title;
   return mended;
 }

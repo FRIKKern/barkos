@@ -5,6 +5,7 @@ import { here } from '../src/store/lines.js';
 import { MemoryStore } from '../src/store/memory.js';
 import { Place } from '../src/store/place.js';
 import { Company } from './help/company.js';
+import { says, takesTheClock } from './help/hand.js';
 import { until } from './help/lent.js';
 import { breath } from './help/pages.js';
 import { begin, open } from './stand-in/browser.js';
@@ -21,19 +22,11 @@ async function sit(place = new Place({ docs: kelvin() }), id = 'you', name = 'Yo
   }));
   await opened;
   for (const file of ['markets', 'files']) b.desk.open(file);
-  const hand = (type, px = 0) => b.fire(b.one('.clock'), type, { clientX: 1500 - px, buttons: type === 'pointerup' ? 0 : 1 });
   const rest = async () => { for (let i = 0; i < 4; i++) await breath(), b.settle(); };
-  const does = { hold: () => hand('pointerdown'), pull: (px) => (hand('pointermove', px), b.frame()), draw: (px) => (b.hold(), b.pull(px)), letGo: () => hand('pointerup') };
-  return Object.assign(b, { place, rest, pen: new Pen(b), ...does, was: (file) => b.one(`[data-then="${file}"]`), chip: () => b.text('.when'), isPast: () => b.element.classList.contains('past') });
+  return Object.assign(takesTheClock(b), { place, rest, pen: new Pen(b) });
 }
 const write = (b, number) => (b.double('.win[data-file="markets"] .tr[data-market="GB"] [data-stock]'), b.write('.rows input', String(number)));
 const save = (b, number) => (write(b, number), b.key('Enter'), b.rest());
-/** What the windows say: not who is there, nor where the keys are. */
-function says(win) {
-  const [page, table, list, still] = ['launch', 'markets', 'tasks', 'still'].map((file) => win(file).cloneNode(true));
-  page.querySelectorAll('.car').forEach((one) => one.remove());
-  return [[page, '[data-para], .lr, .decide'], [table, '[data-stock-now], .say, .fig, .tot, .st'], [list, '.gl, .tk1'], [still, '.under']].map(([box, what]) => box.querySelectorAll(what).map((one) => one.textContent));
-}
 
 test('a number, a sentence, a tick and the units go back together, there and back is one road, and letting go is now', async () => {
   const b = await sit();

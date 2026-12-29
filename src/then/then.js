@@ -23,7 +23,7 @@ const SLIDER = { tabindex: '0', role: 'slider', 'aria-label': 'Look back', 'aria
 const swallow = (event) => (event.preventDefault(), event.stopPropagation());
 
 export class Then {
-  /** Only where the store says how it `began`, before the first change. @param {import('../desk/desk.js').Desk} desk @param {string[]} types */
+  /** Only where the store can say how it `began`: before the first change, or as the day did when it is asked to `begin`. @param {import('../desk/desk.js').Desk} desk @param {string[]} types */
   constructor(desk, types) {
     Object.assign(this, { desk, types, isLooking: false, grip: null });
     this.clock = desk.bar.part('.clock');
@@ -32,18 +32,27 @@ export class Then {
     const { style } = /** @type {HTMLElement} */ (this.line.firstElementChild);
     /** px back from now. The windows go by the hand, and only the mark goes home by itself. */
     this.pull = desk.motion.value(0, (px) => (style.transform = `translateX(${-px.toFixed(1)}px)`), 0.5);
-    for (const [name, value] of Object.entries(SLIDER)) this.clock.setAttribute(name, value);
+    desk.time.eachDay(() => this.offer(true)); // a day that couldn't be proved is over
+    this.offer(true);
     for (const [type, name] of Object.entries(HEARS)) desk.window.addEventListener(type, (event) => this[name](event), true);
     for (const type of ['blur', 'resize']) desk.window.addEventListener(type, () => this.home());
     this.clock.addEventListener('focusout', () => this.home());
+    for (const type of ['pointerenter', 'focusin']) this.clock.addEventListener(type, () => desk.store.begin?.(desk.time.morning()));
+  }
+
+  /** Something to take hold of, or just a clock. @param {boolean} isHandle */
+  offer(isHandle) {
+    for (const [name, value] of Object.entries(SLIDER)) isHandle ? this.clock.setAttribute(name, value) : this.clock.removeAttribute(name);
   }
 
   /** The past is worked out here, once, so nothing others do moves the line under the hand. @param {number} x where now is @returns {boolean} */
   take(x) {
-    const { began, said } = /** @type {any} */ (this.desk.store);
+    const { began, said, since, mend } = /** @type {any} */ (this.desk.store);
     if (!this.pull.live && !this.isLooking) {
-      this.past = pastOf(began, said);
-      if (!this.past) return Object.keys(SLIDER).forEach((name) => this.clock.removeAttribute(name)), false; // it can't be proved, and the clock is just a clock
+      if (!began) return false; // it was asked for as the hand came, and there is no answer yet
+      this.past = pastOf(began, said, { since, mend });
+      this.offer(Boolean(this.past));
+      if (!this.past) return false; // it can't be proved, and the clock is just a clock
       this.stops = this.past.changes.length ? this.past.stops : [];
       this.step = Math.min(STEP, (x - EDGE) / Math.max(1, this.stops.length));
       this.long = this.step * this.stops.length;
@@ -111,11 +120,12 @@ export class Then {
 
   /** What is done meanwhile, or is still on its way to be saved, is in now, and nowhere on the line. */
   words(point, change) {
-    const { desk, past: { changes } } = this;
-    const since = desk.content.all('change').length - changes.length;
-    if (point < 0) return since ? `Now · ${since} since` : changes.length ? 'Now' : 'Nothing has been done yet';
-    const what = isDoing(changes, change) ? change.label : `Take back “${change.label}”`;
-    return point ? [capital(desk.whoDid(change)), what, desk.time.said(change.at)].join(' · ') : 'Before the first change';
+    const { desk, past: { changes, before } } = this;
+    const isToday = Boolean(desk.store.since);
+    const since = desk.content.all('change').length - before.length - changes.length;
+    if (point < 0) return since ? `Now · ${since} since` : changes.length ? 'Now' : `Nothing has been done ${isToday ? 'today' : 'yet'}`;
+    const what = isDoing([...before, ...changes], change) ? change.label : `Take back “${change.label}”`;
+    return point ? [capital(desk.whoDid(change)), what, desk.time.said(change.at)].join(' · ') : isToday ? 'As the day began' : 'Before the first change';
   }
 
   /** Now, in the same picture. */

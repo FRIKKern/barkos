@@ -95,7 +95,7 @@ function makeObserver(document) {
 }
 
 /** Kelvin's own day. Each desk's clock starts here, and goes as the test lets it. */
-const DAY = new Date(2027, 0, 14, 14, 20).getTime();
+export const DAY = new Date(2027, 0, 14, 14, 20).getTime();
 
 /** The time on the wall. While the lid is closed it goes on, and nothing else does. */
 const wallClock = (time, window) =>

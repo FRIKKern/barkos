@@ -22,24 +22,50 @@ function next(place, roll, n) {
   return roll(3) ? { edits: Array.from({ length: 1 + roll(3) }, change) } : { undoes: one(standing)?.id };
 }
 
+/** Two hundred things done, and how it all stood after each. */
+function season(seed) {
+  const roll = dice(seed);
+  const place = new Place({ docs: kelvin() });
+  const copies = [copyOf(place)];
+  place.listen(() => copies.push(copyOf(place)));
+  for (let n = 1; copies.length <= 200; n++) {
+    const { edits = [], undoes = null } = next(place, roll, n);
+    try {
+      place.save({ id: undoes ? `undo-${undoes}` : `${n}`, label: '', by: ['nora', 'mateo'][roll(2)], edits, undoes, knows: [] });
+    } catch {} // somebody else came first
+  }
+  return { roll, copies };
+}
+
 for (const seed of [1, 2, 3])
   test(`every point is what the desk held then, whichever way it is asked for (season ${seed})`, () => {
-    const roll = dice(seed);
-    const place = new Place({ docs: kelvin() });
-    const copies = [copyOf(place)];
-    place.listen(() => copies.push(copyOf(place)));
-    for (let n = 1; copies.length <= 200; n++) {
-      const { edits = [], undoes = null } = next(place, roll, n);
-      try {
-        place.save({ id: undoes ? `undo-${undoes}` : `${n}`, label: '', by: ['nora', 'mateo'][roll(2)], edits, undoes, knows: [] });
-      } catch {} // somebody else came first
-    }
-    const { changes, at } = pastOf(kelvin(), copyOf(place));
+    const { roll, copies } = season(seed);
+    const { changes, at } = pastOf(kelvin(), copies.at(-1));
     assert.ok(changes.filter(({ undoes }) => undoes?.startsWith('undo-')).length > 5, 'much is taken back, and done again');
     for (const n of [...copies.keys(), ...copies.map(() => roll(copies.length))]) {
       assert.deepEqual(at(n), copies[n], `point ${n}`);
       assert.ok([...at(n).values()].every((doc) => at(n).get(keyOf(doc)) === doc), 'and the very same objects again');
     }
+  });
+
+const moment = (count) => new Date(1e12 + count * 1000).toISOString();
+/** The same as a Barkpark tells it: no change has a number, and a version is only a name. */
+const asThere = (copy) => new Map([...copy].map(([key, { count, ...doc }]) => [key, { ...doc, rev: `v${doc.rev ?? count}`, ...(count && { at: moment(count) }) }]));
+const withoutVersions = (docs) => new Map([...docs].map(([key, { rev, ...doc }]) => [key, doc]));
+
+for (const seed of [1, 2, 3])
+  test(`from the middle on it is the same, with what was done before it as it stood then (season ${seed})`, () => {
+    const copies = season(seed).copies.map(asThere);
+    const [middle, now] = [copies[100], copies.at(-1)];
+    const since = moment(Math.min(...[...now.values()].filter(({ type, id }) => type === 'change' && !middle.has(`change ${id}`)).map(({ order }) => -order)));
+    const start = [...middle.values()].filter(({ type }) => type !== 'change');
+    const { before, changes, at } = pastOf(start, now, { since });
+    assert.deepEqual([before.length, changes.length], [100, 100]);
+    const wasTakenBackLater = before.filter(({ id }) => !middle.get(`change ${id}`).undone && now.get(`change ${id}`).undone);
+    assert.ok(wasTakenBackLater.length, 'something from before is taken back after');
+    for (const n of changes.keys()) assert.deepEqual(withoutVersions(at(n)), withoutVersions(copies[100 + n]), `point ${n}`);
+    const untouched = start.find((doc) => now.get(keyOf(doc)).rev === doc.rev);
+    assert.equal(pastOf(start, new Map(now).set(keyOf(untouched), { ...untouched, rev: 'other' }), { since }), null, 'somebody has been there, though it holds the same');
   });
 
 /** A stock that is changed, or words on a page, so many seconds in. */

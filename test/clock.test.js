@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { kelvin } from '../src/store/kelvin.js';
 import { Place } from '../src/store/place.js';
-import { open } from './stand-in/browser.js';
+import { DAY, open } from './stand-in/browser.js';
 
 /** The time in the menu bar, and the time that is written down when somebody does something. The day is Kelvin's, and it starts at 14:20:00. */
 
@@ -56,6 +56,17 @@ test('what was kept before the day came along is said as it is', async () => {
   const b = await open('#write', { place: new Place({ docs }) });
   assert.match(b.text('.under'), /noted 09:41$/);
   assert.match(b.text('.decide'), /, 09:42(Undo)?$/);
+});
+
+test('Barkpark writes a moment more finely than a browser does, and it is the same moment', async (t) => {
+  const { TZ } = process.env;
+  t.after(() => (TZ === undefined ? delete process.env.TZ : (process.env.TZ = TZ)));
+  process.env.TZ = 'Asia/Kolkata'; // where it is UTC, nobody would notice that the zone is lost
+  const there = new Date(DAY + 5.5 * 3_600_000).toISOString().slice(11, 16);
+  const reminded = new Date(DAY).toISOString().replace('Z', '456Z');
+  const docs = kelvin().map((doc) => (doc.type === 'picture' ? { ...doc, reminded } : doc));
+  const b = await open('#write', { place: new Place({ docs }) });
+  assert.match(b.text('.under'), new RegExp(`noted ${there}$`));
 });
 
 test('for the camera the time stands still, so two pictures can be compared', async () => {

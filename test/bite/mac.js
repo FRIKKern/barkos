@@ -209,6 +209,7 @@ export const mac = (plant) => [
     ['with a finger the keys go straight to the words of a page', 'press.byFinger || owner === front', 'owner === front'],
     ['a button that is gone gives the keys to the words, and the next letter takes what was chosen', 'press.byFinger || owner === front', 'press.byFinger'],
     ['if nobody had the keys, the table takes them', 'before !== document.body && ', ''],
+    ['after the move from search, the button that had the keys takes them from the table', 'if (!isHere()) return;', ''],
     ['the next letters are written in a search that is on its way out', 'if (isHere()) document.activeElement.blur();', ''],
   ]),
   ...plant('hand-and-keys', 'desk/menus.js', [

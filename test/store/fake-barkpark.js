@@ -11,6 +11,7 @@ export const ORIGIN = 'http://127.0.0.1:18960';
 const LET_THROUGH = ['x-bp-contract', 'authorization', 'content-type', 'x-requested-with', 'accept', 'if-match', 'if-none-match', 'idempotency-key', 'last-event-id'];
 
 const SCOPE = '/w/kelvin/p/default/v1';
+const HISTORY = '/w/kelvin/p/default/v2021-10-21/data/history/production/documents/';
 const soon = () => new Promise((go) => setTimeout(go, 2));
 
 export class FakeBarkpark {
@@ -79,6 +80,7 @@ export class FakeBarkpark {
     if (pathname === '/v1/auth/me') return { body: { user: { id: person.id, email: person.email, confirmed: true, mfa: false, display_name: person.name } } };
     if (pathname === '/v1/auth/logout') return this.signOut(person);
     if (person.guest) throw new No(403, 'forbidden', 'caller is not a member of this workspace');
+    if (pathname.startsWith(HISTORY)) return { body: await this.past(pathname.slice(HISTORY.length).split(',').map(decodeURIComponent), url.searchParams.get('time')) };
     const [door, , type, id] = pathname.slice(`${SCOPE}/data/`.length).split('/');
     if (pathname === `${SCOPE}/search/production`) return { body: this.search(url.searchParams.get('q')) };
     if (door === 'query') return { body: { result: this.page(type, url.searchParams) } };
@@ -90,6 +92,12 @@ export class FakeBarkpark {
     if (door === 'listen') return this.listen(ask, url, answer, person);
     if (door === 'mutate') return this.save(ask, body, person);
     throw new No(404, 'not_found', `the stand-in has no door ${pathname}`);
+  }
+
+  /** Things as they were. This door leaves out what is empty, where the others say it. */
+  past(ids, time) {
+    if (ids.length > 100) throw new No(400, 'malformed', 'request body is malformed');
+    return { documents: this.store.asOf(ids, time).map(({ _draft, _publishedId, title, ...doc }) => ({ ...doc, ...(title && { title }) })) };
   }
 
   signIn({ email, password }) {
@@ -163,7 +171,7 @@ export class FakeBarkpark {
   async listen(ask, url, answer, person) {
     const types = url.searchParams.get('types')?.split(',');
     const after = ask.headers['last-event-id'];
-    const frame = ({ last, ...event }) =>
+    const frame = ({ last, at, ...event }) =>
       `id: ${event.eventId}\nevent: mutation\ndata: ${JSON.stringify({ ...event, result: this.store.read(event.type, event.documentId) ?? last })}\n\n`;
     const wanted = (event) => !types || types.includes(event.type);
     answer.writeHead(200, { 'content-type': 'text/event-stream', 'access-control-allow-origin': ORIGIN });
