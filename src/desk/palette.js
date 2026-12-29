@@ -159,15 +159,26 @@ export class Palette {
   }
 
   html() {
-    const { words, file } = this.asked;
-    const hint = file ? 'Name a person' : 'Find a file, a person or something to do';
+    const { words } = this.asked;
     return html`<div class="veil" data-veil></div>
       <div class="cmd" role="dialog" aria-label="Search" style="--top:${this.top()}px">
-        <div class="in">${icon('search')}<div class="fld"><input value="${words}" placeholder="${hint}" aria-label="Search" spellcheck="false" autocomplete="off"><span class="mir"></span></div><b class="k1">esc</b>
+        <div class="in">${icon('search')}<div class="fld"><input value="${words}" placeholder="${this.hint()}" aria-label="Search" spellcheck="false" autocomplete="off"><span class="mir"></span></div><b class="k1">esc</b>
           <button class="ib close" aria-label="Close search">${icon('close', 18)}</button></div>
         <div class="hr"></div>
         <div class="two"><div class="res" role="listbox"><div class="lst">${this.linesHtml()}</div></div><aside class="ans" aria-live="polite">${this.answerHtml()}</aside></div>
       </div>`;
+  }
+
+  /** What can be asked for, in words the field has room for. */
+  hint() {
+    if (this.asked.file) return 'Name a person';
+    return this.desk.size.w < 480 ? 'Find a file or a person' : 'Find a file, a person or something to do';
+  }
+
+  /** The screen has another size, and what is written stays. */
+  fit() {
+    this.field().setAttribute('placeholder', this.hint());
+    this.desk.backdrop.show();
   }
 
   /** A little above the middle, where the eye goes first. */

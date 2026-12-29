@@ -64,13 +64,14 @@ test('in the narrow picture in the README the table on the page is seen whole, a
 test('on a narrow page only the first letter of a name is drawn, on the line it belongs to, with room of its own', () => {
   const [cursor, name] = ['.col p .car:has(.tag.up)', '.col p .tag.up'];
   for (const wide of [PHONE, LEAST, 448, 663]) {
-    const [room, needs] = [says(cursor, 'width', wide), says(name, 'width', wide)];
+    const [room, needs] = [says(cursor, 'padding-right', wide), says(name, 'width', wide)];
     assert.ok(room && room === needs, `at ${wide} px it has ${room} and needs ${needs}`);
     // 5 px before it, up to 11 for the letter itself, and then as much air as it is high, so the next one begins outside
     assert.ok(/^(1[6-9]|20)px$/.test(room), `at ${wide} px one letter has ${room}`);
-    assert.deepEqual(['top', 'overflow', 'letter-spacing'].map((what) => says(name, what, wide)), ['-1px', 'hidden', '1em']);
+    assert.equal(says(cursor, 'display', wide), 'inline', `at ${wide} px a line can break between the letter and the word it belongs to`);
+    assert.deepEqual(['top', 'overflow', 'letter-spacing'].map((what) => says(name, what, wide)), ['1px', 'hidden', '1em']);
   }
-  assert.deepEqual([says(cursor, 'width', 664), says(name, 'width', 664), says('.tag.up', 'top', 664)], [undefined, undefined, '-18px'], 'and on a wide one all of it stands over the line');
+  assert.deepEqual([says(cursor, 'padding-right', 664), says(name, 'width', 664), says('.tag.up', 'top', 664)], [undefined, undefined, '-18px'], 'and on a wide one all of it stands over the line');
 });
 
 for (const [w, h, markets] of [[360, 640, 8], [360, 740, 11], [375, 667, 9], [390, 844, 14], [430, 932, 14], [480, 960, 14], [651, 1000, 14]])
@@ -252,6 +253,15 @@ test('on its side the question stays above the answer and the last button can be
   assert.match(small, /\.cmd \{ top: 40px; \}/);
   assert.match(small, /height: min\(436px, calc\(100dvh - 109px\)\)/); // 40 above, 61 for the field and its line, 8 below
   assert.match(small, /\.av \{ overflow-y: auto;/);
+});
+
+test('what search asks for can be read whole, also on a phone', async () => {
+  const [short, long] = ['Find a file or a person', 'Find a file, a person or something to do'];
+  for (const [w, hint] of [[320, short], [390, short], [479, short], [480, long], [1280, long]]) {
+    const b = await open('#desk', { size: { w, h: 844 } });
+    b.ask('');
+    assert.equal(b.one('.cmd input').getAttribute('placeholder'), hint, `at ${w} px`);
+  }
 });
 
 test('one tap on the cross leaves search without opening a result', async () => {

@@ -394,6 +394,6 @@ export class Desk {
     this.windows.fit();
     this.notes.giveWay();
     this.dock.fit();
-    if (this.palette.isOpen) this.backdrop.show();
+    if (this.palette.isOpen) this.palette.fit();
   }
 }
