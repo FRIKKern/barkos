@@ -146,9 +146,10 @@
   .cap > :nth-child(4), .lr > :nth-child(4) { display: none; }
   /* here the marked words come to stand on the second line, and a name over them would lie on the first. So the first letter of it
      stands right after them, as in a cell of the table, and has room of its own there. It is no block, for a line may break before
-     one: so the letter never begins a line alone */
+     one. A line may break at the end of the text too, so a word joiner stands by the letter. With both it never begins a line alone */
   .col p .car:has(.tag.up) { display: inline; padding-right: 18px; vertical-align: baseline; }
   .col p .car:has(.tag.up)::before { top: 1px; }
+  .col p .car:has(.tag.up)::after { content: "\2060"; }
   .col p .tag.up { top: 1px; width: 18px; height: 20px; line-height: 20px; font-weight: 600; letter-spacing: 1em; overflow: hidden; border-radius: 0 4px 4px 0; }
 }
 @container (max-width: 571px) {

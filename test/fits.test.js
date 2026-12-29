@@ -69,9 +69,12 @@ test('on a narrow page only the first letter of a name is drawn, on the line it 
     // 5 px before it, up to 11 for the letter itself, and then as much air as it is high, so the next one begins outside
     assert.ok(/^(1[6-9]|20)px$/.test(room), `at ${wide} px one letter has ${room}`);
     assert.equal(says(cursor, 'display', wide), 'inline', `at ${wide} px a line can break between the letter and the word it belongs to`);
+    assert.equal(says(`${cursor}::after`, 'content', wide), '"\\2060"', `at ${wide} px a line can break before the letter when the sentence ends with it`);
+    assert.notEqual(says('.col p .mk', 'text-wrap', wide), 'nowrap', `at ${wide} px the marked words can't go on to the next line`);
+    assert.deepEqual([says(cursor, 'vertical-align', wide), says(`${cursor}::before`, 'top', wide)], ['baseline', '1px'], `at ${wide} px the cursor stands beside its line`);
     assert.deepEqual(['top', 'overflow', 'letter-spacing'].map((what) => says(name, what, wide)), ['1px', 'hidden', '1em']);
   }
-  assert.deepEqual([says(cursor, 'padding-right', 664), says(name, 'width', 664), says('.tag.up', 'top', 664)], [undefined, undefined, '-18px'], 'and on a wide one all of it stands over the line');
+  assert.deepEqual([says(cursor, 'padding-right', 664), says(`${cursor}::after`, 'content', 664), says(name, 'width', 664), says('.tag.up', 'top', 664)], [undefined, undefined, undefined, '-18px'], 'and on a wide one all of it stands over the line');
 });
 
 for (const [w, h, markets] of [[360, 640, 8], [360, 740, 11], [375, 667, 9], [390, 844, 14], [430, 932, 14], [480, 960, 14], [651, 1000, 14]])
