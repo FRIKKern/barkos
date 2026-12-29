@@ -103,6 +103,11 @@ export const mac = (plant) => [
     ['rows creep on after they are nearly there', 'up: 95,', 'up: 220,'],
     ['rows take their time to go before the others close up', 'goes: 50,', 'goes: 120,'],
   ]),
+  ...plant('../src/icons/icons', 'tools/icons/marks.js', [
+    ['the lid of the bin hangs askew over it', 'longer(beside(under, gap), 9, 9)', 'longer(moved(beside(under, gap), turn(3)), 9, 9)'],
+    ['the parts of a small icon run together', 'air: 1.8', 'air: 1.4'],
+    ['the table in the Dock is soft at its edges', 'shift: -SIZES.big.pixel / 2', 'shift: -SIZES.big.pixel / 4'],
+  ]),
   ...plant('quick', 'desk/dock.js', [['the icons trail after the pointer', 'if (isNear && wasNear) icon.show();', '']]),
   ...plant('look', 'styles/apps.css', [['the light under the pointer lingers on a row', 'opacity: 0; pointer-events: none; }', 'opacity: 0; pointer-events: none; transition: opacity var(--t-ring, 120ms); }']]),
   ...plant('look', 'styles/base.css', [['the light under the pointer lingers on a button', 'background: var(--ground); opacity: 0; pointer-events: none; }', 'background: var(--ground); opacity: 0; pointer-events: none; transition: opacity var(--t-ring, 120ms); }']]),
