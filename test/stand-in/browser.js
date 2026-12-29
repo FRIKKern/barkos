@@ -257,8 +257,10 @@ class Browser {
     if (event.stopped) return event;
     const path = [];
     for (let node = target; node; node = node.parentNode) path.push(node);
-    for (const listen of this.document.listeners.get(`${type} first`) ?? []) listen(event);
-    if (event.stopped) return event;
+    for (const node of [this.document, ...path.toReversed()]) {
+      for (const listen of [...(node.listeners?.get(`${type} first`) ?? [])]) listen(event);
+      if (event.stopped) return event;
+    }
     for (const node of [...path, this.document]) for (const listen of [...(node.listeners?.get(type) ?? [])]) listen(event);
     const button = type === 'click' && !event.prevented && target.closest('button');
     if (button && button.type === 'submit' && button.closest('form')) this.fire(button.closest('form'), 'submit');

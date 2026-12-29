@@ -44,7 +44,7 @@ export const files = (plant) => [
     ['after a tap the letter goes to another place than the caret had', 'hand.goOn();\n        if (isAsked)', 'if (isAsked)'],
     ['a tap and a letter write on the launch', 'page.isStory || ', ''],
   ]),
-  ...plant('touch', 'desk/palette.js', [['a tap in search sends the keys back to the page', "if (this.desk.press.byFinger && this.before?.closest('[contenteditable]')) this.before = null;", '']]),
+  ...plant('touch', 'desk/palette.js', [['a tap in search sends the keys back to the page', ' && !(waits && press.byFinger)', '']]),
   ...plant('file-keys', 'apps/files/index.js', [
     ['Files ignores the letters of the name', 'this.find(event.key.toLowerCase())', 'false'],
     ['only the last letter of the name counts', 'this.typed + letter', 'letter'],
