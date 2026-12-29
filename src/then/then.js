@@ -37,7 +37,7 @@ export class Then {
     for (const [type, name] of Object.entries(HEARS)) desk.window.addEventListener(type, (event) => this[name](event), true);
     for (const type of ['blur', 'resize']) desk.window.addEventListener(type, () => this.home());
     this.clock.addEventListener('focusout', () => this.home());
-    for (const type of ['pointerenter', 'focusin']) this.clock.addEventListener(type, () => desk.store.begin?.(desk.time.morning()));
+    for (const type of ['pointerenter', 'focusin']) this.clock.addEventListener(type, () => this.ask());
   }
 
   /** Something to take hold of, or just a clock. @param {boolean} isHandle */
@@ -45,11 +45,18 @@ export class Then {
     for (const [name, value] of Object.entries(SLIDER)) isHandle ? this.clock.setAttribute(name, value) : this.clock.removeAttribute(name);
   }
 
+  /** How the day began. The hand may have stood here since yesterday, so it is asked as the hand comes, and as it takes hold. */
+  ask() {
+    const { store, time } = this.desk;
+    store.begin?.(time.morning(), time.now());
+  }
+
   /** The past is worked out here, once, so nothing others do moves the line under the hand. @param {number} x where now is @returns {boolean} */
   take(x) {
-    const { began, said, since, mend } = /** @type {any} */ (this.desk.store);
     if (!this.pull.live && !this.isLooking) {
-      if (!began) return false; // it was asked for as the hand came, and there is no answer yet
+      this.ask();
+      const { began, said, since, mend } = /** @type {any} */ (this.desk.store);
+      if (!began) return false; // there is no answer yet
       this.past = pastOf(began, said, { since, mend });
       this.offer(Boolean(this.past));
       if (!this.past) return false; // it can't be proved, and the clock is just a clock

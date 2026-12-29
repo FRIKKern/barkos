@@ -12,6 +12,7 @@ import { No } from './store/fake-documents.js';
  */
 
 const ONE = 86_400_000; // ms in a day
+const HOUR = ONE / 24;
 const MIDNIGHT = new Date(DAY).setHours(0, 0, 0, 0);
 const goesTo = (barkpark, time) => (barkpark.store.clock = () => time);
 const tool = (barkpark, ...mutations) => barkpark.announce(barkpark.store.apply(mutations).events);
@@ -149,10 +150,13 @@ test('what another tool did yesterday is no hindrance, and what it does today le
     assert.equal(nora.chip(), 'As the day began', `yesterday: ${what}`);
     nora.letGo();
     nora.settle();
+    goesTo(barkpark, DAY + HOUR); // after she asked
     await tool(barkpark, ...mutations);
     const revs = () => mutations.every(({ patch: { type, id } }) => [...nora.store.said.values()].some(({ rev }) => rev === barkpark.store.read(type, id)._rev));
     await until(nora, revs, 'she has heard of it');
     nora.settle();
+    nora.comes();
+    assert.ok(nora.store.began, 'and what is saved after she asked is no reason to ask again');
     assert.ok(isOnlyAClock(nora), `today: ${what}`);
   }
 });
@@ -197,6 +201,56 @@ test('when Barkpark doesn’t answer the clock is a clock, and the next time the
   nora.draw(48);
   assert.equal(nora.chip(), 'As the day began');
   assert.equal(questions(barkpark), 2, 'and when it has answered, not again that day');
+});
+
+test('what was saved while the lid was closed is heard after the hand came: then Barkpark is asked again', async () => {
+  const barkpark = await lent();
+  const nora = await sit(barkpark, 'nora');
+  goesTo(barkpark, MIDNIGHT - 2 * HOUR);
+  const { events } = barkpark.store.apply([{ patch: { type: 'osMarket', id: 'IT', set: { stock: 1 } } }]);
+  await asks(nora);
+  barkpark.announce(events);
+  await until(nora, () => nora.store.said.get('market IT').stock === 1, 'she has heard of it');
+  nora.settle();
+  const before = living(nora);
+  goesTo(barkpark, DAY + HOUR);
+  set(nora, 'GB', 7000);
+  await rest(barkpark, nora);
+  assert.ok(isOnlyAClock(nora), 'Barkpark hasn’t answered yet');
+  await until(nora, () => nora.store.began, 'it has been asked again');
+  nora.draw(48);
+  assert.deepEqual([nora.chip(), says(nora.was)], ['As the day began', before]);
+});
+
+test('what is deleted with another tool after the hand came leaves only a clock, and Barkpark isn’t asked again', async () => {
+  const barkpark = await lent((barkpark) => tool(barkpark, { create: { _type: 'osTask', _id: 'one', title: 'A bare one', who: 'nora' } }));
+  const nora = await sit(barkpark, 'nora');
+  set(nora, 'GB', 7000);
+  await rest(barkpark, nora);
+  await asks(nora);
+  const asked = questions(barkpark);
+  goesTo(barkpark, DAY + HOUR);
+  await tool(barkpark, { delete: { type: 'osTask', id: 'one' } });
+  await until(nora, () => !nora.store.said.has('task one'), 'she has heard of it');
+  nora.settle();
+  nora.comes();
+  assert.ok(nora.store.began);
+  assert.ok(isOnlyAClock(nora));
+  assert.equal(questions(barkpark), asked);
+});
+
+test('a hand that stands on the clock over midnight doesn’t take hold of yesterday’s line', async () => {
+  const barkpark = await lent();
+  const nora = await sit(barkpark, 'nora');
+  set(nora, 'GB', 7000);
+  await rest(barkpark, nora);
+  await asks(nora);
+  dayGoes(nora);
+  goesTo(barkpark, DAY + ONE);
+  assert.ok(isOnlyAClock(nora), 'it is asked as the hand takes hold, and there is no answer yet');
+  await until(nora, () => nora.store.began, 'the new day has begun');
+  nora.draw(24);
+  assert.equal(nora.chip(), 'Nothing has been done today');
 });
 
 test('a desk that stands open through the night begins the new day anew, and never shows yesterday’s line as today’s', async () => {

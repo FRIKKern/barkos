@@ -38,8 +38,8 @@ History of one document, and pictures, have no code of ours yet.
 
 ### What looking back can't see
 The past is shown only if the changes, played from midnight on, come to exactly what is there now (`src/then/past.js`). Two things done with other tools get past that:
-- a value that is changed and put back exactly as it was, between two changes of ours to the same thing. What nobody has a change for must still be the very version it was, so there it is noticed.
-- a thing that is deleted before the desk was opened. It isn't in the past either.
+- a value that is changed and put back exactly as it was, in a thing we have a change for that day, before or after. Of such a thing only what it holds is compared. A number we only count up or down can also be put back after more changes of ours. What nobody has a change for must still be the very version it was, so there it is noticed.
+- a thing that is deleted before Barkpark was asked how the day began, also while the desk stood open. It isn't in the past either, though it stood there. Barkpark is asked when the hand first comes to the clock that day, and again if something saved earlier is heard of only afterwards. What is deleted later is noticed.
 
 ## Who
 - The token goes in `Authorization: Bearer …` on every call (`W/plugs/optional_session_token.ex:182`). A member may read, write and publish (`B/tenancy/role_permission.ex:20`). A bearer needs no `x-requested-with` (`W/plugs/require_bearer_or_session_token.ex:120`).
