@@ -78,7 +78,7 @@ test('a password can be seen while it is written, and is hidden again when it is
   assert.equal(b.field('password').type, 'text');
   assert.equal(button.textContent, 'Hide');
   signIn(b, 'nora@kelvin.example', 'wrong');
-  assert.equal(b.field('password').type, 'password');
+  assert.deepEqual([b.field('password').type, button.textContent], ['password', 'Show']);
   await until(b, () => /do not go together/.test(b.gate().textContent), 'the answer');
 });
 

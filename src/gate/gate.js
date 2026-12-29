@@ -86,7 +86,7 @@ export class Gate {
           <p class="why" role="alert">Use the email and password you were given.</p>
           <div class="pair">
             <label><span>Email</span><input name="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nora@kelvin.example"></label>
-            <label><span>Password</span><input name="password" type="password" autocomplete="current-password"><button class="bt" type="button" data-name="show">Show</button></label>
+            <label><span>Password</span>${this.passwordHtml()}<button class="bt" type="button" data-name="show">Show</button></label>
           </div>
           ${this.buttonHtml()}
         </div>
@@ -100,6 +100,10 @@ export class Gate {
       this.enter?.();
     });
     this.moves.fade(this.card, 0, 1, this.T.light.open);
+  }
+
+  passwordHtml() {
+    return html`<input name="password" type="password" autocomplete="current-password">`;
   }
 
   buttonHtml() {
@@ -129,8 +133,9 @@ export class Gate {
     if (empty) return this.no('Write both your email and your password.', empty);
     const written = { email: email.value.trim(), password: password.value };
     password.value = '';
-    this.show(false);
     for (const field of [email, password]) field.blur(); // or the keyboard of a phone is still up when the windows are laid out
+    password.replaceWith(draw(this.document, this.passwordHtml())); // a new field for the next try
+    this.show(false);
     this.enter = undefined;
     const words = this.part('.go').firstElementChild;
     say(words, 'Signing in');
@@ -143,7 +148,7 @@ export class Gate {
       if (this.ended()) return;
       say(words, 'Sign in');
       this.enter = () => this.tryIt(letIn, yes);
-      this.no(no.say ?? 'That did not work. Try again.', password);
+      this.no(no.say ?? 'That did not work. Try again.', this.part('[name="password"]'));
     }
   }
 

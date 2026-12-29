@@ -306,3 +306,36 @@ test('while a letter is put together, ⌘Z is not for the page', async () => {
   assert.ok(b.press('z', { metaKey: true, isComposing: true }).prevented);
   assert.ok(told());
 });
+
+test('when the password is sent a new and empty field takes its place, and stays empty', async () => {
+  const b = visit(await lend());
+  const leaves = () => b.document.activeElement.blur();
+  b.document.writes('nora@kelvin.example');
+  const written = b.field('password');
+  written.focus();
+  for (const words of ['not ', 'the one']) b.document.writes(words);
+  b.press('Enter');
+  leaves();
+  b.document.turns('undo');
+  assert.equal(b.field('password').value, '', 'while the answer is on its way');
+  await until(b, () => /do not go together/.test(b.gate().querySelector('.why').textContent), 'it says what is wrong');
+  assert.equal(b.document.activeElement, b.field('password'), 'and it can be written again at once');
+  leaves();
+  b.document.turns('redo');
+  assert.equal(b.field('password').value, '', 'after a refusal');
+  signIn(b, 'nora@kelvin.example', 'nora-in-the-test');
+  await until(b, () => b.desk, 'the field that came instead lets her in');
+});
+
+test('nobody is in a field once the password is sent, and the new one is empty then too', async () => {
+  const b = visit(await lend());
+  b.document.writes('nora@kelvin.example');
+  b.field('password').focus();
+  for (const words of ['not ', 'the one']) b.document.writes(words);
+  b.press('Enter');
+  assert.equal(b.document.activeElement, b.document.body, 'the gate lets go of the fields by itself');
+  b.document.turns('undo');
+  assert.equal(b.field('password').value, '', 'while the answer is on its way');
+  await until(b, () => /do not go together/.test(b.gate().querySelector('.why').textContent), 'it says what is wrong');
+  assert.equal(b.field('password').value, '', 'and when it has come');
+});
