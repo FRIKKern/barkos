@@ -6,7 +6,7 @@ import { all } from './dom.js';
  * The Dock: one icon for each app. A dot says it is open, a bar that it is in front. The icon nearest the pointer grows a
  * little and its neighbours feel it, and its name is there at once. Its menu is in menus.js, with the others.
  *
- * Its pictures are in src/icons/dock/, one for each theme.
+ * Its pictures are in src/icons/dock/, one for each theme. They are curves and not pixels, so they stay sharp as they grow.
  */
 
 const ICON = 48;
@@ -16,7 +16,7 @@ const GAP = 8;
 const MARK = html`<b></b><i></i><b></b>`;
 
 /** @param {string} name @param {string} theme */
-export const picture = (name, theme) => new URL(`../icons/dock/${name}-${theme}.png`, import.meta.url).href;
+export const picture = (name, theme) => new URL(`../icons/dock/${name}-${theme}.svg`, import.meta.url).href;
 
 export class Dock {
   /** @param {import('./desk.js').Desk} desk */

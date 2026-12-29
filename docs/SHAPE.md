@@ -9,6 +9,7 @@ index.html ── src/main.js        chooses the content: this page's memory, or
    src/gate/     │   the way in to a Barkpark: signing in, and a calm wall while it waits
    src/desk/     │   windows, Dock, menu bar, ⌘K, theme, backdrop. Knows no app by name
    src/apps/     │   files, sheets, document, tasks, pictures. Each knows only its host
+   src/then/     │   looking back: what every window held, after each thing that was done
    src/launch/   │   what a launch is: pure functions from content to words, numbers and changes
    src/store/    │   the door to the content, and the pace at which the eye follows it
    src/motion/   │   one clock, one spring, one place for every duration, the press of a finger
@@ -44,7 +45,7 @@ An app draws from `value` (what the eye has come to) and never keeps numbers of 
 | `own`, `holds`, `makes` | a window that belongs to the desk and lies in no store; the type of thing a file’s name must have behind it to be shown in Files; and what it can make, `{ name, run(host) }` |
 | `size(low)`, `least` | how large its window is at first, and how small it can be |
 | `resume(host)` | carries on saving a draft after a reload, without opening a window |
-| `mount(host)` | fills a window, and gives back `{ show, focus, write, reopen, viewed, save, writing, unmount }`, whichever it needs. `write` puts the keys on a page somebody opens with a mouse or the keyboard. A tap opens it for reading until the words are touched. The launch opens for reading. `save` keeps what is half written before the window goes, or with `{ stay: true }` while the person goes on writing; `writing` is what the Edit menu can do in its words (`src/desk/editing.js`) |
+| `mount(host)` | fills a window, and gives back `{ show, focus, write, letter, reopen, viewed, save, writing, stands, unmount }`, whichever it needs. `write` puts the keys on a page somebody opens with a mouse or the keyboard. A tap opens it for reading until the words are touched, or a real keyboard is used: `letter` writes the first letter, which would otherwise reach nobody. The launch opens for reading. `save` keeps what is half written before the window goes, or with `{ stay: true }` while the person goes on writing; `writing` is what the Edit menu can do in its words (`src/desk/editing.js`). `stands` says how things stand in the window now: what is chosen, and in which order. The past is handed it as `host.like`, so it stands the same |
 | `lines(desk)` | what it offers in ⌘K, each line with its own answer (`src/desk/lines.js`) |
 | `menu(desk, work)` | its own lines in Edit and View, there while it is in front |
 
@@ -105,15 +106,22 @@ A window's ways go by the clock (`frame.js`): 160 ms for a new one, which comes 
 ## Light and dark
 `look.js` dresses the desk once, and `old.js` keeps the old one on top as a second desk that lets go of its light in 240 ms. It can be turned round on the way. Presses and keys go through it to the desk itself, which keeps the caret, an open menu and what is scrolled. The browser could take a picture of the old desk instead (`document.startViewTransition`), but it loses every press while it shows one, and it was no quicker.
 
+The wall hangs with a photograph of 1280 px, so the desk is there at once. The large one is read beside the page and takes its place in one stroke when nothing moves (`sharpen()`). If it never comes, the first one stays. What the other theme needs is read ahead, also for a window that opens later.
+
 Not solved: the first change of theme after the page is opened still costs one picture of 50 to 100 ms, measured in Chrome without a graphics card. To paint each piece of the desk once in the other theme beforehand, unseen, was tried and made it no quicker.
 
 ## Which window is in front, and where the keys are
-`src/desk/windows.js`. A press brings a window to the front, except on its three lights (`lights.js`) and with ⌘ on its title bar or an edge. The keys are never left in a window that has come behind: what was half written there is saved, and they go to the one that is in front now, if its app can take them. With a mouse or the keyboard, whoever was writing on a page goes on at the same letters. A press gives the keys only to something in an app, or to a field: title bars, menus, the Dock and the wall leave them where they are. A window that is closed and opened again stands where it stood. When a phone turns, windows that would run off the screen fill the desk until it turns back. The green light keeps its own place to go back to.
+`src/desk/windows.js`. A press brings a window to the front, except on its three lights (`lights.js`), on a scroll bar and with ⌘ on its title bar or an edge. The keys are never left in a window that has come behind: what was half written there is saved, and they go to the one that is in front now, if its app can take them. With a mouse or the keyboard, whoever was writing on a page goes on at the same letters. A press gives the keys only to something in an app, or to a field: title bars, menus, the Dock and the wall leave them where they are. The scroll bars are the browser's own, so they follow the person's setting, and a press on one with the mouse only scrolls (`onBar` in `dom.js`): the caret, a number that is half written and a chosen file stay as they were. The edge you change a window's size by lies beside the bar, never on it, except where the window stands at the very side of the desk. A window that is closed and opened again stands where it stood. When a phone turns, windows that would run off the screen fill the desk until it turns back. The green light keeps its own place to go back to.
 
 `media/app.json` says what BarkOS is as an app of its own, so Chrome can install it. ⌘W comes to us only there (`Desk.isInstalled`), and only there it stands in the menu.
 
 ## The time
 `time.js` is the only clock on the wall. With `?camera=1` it stands still at the time in the content. What is done is kept with its date (`moment()`), and is said as "12:04", "yesterday 12:04" or "24 Dec" (`said()`).
+
+## Looking back
+`src/then/`. The clock is a handle. Draw it to the left and every open window shows what it held then, together; let go, and it is now. An app knows only its host, so the past is another host, on top of the living windows. The desk is never told: what is half written stays in the hand, and what others do is there when you are back.
+
+`past.js` plays the changes on from where the store says that it `began`, and must come to exactly what the store has been told. If it doesn't, the clock is only a clock. So it is there without a server and not on a Barkpark, where other tools write without a change. Who was there, and where windows stood, is never saved, so it isn't shown. To take it away, delete the folder, its tests and `test/bite/then.js`, what names it in `index.html`, `main.js`, `start.js`, `menubar.js`, `test/bite/faults.js` and `test/open.test.js`, and `stands` and `host.like` in the apps.
 
 ## What reaches you
 When somebody shares a window with you or reminds you of something, a note on your own desk says who and what, and opens it (`src/desk/told.js`). It is read from the list of what has been done, so nothing more is saved for it. An app says what else is meant for you with `tells(desk, edit)`. You are told once in each browser. Somebody without an account can't be told, and nobody can where nobody else can be: then Share and Remind say so.

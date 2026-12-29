@@ -16,6 +16,7 @@ const NOTE = 126; // from the bottom of the screen to the top of what is said th
 const PAGE = 664; // so wide the table on the page has all its columns
 const HEAD = 156; // of a table: all that stands above its markets, and 5 px under the last one, so no words of the next are seen
 const WHOLE = 650; // so high a page of that width shows all it says, down to its two buttons
+const STORY = 524; // so high a page on a phone shows the whole table on it, and nothing of the next heading
 const LEAST = 420; // so narrow a window can be made by hand: see windows.js
 
 /** What is free on each side of a window that is as wide as the screen. On the narrowest phones the table needs the rest. @param {number} w */
@@ -101,7 +102,7 @@ function pageAboveTable(w, h) {
   const [side, gap, top, row] = [aside(w), 16, TOP + 14, 28];
   const both = h - NOTE - 8 - gap - top;
   const rows = Math.max(1, Math.min(7, Math.floor((both * 0.6 - HEAD) / row)));
-  const page = Math.min(500, both - HEAD - rows * row);
+  const page = Math.min(STORY, both - HEAD - rows * row);
   const wide = Math.min(696, w - 2 * side);
   const place = { x: Math.round((w - wide) / 2), y: top, w: wide };
   return [

@@ -42,6 +42,7 @@ export class MenuBar {
         <button class="ib" data-do="theme" title="Light or dark" aria-label="Light or dark">${themeIcon(desk.theme)}</button>
         <span class="clock"><span class="dim"></span><span class="time"></span></span></nav>`,
     );
+    this.time = desk.time;
     desk.time.follow(() => this.showTime());
     this.showTime();
   }
@@ -51,7 +52,7 @@ export class MenuBar {
   }
 
   showTime() {
-    const { date, time } = this.desk.time;
+    const { date, time } = this.time;
     say(this.part('.clock .dim'), date);
     say(this.part('.clock .time'), time);
   }

@@ -11,7 +11,8 @@ const media = (name) => new URL(`../../../media/${name}.jpg`, import.meta.url).h
 
 /** @param {{ photo: string }} picture @param {string} theme */
 function photograph({ photo }, theme) {
-  return html`<img decoding="sync" src="${media(`${photo}-${theme}`)}" data-dark="${media(`${photo}-dark`)}" data-light="${media(`${photo}-light`)}" data-small="${media(`${photo}-${theme}-480`)}" alt="Kelvin Two">`;
+  const small = (one) => media(`${photo}-${one}-480`);
+  return html`<img decoding="sync" src="${media(`${photo}-${theme}`)}" data-dark="${media(`${photo}-dark`)}" data-light="${media(`${photo}-light`)}" data-small="${small(theme)}" data-small-dark="${small('dark')}" data-small-light="${small('light')}" alt="Kelvin Two">`;
 }
 
 /** What can be done with the still, and by whom. @param {any} desk */

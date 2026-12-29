@@ -8,6 +8,8 @@ import { fields } from './fields.js';
 import { files } from './files.js';
 import { fits } from './fits.js';
 import { mac } from './mac.js';
+import { speed } from './speed.js';
+import { then } from './then.js';
 import { theme } from './theme.js';
 import { trial } from './trial.js';
 import { writing } from './writing.js';
@@ -119,7 +121,8 @@ export const faults = [
 
   // ---------- light and dark ----------
   ...theme(plant),
-  ...plant('desk', 'apps/tasks/index.js', [['tasks move that nobody moved', 'if (this.ticked) this.move(this.ticked);\n    else this.follow();', "this.move(this.ticked ?? 'decide');"]]),
+  ...speed(plant),
+  ...then(plant),
 
   // ---------- two people at once ----------
   ...plant('together', 'store/edits.js', [['somebody else’s number is written over in silence', 'rev: doc.rev,', 'rev: Infinity,']]),
@@ -254,7 +257,7 @@ export const faults = [
     ['Show All puts you somewhere else', 'if (front) front.z = this.highest() + 1;', ''],
     ['the number goes with the app that is quit', 'this.letGo(window);\n    this.list', 'this.list'],
     ['the number goes with the app that is hidden', '    work.save?.();\n', ''],
-    ['a menu takes the caret away', '!event.target.closest(TAKES) && event.preventDefault()', 'false'],
+    ['a menu takes the caret away', '!event.target.closest(TAKES)', 'false'],
   ]),
   ...plant('menus', 'desk/menus.js', [
     ['Escape in a menu throws away the number, too', 'this.key(event) && event.stopPropagation()', 'this.key(event)'],

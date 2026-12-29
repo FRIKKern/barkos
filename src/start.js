@@ -1,8 +1,10 @@
 import { apps } from './apps/index.js';
 import { Desk } from './desk/desk.js';
 import { Fields } from './desk/fields.js';
+import { isSharp, sharpen } from './desk/look.js';
 import { createMotion } from './motion/motion.js';
 import { layOut } from './scenes.js';
+import { Then } from './then/then.js';
 
 /** What the desk is made of. */
 export const TYPES = ['workspace', 'market', 'file', 'person', 'task', 'decision', 'picture', 'page', 'passage'];
@@ -35,9 +37,14 @@ export async function start({ window, element, open }) {
   const scene = address.hash.slice(1);
   const theme = asks('theme') === 'light' ? 'light' : 'dark';
   element.classList.add(theme); // its own quiet ground, until the store knows what stands on it
-  const motion = createMotion(window, { calm: asks('calm') === '1', camera: asks('camera') === '1' });
+  const camera = asks('camera') === '1';
+  const motion = createMotion(window, { calm: asks('calm') === '1', camera });
   const fields = new Fields(window.document); // before anybody signs in, for those are fields too
-  const { store, lift, leave, others, drafts, pending } = await open({ window, motion, theme });
+  const opening = open({ window, motion, theme });
+  const { body } = window.document;
+  let isOpen = false;
+  sharpen(body, theme, { isOver: () => isOpen }); // whoever signs in sits before that wall for a while
+  const { store, lift, leave, others, drafts, pending } = await opening;
   const types = [...TYPES, 'change'];
   await known(store, types);
 
@@ -46,6 +53,7 @@ export async function start({ window, element, open }) {
     window.history.replaceState(null, '', address);
   };
   const desk = new Desk({ window, element, store, types, apps, motion, theme, fields, remember, leave, others, drafts });
+  if (store.began) new Then(desk, types);
   const laid = layOut(scene, desk.size);
   for (const { file, ...how } of laid) if (desk.content.one('file', file)) desk.windows.open(file, { ...how, instantly: true });
 
@@ -55,7 +63,10 @@ export async function start({ window, element, open }) {
   }
 
   await settled(desk);
+  // a camera takes its picture at once, and a wall that is sharp in front of the desk must not turn coarse as it goes
+  if (camera || isSharp(body, theme)) await sharpen(element, desk.theme);
   for (const { file, shows } of laid) if (shows) bring(desk.windows.get(file)?.frame.element, shows);
+  isOpen = true; // from here on the wall in front stays as it is, and only the desk's own turns sharp
   lift?.();
   if (scene === 'command') desk.palette.open('uk');
   wake(desk);

@@ -16,6 +16,8 @@ const isOver = (b) => b.document.body.children.length === 1 && !b.desk.look.old;
 
 test('the old desk stays on top of the new one and lets go of its light, and all of it takes 240 ms', async () => {
   const b = await open('?theme=dark#write');
+  await new Promise((go) => setImmediate(go));
+  assert.match(b.one('.wall[data-theme="dark"] .photo').getAttribute('src'), /desk-dark\.jpg$/, 'the large photograph has come');
   const wall = b.one('.wall[data-theme="light"]');
   assert.ok(b.light(wall) <= 0.001, 'the other photograph hangs there already, unseen');
   b.tap(button(b));
@@ -23,7 +25,7 @@ test('the old desk stays on top of the new one and lets go of its light, and all
   assert.ok(isIn(b, 'light') && old(b).classList.contains('dark') && !old(b).classList.contains('light'), 'dressed in the picture of the press');
   assert.match(b.window.location.search, /theme=light/);
   assert.match(old(b).querySelector('.photo').getAttribute('src'), /desk-dark-1280\.jpg$/, 'it has a photograph that is quick to read');
-  assert.ok(b.all('img[data-dark]').every((image) => /-light\.(png|jpg)$/.test(image.getAttribute('src'))));
+  assert.ok(b.all('img[data-dark]').every((image) => /-light\.(svg|jpg)$/.test(image.getAttribute('src'))));
   const light = run(b, 15);
   assert.ok(light.at(-1) === 0 && light.at(-3) > 0 && light.every((x, i) => !i || x <= light[i - 1]), String(light));
   assert.ok(light.filter((x) => x > 0.35 && x < 0.66).length <= 1, `too long in the grey, where nothing can be read: ${light}`);
@@ -59,6 +61,66 @@ test('pressed twice in one picture, it is as it was', async () => {
   assert.match(b.window.location.search, /theme=dark/);
 });
 
+test('what stands out of focus behind ⌘K is painted from small photographs, also after the first change of theme', async () => {
+  const b = await open('?theme=dark#desk');
+  const isRead = (name) => b.window.asked.some((address) => address.endsWith(name));
+  assert.ok(isRead('desk-dark-480.jpg') && isRead('desk-light-480.jpg'), 'or the large one is decoded while everything waits');
+  b.tap(b.all('.di').find((one) => one.dataset.app === 'pictures'));
+  b.settle();
+  await null;
+  assert.ok(isRead('kelvin-two-dark-480.jpg'));
+});
+
+test('⌘K shows the desk out of focus as it is now: with the pictures of this theme, also when it turned back halfway', async () => {
+  const b = await open('?theme=dark#desk');
+  b.click(b.all('.di').find((one) => one.dataset.app === 'pictures'));
+  await null;
+  /** The photographs ⌘K paints behind itself. */
+  const painted = async () => {
+    await null; // the backdrop hears of what has changed
+    const found = new Set();
+    b.document.pen.drawImage = (image) => found.add([...b.desk.backdrop.small].find(([, copy]) => copy === image)?.[0].split('/').at(-1));
+    b.command('k');
+    b.settle();
+    b.key('Escape');
+    return [...found].filter((name) => name?.endsWith('.jpg')).sort();
+  };
+  const small = (theme) => [`desk-${theme}-480.jpg`, `kelvin-two-${theme}-480.jpg`];
+  assert.deepEqual(await painted(), small('dark'));
+  assert.ok(b.window.asked.some((address) => address.endsWith('kelvin-two-light-480.jpg')), 'read before the theme changes');
+  b.click(button(b));
+  assert.deepEqual(await painted(), small('light'));
+  b.tap(button(b));
+  run(b, 7);
+  b.tap(button(b));
+  b.settle();
+  assert.deepEqual(await painted(), small('light'), 'turned back');
+  b.click(button(b));
+  assert.deepEqual(await painted(), small('dark'));
+});
+
+test('while somebody writes, nobody looks through the whole desk for pictures', async () => {
+  const b = await open('?theme=dark#write');
+  const { element } = b;
+  const looked = [];
+  const { querySelectorAll } = element;
+  element.querySelectorAll = (selector) => (looked.push(selector), querySelectorAll.call(element, selector));
+  b.one('.col p').append(b.document.createTextNode('and so on'), b.document.createElement('span'));
+  await null;
+  assert.deepEqual(looked.filter((selector) => /img/.test(selector)), []);
+});
+
+test('a picture in a window that was opened later is read in both themes before the theme changes', async () => {
+  const b = await open('?theme=dark#desk');
+  const isRead = (name) => b.window.asked.some((address) => address.endsWith(name));
+  assert.ok(!isRead('kelvin-two-light.jpg'), 'nobody has asked for it yet');
+  b.tap(b.all('.di').find((one) => one.dataset.app === 'pictures'));
+  b.settle();
+  await null;
+  assert.ok(isRead('kelvin-two-light.jpg') && isRead('kelvin-two-dark.jpg'));
+  assert.equal(new Set(b.window.asked).size, b.window.asked.length, 'and nothing is read twice');
+});
+
 test('a picture opened while the theme turns back is right when it turns once more, from the press and to the end', async () => {
   const b = await open('?theme=dark#desk');
   b.tap(button(b));
@@ -71,7 +133,7 @@ test('a picture opened while the theme turns back is right when it turns once mo
   run(b, 1);
   assert.ok(old(b), 'it is still on its way');
   b.tap(button(b));
-  const wrong = () => b.all('img[data-dark]').map((image) => image.getAttribute('src')).filter((address) => !/-light\.(png|jpg)$/.test(address));
+  const wrong = () => b.all('img[data-dark]').map((image) => image.getAttribute('src')).filter((address) => !/-light\.(svg|jpg)$/.test(address));
   assert.ok(old(b), 'the old desk is still seen');
   for (let i = 0; i < 20; i++) {
     assert.deepEqual(wrong(), [], `picture ${i}`);

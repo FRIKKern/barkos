@@ -17,6 +17,7 @@ export const fields = (plant) => [
     ['the page hears of an undo that was stopped in a field', '    event.stopPropagation();\n', ''],
     ['the browser’s own Undo in a field isn’t watched', 'else if (field) this.guard(event, field, what);', 'else if (field) this.see(field);'],
     ['what the browser filled in is taken for something written', ' && event.inputType !== undefined', ''],
+    ['undo takes away what the browser filled in', ' || this.at.is !== value', ''],
     ['what is taken back in a field can’t be done again', 'is: field.value, last }', 'is: field.value }'],
     ['⌘Z breaks a letter that is being put together', 'if (composing) event.preventDefault();', 'if (composing) return;'],
   ]),
@@ -29,8 +30,7 @@ export const fields = (plant) => [
   ...plant('fields', 'desk/editing.js', [
     ['Undo in the menu goes on into the page', "canUndo: fields.can(field, 'undo')", "canUndo: document.queryCommandEnabled('undo')"],
   ]),
-  ...plant('gate', 'start.js', [['undo in the password takes letters from the email', '  const fields = new Fields(window.document); // before anybody signs in, for those are fields too\n  const { store, lift, leave, others, drafts, pending } = await open({ window, motion, theme });', '  const { store, lift, leave, others, drafts, pending } = await open({ window, motion, theme });\n  const fields = new Fields(window.document);']]),
-  ...plant('gate', 'desk/fields.js', [['undo gives a sent password back', ' || this.at.is !== value', '']]),
+  ...plant('gate', 'start.js', [['undo in the password takes letters from the email', '  const fields = new Fields(window.document); // before anybody signs in, for those are fields too\n  const opening = open({ window, motion, theme });', '  const opening = open({ window, motion, theme });\n  await opening;\n  const fields = new Fields(window.document);']]),
   ...plant('table', 'keyboard.js', [
     ['Enter and Escape finish the number in the middle of a digit', 'event.isComposing || ', ''],
     ['the key that ends a composition also saves the number', ' || event.keyCode === 229', ''],

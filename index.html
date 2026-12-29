@@ -12,6 +12,121 @@
 <link rel="stylesheet" href="styles/apps.css">
 <link rel="stylesheet" href="styles/palette.css">
 <link rel="stylesheet" href="styles/gate.css">
+<link rel="stylesheet" href="src/then/then.css">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/Geist-var-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/GeistMono-var-latin.woff2">
+<!-- the Dock’s pictures in both themes, or they come one by one into a tray that is there already -->
+<link rel="preload" as="image" type="image/svg+xml" href="src/icons/dock/files-dark.svg">
+<link rel="preload" as="image" type="image/svg+xml" href="src/icons/dock/agility-dark.svg">
+<link rel="preload" as="image" type="image/svg+xml" href="src/icons/dock/sheets-dark.svg">
+<link rel="preload" as="image" type="image/svg+xml" href="src/icons/dock/pictures-dark.svg">
+<link rel="preload" as="image" type="image/svg+xml" href="src/icons/dock/tasks-dark.svg">
+<link rel="preload" as="image" type="image/svg+xml" href="src/icons/dock/files-light.svg">
+<link rel="preload" as="image" type="image/svg+xml" href="src/icons/dock/agility-light.svg">
+<link rel="preload" as="image" type="image/svg+xml" href="src/icons/dock/sheets-light.svg">
+<link rel="preload" as="image" type="image/svg+xml" href="src/icons/dock/pictures-light.svg">
+<link rel="preload" as="image" type="image/svg+xml" href="src/icons/dock/tasks-light.svg">
+<!-- every file the program is made of, so the browser asks for them all at once: test/ahead.test.js says when one is missing -->
+<link rel="modulepreload" href="src/apps/document/by-menu.js">
+<link rel="modulepreload" href="src/apps/document/index.js">
+<link rel="modulepreload" href="src/apps/document/page.js">
+<link rel="modulepreload" href="src/apps/document/writing/begin.js">
+<link rel="modulepreload" href="src/apps/document/writing/caret.js">
+<link rel="modulepreload" href="src/apps/document/writing/cursors.js">
+<link rel="modulepreload" href="src/apps/document/writing/face.js">
+<link rel="modulepreload" href="src/apps/document/writing/hand.js">
+<link rel="modulepreload" href="src/apps/document/writing/history.js">
+<link rel="modulepreload" href="src/apps/document/writing/letters.js">
+<link rel="modulepreload" href="src/apps/document/writing/merge.js">
+<link rel="modulepreload" href="src/apps/document/writing/paper.js">
+<link rel="modulepreload" href="src/apps/document/writing/paras.js">
+<link rel="modulepreload" href="src/apps/document/writing/places.js">
+<link rel="modulepreload" href="src/apps/document/writing/there.js">
+<link rel="modulepreload" href="src/apps/document/writing/tries.js">
+<link rel="modulepreload" href="src/apps/document/writing/whose.js">
+<link rel="modulepreload" href="src/apps/files/index.js">
+<link rel="modulepreload" href="src/apps/index.js">
+<link rel="modulepreload" href="src/apps/pictures/index.js">
+<link rel="modulepreload" href="src/apps/shared/deciding.js">
+<link rel="modulepreload" href="src/apps/shared/stock.js">
+<link rel="modulepreload" href="src/apps/shared/ticked.js">
+<link rel="modulepreload" href="src/apps/sheets/answers.js">
+<link rel="modulepreload" href="src/apps/sheets/index.js">
+<link rel="modulepreload" href="src/apps/sheets/sheet.js">
+<link rel="modulepreload" href="src/apps/sheets/table.js">
+<link rel="modulepreload" href="src/apps/tasks/index.js">
+<link rel="modulepreload" href="src/desk/about.js">
+<link rel="modulepreload" href="src/desk/answer.js">
+<link rel="modulepreload" href="src/desk/backdrop.js">
+<link rel="modulepreload" href="src/desk/clash.js">
+<link rel="modulepreload" href="src/desk/commands.js">
+<link rel="modulepreload" href="src/desk/connection.js">
+<link rel="modulepreload" href="src/desk/content.js">
+<link rel="modulepreload" href="src/desk/density.js">
+<link rel="modulepreload" href="src/desk/desk.js">
+<link rel="modulepreload" href="src/desk/dock.js">
+<link rel="modulepreload" href="src/desk/dom.js">
+<link rel="modulepreload" href="src/desk/done.js">
+<link rel="modulepreload" href="src/desk/drag.js">
+<link rel="modulepreload" href="src/desk/editing.js">
+<link rel="modulepreload" href="src/desk/fields.js">
+<link rel="modulepreload" href="src/desk/frame.js">
+<link rel="modulepreload" href="src/desk/here.js">
+<link rel="modulepreload" href="src/desk/keys.js">
+<link rel="modulepreload" href="src/desk/lights.js">
+<link rel="modulepreload" href="src/desk/lines.js">
+<link rel="modulepreload" href="src/desk/look.js">
+<link rel="modulepreload" href="src/desk/menubar.js">
+<link rel="modulepreload" href="src/desk/menus.js">
+<link rel="modulepreload" href="src/desk/notes.js">
+<link rel="modulepreload" href="src/desk/old.js">
+<link rel="modulepreload" href="src/desk/palette.js">
+<link rel="modulepreload" href="src/desk/people.js">
+<link rel="modulepreload" href="src/desk/time.js">
+<link rel="modulepreload" href="src/desk/told.js">
+<link rel="modulepreload" href="src/desk/windows.js">
+<link rel="modulepreload" href="src/gate/enter.js">
+<link rel="modulepreload" href="src/gate/gate.js">
+<link rel="modulepreload" href="src/gate/trial.js">
+<link rel="modulepreload" href="src/html.js">
+<link rel="modulepreload" href="src/icons/ui.js">
+<link rel="modulepreload" href="src/keyboard.js">
+<link rel="modulepreload" href="src/launch/decision.js">
+<link rel="modulepreload" href="src/launch/markets.js">
+<link rel="modulepreload" href="src/launch/words.js">
+<link rel="modulepreload" href="src/main.js">
+<link rel="modulepreload" href="src/motion/camera.js">
+<link rel="modulepreload" href="src/motion/clock.js">
+<link rel="modulepreload" href="src/motion/motion.js">
+<link rel="modulepreload" href="src/motion/moves.js">
+<link rel="modulepreload" href="src/motion/press.js">
+<link rel="modulepreload" href="src/motion/rows.js">
+<link rel="modulepreload" href="src/motion/tokens.js">
+<link rel="modulepreload" href="src/motion/value.js">
+<link rel="modulepreload" href="src/scenes.js">
+<link rel="modulepreload" href="src/start.js">
+<link rel="modulepreload" href="src/store/barkpark/doors.js">
+<link rel="modulepreload" href="src/store/barkpark/gather.js">
+<link rel="modulepreload" href="src/store/barkpark/keep.js">
+<link rel="modulepreload" href="src/store/barkpark/line.js">
+<link rel="modulepreload" href="src/store/barkpark/open.js">
+<link rel="modulepreload" href="src/store/barkpark/session.js">
+<link rel="modulepreload" href="src/store/barkpark/shape.js">
+<link rel="modulepreload" href="src/store/barkpark/stream.js">
+<link rel="modulepreload" href="src/store/barkpark/usable.js">
+<link rel="modulepreload" href="src/store/barkpark/words.js">
+<link rel="modulepreload" href="src/store/contract.js">
+<link rel="modulepreload" href="src/store/drafts.js">
+<link rel="modulepreload" href="src/store/edits.js">
+<link rel="modulepreload" href="src/store/kelvin.js">
+<link rel="modulepreload" href="src/store/lines.js">
+<link rel="modulepreload" href="src/store/memory.js">
+<link rel="modulepreload" href="src/store/pace.js">
+<link rel="modulepreload" href="src/store/place.js">
+<link rel="modulepreload" href="src/then/page.js">
+<link rel="modulepreload" href="src/then/past.js">
+<link rel="modulepreload" href="src/then/then.js">
+<link rel="modulepreload" href="src/then/windows.js">
 <style>
   .advice { position: fixed; z-index: 100000; top: 35%; left: 0; right: 0; margin: auto; width: 90%; max-width: 24em; padding: 24px; border-radius: 14px; background: #242425; color: #fff; font: 16px/1.5 system-ui, sans-serif; }
 </style>

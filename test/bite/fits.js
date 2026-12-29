@@ -2,6 +2,50 @@
 
 /** @param {(tests: string, file: string, list: [string, string, string][]) => import('./faults.js').Fault[]} plant */
 export const fits = (plant) => [
+  ...plant('scroll-bars', 'styles/apps.css', [
+    ['the page hides how much more there is', '.page { overflow-anchor:', '.page { scrollbar-width: none; overflow-anchor:'],
+    ['the tasks hide how much more there is', '.list { flex:', '.list { scrollbar-width: none; flex:'],
+    ['the files and the table hide how much more there is', '.rows { flex:', '.rows { scrollbar-width: none; flex:'],
+    ['the tasks get a scroll bar along the bottom too', 'padding: 0 8px 8px; overflow-y: auto; overflow-x: hidden;', 'padding: 0 8px 8px; overflow-y: auto;'],
+    ['a scroll bar pushes the numbers out from under their headings', 'padding-right: min(12px, var(--out) + 13px - 100cqw + 100%);', 'padding-right: 12px;'],
+    ['the row reaches in under the scroll bar', 'margin-right: max(-1px, var(--out) - 100cqw + 100%);', 'margin-right: calc(var(--out) - 100cqw + 100%);'],
+    ['on a phone the numbers stand beside their headings', '  .rows .row { --out: 4px; }\n', ''],
+    ['the words move when the page gets a scroll bar', 'max(48px, 50cqw - 300px)', 'max(48px, 50% - 300px)'],
+    ['the words break in new places when the page gets a scroll bar', 'max-width: calc(100cqw - 96px)', 'max-width: calc(100% - 96px)'],
+    ['on a phone with a wide scroll bar the numbers stand beside their headings', 'max(-1px, var(--out)', 'max(0px, var(--out)'],
+    ['the page behind loses the ends of its lines when it comes to the front', '.back .page { container-type: inline-size;', '.back .page {'],
+    ['the words of the page behind are cut off by the table', 'padding-left: calc(var(--bm) - 48px);', 'padding-left: 20px;'],
+    ['the words move when the page behind gets a scroll bar', 'scrollbar-gutter: stable;', ''],
+    ['the table on the page behind reaches out over its edge', 'max-width: calc(100cqw - 96px)', 'max-width: calc(100cqw - 112px)'],
+  ]),
+  ...plant('scroll-bars', 'desk/dom.js', [
+    ['a finger at the side of a list behind brings nothing forward', "pointerType === 'touch' || ", ''],
+    ['a press outside the desk stops everything', 'hasAttribute?.(', 'hasAttribute('],
+    ['a scroll bar that lies over the table is taken for the table', '(takesRoom ? 0 : OVER)', '0'],
+    ['the edge of the table is taken for its scroll bar', '(takesRoom ? 0 : OVER)', 'OVER'],
+    ['a scroll bar is seen where everything is in view', ' || target.scrollHeight <= target.clientHeight', ''],
+  ]),
+  ...plant('scroll-bars', 'desk/windows.js', [
+    ['a drag in the scroll bar takes the caret', 'scrolls || !event.target.closest(TAKES)', '!event.target.closest(TAKES)'],
+    ['a scroll bar in the tasks takes the caret from the page', 'scrolls || !event.target.closest(TAKES)', '!scrolls && !event.target.closest(TAKES)'],
+    ['a finger at the side of a list leaves the keys behind', '!desk.press.byFinger && onBar(event)', 'onBar(event)'],
+    ['a scroll bar behind brings its window to the front', " || onBar(event)) return;", ') return;'],
+  ]),
+  ...plant('scroll-bars', 'apps/sheets/sheet.js', [['a scroll bar saves a number that is half written', '!onBar(event) && ', '']]),
+  ...plant('scroll-bars', 'apps/files/index.js', [['a scroll bar lets go of the chosen file', ' && !onBar(event)', '']]),
+  ...plant('scroll-bars', 'styles/desk.css', [
+    ['the side of the window lies on the scroll bar', 'clamp(-7px, var(--end) - 100vw, -4px)', '-4px'],
+    ['at the side of the desk a window has no side to take', 'clamp(-7px, var(--end) - 100vw, -4px)', '-7px'],
+    ['the corner lies on the end of the scroll bar', ' clip-path: polygon(17px 0, 100% 0, 100% 100%, 0 100%, 0 17px, 10px 17px, 17px 10px);', ''],
+    ['the corner is hard to catch', 'width: 24px; height: 24px; bottom: -7px;', 'width: 19px; height: 19px; bottom: -2px;'],
+    ['the foot of the window lies on the end of the scroll bar', 'bottom: -4px; right: 17px;', 'bottom: -4px;'],
+  ]),
+  ...plant('scroll-bars', 'desk/frame.js', [['a window has forgotten where its side is', "    this.element.style.setProperty('--end', `${x + w}px`);\n", '']]),
+  ...plant('turn', 'gate/gate.js', [
+    ['the windows are laid out over the keyboard of a phone', 'for (const field of [email, password]) field.blur();', ''],
+    ['only the password lets go of the keyboard', 'for (const field of [email, password]) field.blur();', 'password.blur();'],
+    ['a wrong password leaves nobody with the keys', '    focus(field);\n  }\n\n  // ---------- waiting', '  }\n\n  // ---------- waiting'],
+  ]),
   ...plant('turn', 'scenes.js', [['a table opened sideways shows one market', 'phone && w > h ? 0 : ', '']]),
   ...plant('turn', 'desk/desk.js', [['a small window on a computer is taken for a phone', " && window.matchMedia('(pointer: coarse)').matches", '']]),
   ...plant('turn', 'desk/windows.js', [
@@ -31,6 +75,7 @@ export const fits = (plant) => [
   ...plant('fits', 'scenes.js', [['on a high and narrow screen the two stand beside each other all the same', 'if (w < 900 && h > w)', 'if (w < 100)'],
     ['on a phone what is said lies over the last markets in the table', 'const both = h - NOTE - 8 - gap - top;', 'const both = h - DOCK - 14 - gap - top;'],
     ['on a phone Italy is cut off by the edge of its window', 'const HEAD = 156;', 'const HEAD = 134;'],
+    ['on a phone the table on the page ends in the middle of a line', 'const STORY = 524;', 'const STORY = 500;'],
   ]),
   ...plant('fits', 'scenes.js', [
     ['on a phone the table is as narrow as if there were room beside it', "if (wide < LEAST) return pile(['launch', 'markets'], w, h);", ''],
@@ -77,6 +122,9 @@ export const fits = (plant) => [
     ['Share and the faces go even when the title stands alone', '.document .tb:has(.sub:not(:empty)) .pp, .document .tb:has(.sub:not(:empty)) .bt', '.document .tb .pp, .document .tb .bt'],
     ['the table cuts its summary', '.sum .say { white-space: normal;', '.sum .say { white-space: nowrap;'],
     ['the still cuts the reminder', '.under { white-space: normal; }', ''],
+    ['on a narrow page a name lies over the words after it', '  .col p .car:has(.tag.up) { width: 18px; }\n', ''],
+    ['on a narrow page a name is cut off in its second letter', 'font-weight: 600; letter-spacing: 1em;', 'font-weight: 600;'],
+    ['on a narrow page a name lies over the line above', 'top: -1px; width: 18px;', 'width: 18px;'],
     ['a long word on the page is lost', '.col p { overflow-wrap: anywhere; }', '.col p { overflow-wrap: normal; }'],
     ['a long task ends in three dots', 'min-width: 0; white-space: normal; overflow-wrap: anywhere;', 'white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'],
   ]),

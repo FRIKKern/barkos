@@ -1,6 +1,6 @@
 import { draw, html } from '../html.js';
 import { asStyle, isLow } from './density.js';
-import { say } from './dom.js';
+import { onBar, onPress, say } from './dom.js';
 import { dragWindow, resizeWindow, TOP } from './drag.js';
 import { Frame } from './frame.js';
 import { LIGHTS } from './lights.js';
@@ -22,6 +22,7 @@ import { discs, followPeople } from './people.js';
  * @property {{ density?: import('./density.js').Density, behind?: number }} laid how its lines were laid when it was opened
  * @property {any} work what the app gave back when it was mounted
  * @property {string} [row] where in the file you are
+ * @property {boolean} [isTapped] a finger has brought it here, and that gave it no keys
  */
 
 const DOCK = 76; // px at the bottom that the Dock wants for itself
@@ -43,8 +44,11 @@ export class Windows {
     this.stood = new Map();
     desk.pace.watch({ type: 'file' }, ({ moment }) => moment === 'land' && this.showPeople());
     desk.store.watch({ type: 'page' }, () => this.showTitles()); // somebody is writing it, so it doesn’t wait for the eye
-    desk.element.addEventListener('pointerdown', (event) => this.touch(event));
-    desk.element.addEventListener('mousedown', (event) => !event.target.closest(TAKES) && event.preventDefault()); // or the browser would take the caret away
+    onPress(desk.element, (event) => this.touch(event));
+    desk.element.addEventListener('mousedown', (event) => {
+      const scrolls = !desk.press.byFinger && onBar(event); // this event doesn’t say that it comes from a finger
+      if (scrolls || !event.target.closest(TAKES)) event.preventDefault(); // or the browser would take the caret away
+    });
     desk.element.addEventListener('dblclick', (event) => {
       if (event.target.closest('[data-drag]') && !event.target.closest('button')) this.fill(this.at(event.target).id);
     });
@@ -179,9 +183,10 @@ export class Windows {
     this.order();
   }
 
-  /** A finger brings the page back for reading. The keyboard waits for a touch on the words. @param {Open | undefined} window */
+  /** A finger brings the page back for reading. The keyboard on the screen waits for a touch on the words, and a letter from a real one is seen to in keys.js. @param {Open | undefined} window */
   focus(window) {
     if (window && !(this.desk.press.byFinger && window.work.write)) window.work.focus?.();
+    else if (window) window.isTapped = true;
   }
 
   /** The window in front has the keys, unless somebody has taken them somewhere else: to ⌘K, or along the Dock. */
@@ -309,10 +314,10 @@ export class Windows {
     this.desk.notes.giveWay();
   }
 
-  /** A window behind comes to the front, unless it is only its lights you want, or it is moved with ⌘ where it lies. */
+  /** A window behind comes to the front, unless it is only its lights or its scroll bar you want, or it is moved with ⌘ where it lies. */
   touch(event) {
     const element = event.target.closest('.win');
-    if (event.button || !element || element.classList.contains('gone')) return;
+    if (event.button || !element || element.classList.contains('gone') || onBar(event)) return;
     const window = this.at(element);
     if (!window) return;
     const edge = event.target.closest('[data-edge]');

@@ -110,15 +110,16 @@ export class Gate {
     const button = event.target.closest('button');
     if (!button) return;
     if (!this.press.counts(event, button)) return event.preventDefault(); // let go somewhere else: nothing is sent
-    if (button.type === 'button') this.show(this.part('[name="password"]').type === 'password');
+    if (button.type !== 'button') return;
+    const field = this.part('[name="password"]');
+    this.show(field.type === 'password');
+    focus(field);
   }
 
   /** A password somebody else made up is easier to write when it can be seen. @param {boolean} on */
   show(on) {
-    const field = this.part('[name="password"]');
-    field.type = on ? 'text' : 'password';
+    this.part('[name="password"]').type = on ? 'text' : 'password';
     say(this.part('.pair button'), on ? 'Hide' : 'Show');
-    focus(field);
   }
 
   async tryIt(letIn, yes) {
@@ -129,6 +130,7 @@ export class Gate {
     const written = { email: email.value.trim(), password: password.value };
     password.value = '';
     this.show(false);
+    for (const field of [email, password]) field.blur(); // or the keyboard of a phone is still up when the windows are laid out
     this.enter = undefined;
     const words = this.part('.go').firstElementChild;
     say(words, 'Signing in');

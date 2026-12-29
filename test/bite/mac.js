@@ -10,7 +10,7 @@ export const mac = (plant) => [
   ...plant('mac', 'desk/windows.js', [
     ['a light brings its window forward', "event.target.closest('.ctl') || ", ''],
     ['⌘ brings the window forward all the same', '((bar || edge) && event.metaKey)', 'false'],
-    ['the keys leave the words when a window behind is seen to', '!event.target.closest(TAKES) && event.preventDefault()', 'false'],
+    ['the keys leave the words when a window behind is seen to', '!event.target.closest(TAKES)', 'false'],
     ['somebody goes on writing in a page that lies behind', 'if (front !== this.was && window !== front && ', 'if (false && '],
     ['the window that is next has no keys', "    this.order();\n    this.giveKeys();\n    window.frame.leave", '    this.order();\n    window.frame.leave'],
     ['the windows of an app change their order when it comes forward', '.sort((a, b) => a.z - b.z)', '.sort((a, b) => b.z - a.z)'],
@@ -110,7 +110,7 @@ export const mac = (plant) => [
   ...plant('table', 'apps/sheets/sheet.js', [
     ['two rows are lit', "row.classList.toggle('on', row === to);", "if (row === to) row.classList.add('on');"],
     ['a market that is ready stays among those that aren’t', "    if (moment === 'land') this.putRight();\n", ''],
-    ['one that comes in stands last, wherever it belongs', 'next < 0 ? ids.length : next', 'ids.length'],
+    ['one that comes in stands last, wherever it belongs', 'next < 0 ? all.length : next', 'all.length'],
     ['sorted by a number on its way, the column is wrong until it is pressed again', 'this.isEarly = this.isBehind();', ''],
     ['rows change places by themselves, whoever writes a number', 'this.isEarly && !this.editing', '!this.editing'],
     ['rows change places under the number you are writing', 'this.isEarly && !this.editing', 'this.isEarly'],
@@ -122,6 +122,7 @@ export const mac = (plant) => [
     ['beside the Dock it lies on the first icon', 'right: calc(50% + 160px)', 'right: calc(50% + 132px)'],
   ]),
   ...plant('fits', 'styles/desk.css', [
+    ['the lights stand further in where a table is', '.tb .sub:empty {', '.sheets .tb { padding: 0 24px; }\n.tb .sub:empty {'],
     ['the opened message grows scrollbars', 'overflow-y: auto; scrollbar-width: none; z-index: 9100;', 'overflow-y: auto; z-index: 9100;'],
     ['the trial leaves no room for a second message', '.menubar:has(.told) .lent { min-width: 96px; }', ''],
     ['the date runs into the faces', '.menubar:has(.told) .lent .dim { overflow: hidden;', '.menubar:has(.told) .lent .dim { overflow: visible;'],
@@ -205,4 +206,5 @@ export const mac = (plant) => [
     ['after a quiet moment search shows bars instead of a blur', 'if (!this.canBlur()) return;', ''],
     ['search breaks when the canvas cannot draw rounded windows', " && typeof pen.roundRect === 'function'", ''],
   ]),
+  ...plant('desk', 'apps/tasks/index.js', [['tasks move that nobody moved', 'if (this.ticked) this.move(this.ticked);\n    else this.follow();', "this.move(this.ticked ?? 'decide');"]]),
 ];

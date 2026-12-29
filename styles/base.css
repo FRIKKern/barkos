@@ -25,7 +25,7 @@
 
 .light {
   color-scheme: light;
-  --desk: #ececed; --face: #fff; --win: var(--face); --back: #f7f7f7; --menu: #fff; --ask: #fff; --pane: #f8f8f8; --dockbg: #f8f8f8;
+  --desk: #ececed; --face: #fff; --win: var(--face); --back: #f7f7f7; --menu: #fff; --ask: #fff; --pane: #f8f8f8; --dockbg: #e1e1df;
   --fg: #0a0a0a; --fg2: #666; --fg3: #6b6b6b;
   --line: rgba(0, 0, 0, .08); --ring: rgba(0, 0, 0, .09); --edge: transparent;
   --hover: rgba(0, 0, 0, .03); --on: rgba(0, 0, 0, .05); --press: rgba(0, 0, 0, .09);

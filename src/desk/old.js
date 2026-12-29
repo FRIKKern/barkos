@@ -21,7 +21,10 @@ export function keepOld({ element, motion }, theme, photograph) {
   copy.setAttribute('aria-hidden', 'true');
   for (const wall of all(copy, '.wall')) {
     if (wall.dataset.theme !== theme) wall.remove();
-    else if (photograph) wall.querySelector('.photo').setAttribute('src', photograph);
+    else if (photograph) {
+      wall.querySelector('.photo').setAttribute('decoding', 'sync'); // or its first picture may be without the photograph
+      wall.querySelector('.photo').setAttribute('src', photograph);
+    }
   }
   element.parentNode.appendChild(copy);
   const scrolled = all(element, '[data-scrolls]');

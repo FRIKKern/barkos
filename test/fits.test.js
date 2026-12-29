@@ -1,41 +1,19 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { layOut } from '../src/scenes.js';
+import { columnsOf, numbers, says } from './help/widths.js';
 import { readStyles, rulesOf } from './stand-in/boxes.js';
 import { open } from './stand-in/browser.js';
 
 /**
  * The columns of a table have room at every width its window can have. The stand-in measures no words, so this adds up what the
- * style sheets ask for. The longest name is as wide as Chrome drew it.
+ * style sheets ask for (help/widths.js).
  */
 
-const LONGEST_NAME = 96; // px, "United Kingdom" in the table on the page
 const LEAST = 420; // px, the narrowest a window can be made: see windows.js
 const PHONE = 343; // px, and the narrowest one is opened, on a phone: see scenes.js
 
 const css = readStyles();
-const numbers = (text) => text.match(/[\d.]+/g).map(Number);
-
-/** The plain rules in their order, each with the widest window it holds for. */
-const rules = [];
-for (const [, most, inside, plain] of css.matchAll(/@container \(max-width: (\d+)px\) \{((?:[^{}]*\{[^{}]*\})*)\s*\}|@(?:media|keyframes)[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}|([^{}@]+\{[^{}]*\})/g))
-  for (const [, selectors, body] of (inside ?? plain ?? '').matchAll(/([^{}]+)\{([^{}]*)\}/g)) for (const selector of selectors.split(',')) rules.push({ selector: selector.trim(), body, most: most ? Number(most) : Infinity });
-
-/** What a property is in a window this wide. @param {string} selector @param {string} name @param {number} wide */
-function says(selector, name, wide) {
-  const found = rules.findLast((rule) => rule.selector === selector && rule.most >= wide && new RegExp(`(?:^|[;\\s])${name}:`).test(rule.body));
-  return found && new RegExp(`(?:^|[;\\s])${name}:\\s*([^;]+)`).exec(found.body)[1].trim();
-}
-
-/** How wide a row with columns must be, and how many of its children are left to fill them. @param {string} row @param {number} children @param {number} wide */
-function columnsOf(row, children, wide) {
-  const columns = says(row, 'grid-template-columns', wide).match(/minmax\([^)]*\)|\S+/g);
-  const gap = says(row, '--cg', wide) ?? says(row, 'column-gap', wide);
-  const widths = columns.map((column) => (column === '1fr' ? LONGEST_NAME : numbers(column)[0]));
-  const shown = Array.from({ length: children }, (_, i) => i + 1).filter((n) => says(`${row} > :nth-child(${n})`, 'display', wide) !== 'none');
-  const [, side] = numbers(says(row, 'padding', wide));
-  return { needs: widths.reduce((sum, one) => sum + one, 0) + (columns.length - 1) * numbers(gap)[0] + 2 * side, columns: columns.length, shown };
-}
 
 test('the table shows whole columns at every width its window can have', async () => {
   const b = await open('#beside');
@@ -67,7 +45,7 @@ test('so does the table on the page', async () => {
     }
 });
 
-for (const [w, h, markets] of [[375, 667, 4], [390, 844, 7], [480, 960, 7], [480, 1040, 7], [768, 1024, 7], [860, 1400, 7]])
+for (const [w, h, markets] of [[375, 667, 4], [390, 844, 7], [480, 960, 7], [480, 1072, 7], [768, 1024, 7], [860, 1400, 7]])
   test(`on a high and narrow screen, ${w} × ${h}, the page stands above the table, ${markets} markets are seen whole, and what is said covers neither of them`, () => {
     const [page, table] = layOut('beside', { w, h }).map(({ place }) => place);
     assert.ok(page.y >= 32 && table.y === page.y + page.h + 16 && table.y + table.h <= h - 126, `the table ends at ${table.y + table.h}, and the message begins at ${h - 126}`);
@@ -76,6 +54,24 @@ for (const [w, h, markets] of [[375, 667, 4], [390, 844, 7], [480, 960, 7], [480
     assert.ok(ends <= table.h, `the last of them ends at ${ends}, and the table at ${table.h}`);
     assert.ok(page.h >= 48 + 6 + 24 + 8 + 2 * 24, 'there is room for “Where we stand” and the sentence that changes, on two lines');
   });
+
+test('in the narrow picture in the README the table on the page is seen whole, and the one under it ends right under Italy', () => {
+  const [page, table] = layOut('beside', { w: 480, h: 1072 }).map(({ place }) => place);
+  assert.ok(page.h >= 524, `the page is ${page.h} px`); // added up from the style sheets; npm run pictures measures it in Chrome and stops if it is cut
+  assert.equal(table.h, 48 + 64 + 33 + 6 + 7 * 28 + 5);
+});
+
+test('on a narrow page only the first letter of a name is drawn, on the line it belongs to, with room of its own', () => {
+  const [cursor, name] = ['.col p .car:has(.tag.up)', '.col p .tag.up'];
+  for (const wide of [PHONE, LEAST, 448, 663]) {
+    const [room, needs] = [says(cursor, 'width', wide), says(name, 'width', wide)];
+    assert.ok(room && room === needs, `at ${wide} px it has ${room} and needs ${needs}`);
+    // 5 px before it, up to 11 for the letter itself, and then as much air as it is high, so the next one begins outside
+    assert.ok(/^(1[6-9]|20)px$/.test(room), `at ${wide} px one letter has ${room}`);
+    assert.deepEqual(['top', 'overflow', 'letter-spacing'].map((what) => says(name, what, wide)), ['-1px', 'hidden', '1em']);
+  }
+  assert.deepEqual([says(cursor, 'width', 664), says(name, 'width', 664), says('.tag.up', 'top', 664)], [undefined, undefined, '-18px'], 'and on a wide one all of it stands over the line');
+});
 
 for (const [w, h, markets] of [[360, 640, 8], [360, 740, 11], [375, 667, 9], [390, 844, 14], [430, 932, 14], [480, 960, 14], [651, 1000, 14]])
   test(`on a phone, ${w} × ${h}, the table is as wide as the screen, ${markets} markets are seen whole, and so is the title of the page behind it`, () => {
@@ -274,6 +270,11 @@ test('the desk ends above the browser bar when it comes into view', () => {
 test('under a finger the sign-in fields, stock and page use letters of 16 px and search keeps its own size', () => {
   assert.match(css, /@media \(pointer: coarse\) \{\s*\.pair input, \.cell input, \.page \{ font-size: 16px; \}\s*\}/);
   assert.equal(says('.cmd .in', 'font-size', 390), '20px');
+});
+
+test('the lights stand equally far from the corner in every window', () => {
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, who, what]) => who.split(',').some((one) => /\.(tb|ctl)$/.test(one.trim())) && /(^|[\s;])(padding|margin)[^:]*:/.test(what));
+  assert.deepEqual(rules.map(([, who, what]) => `${who.trim()} ${/(?:padding|margin)[^;]*/.exec(what)[0]}`), ['.tb padding: 0 16px', '.ctl margin: 0 20px 0 -3px'], 'no app has a title bar with other sides');
 });
 
 test('a drag belongs to the title bar', () => {

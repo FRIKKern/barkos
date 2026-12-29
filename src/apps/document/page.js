@@ -132,10 +132,10 @@ export class Page {
     return draw(this.host.document, KINDS[name] === 'h2' ? html`<h2>${inside}</h2>` : html`<p>${inside}</p>`);
   }
 
-  block() {
+  block(markets = waiting(this.markets)) {
     return draw(
       this.host.document,
-      html`<div class="live" contenteditable="false"><i class="edge"></i><div class="cap">${icon('table')}<span>Launch markets</span><span class="rel"><span class="hun n">100%</span></span><span></span><span class="r n" data-waiting>${notReady(this.markets)}</span></div><div class="hr"></div><div class="body">${waiting(this.markets).map((market) => this.row(market))}</div></div>`,
+      html`<div class="live" contenteditable="false"><i class="edge"></i><div class="cap">${icon('table')}<span>Launch markets</span><span class="rel"><span class="hun n">100%</span></span><span></span><span class="r n" data-waiting>${notReady(this.markets)}</span></div><div class="hr"></div><div class="body">${markets.map((market) => this.row(market))}</div></div>`,
     );
   }
 

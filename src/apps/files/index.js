@@ -1,5 +1,5 @@
 import { go, tale, top } from '../../desk/answer.js';
-import { all, focus } from '../../desk/dom.js';
+import { all, focus, onBar } from '../../desk/dom.js';
 import { draw, fill, html, icon } from '../../html.js';
 import { keys } from '../../keyboard.js';
 
@@ -14,7 +14,7 @@ class Files {
   constructor(host) {
     this.host = host;
     /** @type {string | null} */
-    this.chosen = null;
+    this.chosen = host.like ?? null; // the past has the file you have chosen now
     this.typed = '';
     this.drawn = '';
     fill(host.element, html`<div class="rows" tabindex="0" role="listbox" aria-label="Files" data-scrolls></div>`);
@@ -26,7 +26,7 @@ class Files {
     bar.addEventListener('click', (event) => this.make(event));
     host.bar(bar);
     this.list.addEventListener('pointerdown', (event) => {
-      if (!event.button && event.pointerType !== 'touch') this.choose(this.at(event));
+      if (!event.button && event.pointerType !== 'touch' && !onBar(event)) this.choose(this.at(event));
     });
     // A finger may be scrolling. Only a tap ends in a click.
     this.list.addEventListener('click', (event) => {
@@ -134,7 +134,7 @@ export const files = {
   least: { w: 320, h: 240 },
   lines,
   mount(host) {
-    const { list } = new Files(host);
-    return { focus: () => focus(list), unmount: () => host.stop() };
+    const files = new Files(host);
+    return { stands: () => files.chosen, focus: () => focus(files.list), unmount: () => host.stop() };
   },
 };

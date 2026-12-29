@@ -6,7 +6,7 @@
 | `media/desk-*.jpg` | Made by us |
 | `media/app-*.png` | Made by us: a piece of `media/desk-dark.jpg` with the dog from the menu bar on it |
 | `media/kelvin-two-*.jpg`, `tools/barkpark/kelvin-two-light.jpg` | Made by us. Kelvin Two is an invented product, rendered by our own path tracer. No models, textures, scans or photographs from outside |
-| `src/icons/dock/`, `tools/icons/family.png` | Made by us, with the program in `tools/icons/` |
+| `src/icons/dock/`, `tools/icons/family.svg` | Drawn by us, as numbers in `tools/icons/` |
 | `src/icons/ui.js` | Drawn by us |
 | `fonts/Geist*.woff2` | Geist, by Vercel with basement.studio, under the SIL Open Font License 1.1: [fonts/Geist-OFL.txt](../fonts/Geist-OFL.txt) |
 

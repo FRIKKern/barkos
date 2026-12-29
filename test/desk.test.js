@@ -109,9 +109,9 @@ test('the nearest icon grows but stays inside the tray, its neighbours feel it, 
   over(3);
   assert.deepEqual(b.all('.tip').map((tip) => b.light(tip)), [0, 0, 0, 1, 0], 'one at a time');
   b.settle();
-  // the tallest drawing is solid from y 4.75 of 48, 3 px above its place, and grows from 90 % down
+  // the tile begins at y 5 of 48, 3 px above its place, and grows from 90 % down
   const lift = Number(/,([-\d.]+)px/.exec(icons[3].querySelector('.ic').style.transform)[1]);
-  const top = box(icons[3]).top - 3 + 43.2 + (4.75 - 43.2) * size(3) + lift;
+  const top = box(icons[3]).top - 3 + 43.2 + (5 - 43.2) * size(3) + lift;
   assert.ok(top - box(b.one('.dock')).top >= 2.9, `${top - box(b.one('.dock')).top} px are left`);
   b.fire(b.element, 'pointermove', { clientX: 20, clientY: 300 });
   assert.ok(!b.has('.di.named'), 'and gone at once');
