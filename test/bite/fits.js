@@ -44,6 +44,7 @@ export const fits = (plant) => [
   ...plant('turn', 'gate/gate.js', [
     ['the windows are laid out over the keyboard of a phone', 'for (const field of [email, password]) field.blur();', ''],
     ['only the password lets go of the keyboard', 'for (const field of [email, password]) field.blur();', 'password.blur();'],
+    ['the field a password was sent from is gone before anybody is told that it was left', '    for (const field of [email, password]) field.blur(); // or the keyboard of a phone is still up when the windows are laid out\n    password.replaceWith(draw(this.document, this.passwordHtml())); // a new field for the next try\n', '    password.replaceWith(draw(this.document, this.passwordHtml())); // a new field for the next try\n    for (const field of [email, password]) field.blur(); // or the keyboard of a phone is still up when the windows are laid out\n'],
     ['a wrong password leaves nobody with the keys', '    focus(field);\n  }\n\n  // ---------- waiting', '  }\n\n  // ---------- waiting'],
   ]),
   ...plant('turn', 'scenes.js', [['a table opened sideways shows one market', 'phone && w > h ? 0 : ', '']]),

@@ -31,6 +31,10 @@ export const fields = (plant) => [
     ['Undo in the menu goes on into the page', "canUndo: fields.can(field, 'undo')", "canUndo: document.queryCommandEnabled('undo')"],
   ]),
   ...plant('gate', 'start.js', [['undo in the password takes letters from the email', '  const fields = new Fields(window.document); // before anybody signs in, for those are fields too\n  const opening = open({ window, motion, theme });', '  const opening = open({ window, motion, theme });\n  await opening;\n  const fields = new Fields(window.document);']]),
+  ...plant('fields', 'gate/gate.js', [
+    ['the field a password was sent from is emptied and used again', '    password.replaceWith(draw(this.document, this.passwordHtml())); // a new field for the next try\n', ''],
+    ['after a refusal the caret goes to the field that is gone', `Try again.', this.part('[name="password"]'));`, "Try again.', password);"],
+  ]),
   ...plant('table', 'keyboard.js', [
     ['Enter and Escape finish the number in the middle of a digit', 'event.isComposing || ', ''],
     ['the key that ends a composition also saves the number', ' || event.keyCode === 229', ''],
