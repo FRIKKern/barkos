@@ -34,4 +34,5 @@ export const then = (plant) => [
   ...plant('then', 'apps/files/index.js', [['the chosen file is let go of as soon as you look back', 'host.like ?? null', 'null']]),
   ...plant('then', 'then/page.js', [['a row that is ready goes as soon as you look back', ' || this.host.like?.some((one) => sameContent(one, market))', '']]),
   ...plant('then', 'then/page.js', [['people stand on a page where nobody knows that they were', 'return draw(this.host.document, html`<p>${text}</p>`);', 'return super.sentence(_name, text);']]),
+  ...plant('then', 'then/page.js', [['where others can be, nobody can look back with a page open', 'here: { ...host.here, areOthers: false }', 'here: host.here']]),
 ];
