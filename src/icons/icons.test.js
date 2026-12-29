@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { pictures } from '../../tools/icons/draw.js';
 import { apps } from '../apps/index.js';
@@ -8,7 +8,7 @@ import { icon, icons } from './ui.js';
 
 const here = new URL('./dock/', import.meta.url);
 const files = readdirSync(here).sort();
-// as they are drawn now, and the third test says that the files are the same
+// as they are drawn now. That the files are the same is said in drawn.test.js, so a fault in a drawing is not noticed there first
 const drawn = pictures();
 const read = (file) => drawn[`src/icons/dock/${file}`];
 
@@ -42,14 +42,6 @@ test('every small icon draws itself, takes the colour of the text and stays sile
 test('a small icon that does not exist is an error, not an empty button', () => {
   assert.throws(() => icon('no-such-icon'), /no-such-icon/);
   assert.throws(() => icon('toString'), /toString/);
-});
-
-test('the Dock icons are the ones the drawings make, in light and dark, and none is left over', () => {
-  const names = Object.keys(drawn).filter((file) => file.startsWith('src/icons/dock/'));
-  assert.deepEqual(files, names.map((file) => file.replace('src/icons/dock/', '')).sort());
-  for (const [file, text] of Object.entries(drawn)) {
-    assert.ok(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8') === text, `${file} is not as it is drawn: node tools/icons/draw.js`);
-  }
 });
 
 test('every app has a picture in the Dock, in both themes', () => {
@@ -103,6 +95,27 @@ for (const [at, size, pixel, air] of [[48, 'big', 1, 2], [24, 'small', 2, 1.8]])
         }
       }
       assert.ok(even > wider, `${file}: the air is even for ${even.toFixed(1)} px, and opens up for ${wider.toFixed(1)}`);
+    }
+  });
+}
+
+// the needle is broad at its tip, so its shoulders come a little nearer to the ring than the tip itself: 1.69 px at 24
+for (const [at, size, pixel, air] of [[48, 'big', 1, 2], [24, 'small', 2, 1.8]]) {
+  test(`at ${at} px the needle in the compass keeps clear of its ring, and the check in Tasks of the edge of its card`, () => {
+    const cuts = (file) => outlines(file, size).slice(3).map(({ shapes }) => shapes);
+    const least = (points, outline) => Math.min(...points.map((point) => away(point, outline))) / pixel;
+    for (const theme of ['light', 'dark']) {
+      const [, [hole], needle] = cuts(`scout-${theme}.svg`);
+      assert.equal(needle.length, 2, 'the needle is parted once');
+      for (const half of needle) {
+        const clear = least(half, hole);
+        assert.ok(clear > air - 0.15 && clear < air + 0.05, `the needle comes ${clear.toFixed(2)} px from the ring, ${theme}`);
+      }
+      const [[, card], [check]] = cuts(`tasks-${theme}.svg`);
+      const [inside, round] = [reach(check), reach(card)];
+      assert.ok(inside[0] > round[0] && inside[1] < round[1] && inside[2] > round[2] && inside[3] < round[3], `the check lies on its card, ${theme}`);
+      const rim = least(check, card);
+      assert.ok(rim > 1.4, `the check comes ${rim.toFixed(2)} px from the edge of its card, ${theme}`);
     }
   });
 }

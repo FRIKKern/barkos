@@ -129,6 +129,7 @@ export const fits = (plant) => [
     ['on a narrow page the letter stands alone on the next line', 'display: inline; padding-right: 18px;', 'padding-right: 18px;'],
     ['on a narrow page the letter stands alone after a sentence with no marked words', '  .col p .car:has(.tag.up)::after { content: "\\2060"; }\n', ''],
     ['on a narrow page the marked words are pushed whole to the next line', '  .col p .car:has(.tag.up)::before', '  .col p .mk { text-wrap: nowrap; }\n  .col p .car:has(.tag.up)::before'],
+    ['the marked words are pushed whole to the next line, by a rule of their own', '.mk { background:', '.mk { white-space: nowrap; background:'],
     ['on a narrow page the cursor stands under its line', 'padding-right: 18px; vertical-align: baseline;', 'padding-right: 18px;'],
     ['on a narrow page a name is cut off in its second letter', 'font-weight: 600; letter-spacing: 1em;', 'font-weight: 600;'],
     ['on a narrow page a name lies over the line above', 'top: 1px; width: 18px;', 'width: 18px;'],
