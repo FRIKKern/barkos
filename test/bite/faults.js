@@ -89,7 +89,7 @@ export const faults = [
     ['the words of ⌘K lie clear over the desk’s', 'words.style.opacity = opacity(part / WORDS);', "words.style.opacity = '';"],
     ['the panel jumps away at the end', '{ light: this.T.light.close, start: 0.5, done }', '{ light: 30, done }'],
     ['asked again on its way out, it begins from nothing', '    this.leaving?.off();\n', '    this.leaving?.off();\n    this.light.set(0);\n'],
-    ['the keys stay with a question that has been left', 'if (this.before?.isConnected) focus(this.before);\n      else this.field()?.blur();', ''],
+    ['the keys stay with a question that has been left', '    this.giveBack();\n', ''],
   ]),
   ...plant('question', 'desk/desk.js', [['“Moved” stands beside “1,615 short”', 'if (asked && button) this.palette.agree();', '']]),
   ...plant('question', 'desk/backdrop.js', [

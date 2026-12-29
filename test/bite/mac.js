@@ -109,6 +109,7 @@ export const mac = (plant) => [
     ['the table in the Dock is soft at its edges', 'shift: -SIZES.big.pixel / 2', 'shift: -SIZES.big.pixel / 4'],
     ['the needle of the compass touches its ring', 'const long = bore - gap;', 'const long = bore;'],
     ['the check in Tasks runs out over the edge of its card', 'tick: [[-28, 9.4]', 'tick: [[-46, 9.4]'],
+    ['the check in Tasks stands half a pixel to the left', 'tick: [[-28, 9.4], [-15.4, 21.8], [6.4, -4.4]]', 'tick: [[-29.8, 9.4], [-17.2, 21.8], [4.6, -4.4]]'],
   ]),
   ...plant('../src/icons/drawn', 'tools/icons/marks.js', [['a mark is drawn anew, and its files are left as they were', 'ring: 46.5', 'ring: 46']]),
   ...plant('quick', 'desk/dock.js', [['the icons trail after the pointer', 'if (isNear && wasNear) icon.show();', '']]),
@@ -199,6 +200,16 @@ export const mac = (plant) => [
   ...plant('hand-and-keys', 'desk/palette.js', [
     ['the keys go away with the old answer', 'if (box.contains(this.desk.document.activeElement))', 'if (false)'],
     ['the caret stays out of sight when the answer changes', 'focus(this.field());\n      this.drawCaret();', 'focus(this.field());'],
+  ]),
+  ...plant('keys-back', 'motion/press.js', [['a finger beside search is taken for a mouse', "pointerType === 'touch'), true);", "pointerType === 'touch'));"]]),
+  ...plant('keys-back', 'desk/palette.js', [
+    ['after search the keys are with nobody', '    this.giveBack();\n', ''],
+    ['a window that went while search was open takes the keys along', 'front?.work.focus?.();', ''],
+    ['the keys go to a window that is in the Dock', '!owner || (owner === front && ', '!owner || (true && '],
+    ['with a finger the keys go straight to the words of a page', 'press.byFinger || owner === front', 'owner === front'],
+    ['a button that is gone gives the keys to the words, and the next letter takes what was chosen', 'press.byFinger || owner === front', 'press.byFinger'],
+    ['if nobody had the keys, the table takes them', 'before !== document.body && ', ''],
+    ['the next letters are written in a search that is on its way out', 'if (isHere()) document.activeElement.blur();', ''],
   ]),
   ...plant('hand-and-keys', 'desk/menus.js', [
     ['a finger that slides off a line still chooses it', 'event.target.hasPointerCapture?.(event.pointerId)', 'false'],

@@ -76,12 +76,21 @@ test('on a narrow page only the first letter of a name is drawn, on the line it 
   assert.deepEqual([says(cursor, 'padding-right', 664), says(`${cursor}::after`, 'content', 664), says(name, 'width', 664), says('.tag.up', 'top', 664)], [undefined, undefined, undefined, '-18px'], 'and on a wide one all of it stands over the line');
 });
 
-test('the marked words can go on to the next line, whatever rule it is that reaches them', () => {
-  // every rule at every width, for the words themselves or for the paragraph they stand in
-  const reaches = (selectors) => selectors.split(',').some((one) => /(?:\.mk(?![\w-])[^\s>+~]*|\.col p)$/.test(one.trim()));
-  const found = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, selectors]) => reaches(selectors));
-  for (const one of ['.mk', '.col p']) assert.ok(found.some(([, selectors]) => selectors.includes(one)), `there is a rule for ${one}`);
-  for (const [, selectors, body] of found) assert.doesNotMatch(body, /nowrap|white-space:\s*pre\s*(?:;|$)|display:\s*(?!inline\s*(?:;|$))/, `${selectors.trim()} keeps them together`);
+test('the marked words can go on to the next line, whatever rule it is that reaches them', async () => {
+  const b = await open('#write');
+  const [marked] = b.all('.col p .mk');
+  // every rule at every width. A neighbour or a state it asks for is taken as given, so it reaches at least as far as in a browser
+  const asIfSo = (selector) => selector.replace(/[^\s>+~]+\s*[+~]\s*/g, '').replace(/:[\w-]+(\([^()]*\))?/g, '').trim();
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, selectors, body]) => selectors.split(/,(?![^(]*\))/).map((one) => ({ selector: one.trim(), body })));
+  const own = rules.filter(({ selector }) => !/^@|::/.test(selector)); // what is drawn before and after them is not the words
+  for (const [words, display] of [[marked, 'inline'], [marked.closest('p'), 'block']]) {
+    const found = own.filter(({ selector }) => words.matches(asIfSo(selector)));
+    assert.ok(found.length > 0, `there is a rule for the ${words.tag}`);
+    for (const { selector, body } of found) {
+      assert.doesNotMatch(body, /nowrap|white-space:\s*pre\s*(?:;|$)/, `${selector} keeps them together`);
+      for (const [, is] of body.matchAll(/(?:^|[;\s])display:\s*([^;]+)/g)) assert.equal(is.trim(), display, `${selector} keeps them together`);
+    }
+  }
 });
 
 for (const [w, h, markets] of [[360, 640, 8], [360, 740, 11], [375, 667, 9], [390, 844, 14], [430, 932, 14], [480, 960, 14], [651, 1000, 14]])

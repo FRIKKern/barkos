@@ -70,7 +70,7 @@ export class Palette {
   open(words = '', file = null) {
     const { desk } = this;
     const at = desk.document.activeElement;
-    if (!this.isOpen && at && !at.closest('.cmd')) this.before = at;
+    if (!this.isOpen) [this.before, this.owner] = [at, at && desk.windows.at(at)];
     this.leaving?.off();
     desk.menus.show(null);
     desk.dock.wave(null);
@@ -96,15 +96,29 @@ export class Palette {
     this.left = this.asked;
     this.asked = null;
     this.element.classList.add('leaving');
-    // the keys go back to where they came from, unless a window has been opened and has them now
-    if (this.element.contains(this.desk.document.activeElement)) {
-      if (this.desk.press.byFinger && this.before?.closest('[contenteditable]')) this.before = null;
-      if (this.before?.isConnected) focus(this.before);
-      else this.field()?.blur();
-    }
-    this.before = null;
+    this.giveBack();
     if (stays) this.leaving = this.desk.motion.after(stays, () => this.go());
     else this.go();
+  }
+
+  /**
+   * The keys go back to whoever had them, as long as that is in the window in front. If it is gone or put away, the window in
+   * front has them, as after any other window. If nobody had them, nobody has them.
+   *
+   * On a page they wait in two cases: a finger has only asked to read, and whoever had a button there was not writing. The
+   * first letter still goes on where the person was (keys.js), and takes nothing they had chosen.
+   */
+  giveBack() {
+    const { document, press, windows } = this.desk;
+    const { before, owner } = this;
+    this.before = this.owner = null;
+    const isHere = () => this.element.contains(document.activeElement);
+    if (!isHere()) return; // a window has been opened, and has them now
+    const front = windows.front();
+    const waits = front?.work.write && (press.byFinger || owner === front);
+    if (!owner || (owner === front && !(waits && press.byFinger))) focus(before);
+    if (isHere() && before !== document.body && !waits) front?.work.focus?.();
+    if (isHere()) document.activeElement.blur(); // or the next letters would be written in a search that is on its way out
   }
 
   /**

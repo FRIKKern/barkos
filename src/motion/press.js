@@ -24,8 +24,9 @@ export class Press {
     // A tap may end with a click that says nothing about the finger. Hear the next key before a menu or an app does.
     this.byFinger = false;
     desk.ownerDocument.addEventListener('keydown', () => (this.byFinger = false), true);
-    // also when it is lifted: another finger or the mouse may have come between, and the click is this one's
-    for (const name of ['pointerdown', 'pointerup']) desk.addEventListener(name, ({ pointerType }) => (this.byFinger = pointerType === 'touch'));
+    // also when it is lifted: another finger or the mouse may have come between, and the click is this one's. Before anybody
+    // inside hears it: search goes as the finger comes down beside it, and must know what it was
+    for (const name of ['pointerdown', 'pointerup']) desk.addEventListener(name, ({ pointerType }) => (this.byFinger = pointerType === 'touch'), true);
     desk.addEventListener('pointerdown', (event) => this.touch(event));
     desk.addEventListener('pointermove', (event) => this.drag(event));
     desk.addEventListener('pointerup', (event) => this.lift(event, true));

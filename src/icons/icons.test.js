@@ -100,7 +100,7 @@ for (const [at, size, pixel, air] of [[48, 'big', 1, 2], [24, 'small', 2, 1.8]])
 }
 
 // the needle is broad at its tip, so its shoulders come a little nearer to the ring than the tip itself: 1.69 px at 24
-for (const [at, size, pixel, air] of [[48, 'big', 1, 2], [24, 'small', 2, 1.8]]) {
+for (const [at, size, pixel, air, edge] of [[48, 'big', 1, 2, 2.6], [24, 'small', 2, 1.8, 1.4]]) {
   test(`at ${at} px the needle in the compass keeps clear of its ring, and the check in Tasks of the edge of its card`, () => {
     const cuts = (file) => outlines(file, size).slice(3).map(({ shapes }) => shapes);
     const least = (points, outline) => Math.min(...points.map((point) => away(point, outline))) / pixel;
@@ -115,7 +115,7 @@ for (const [at, size, pixel, air] of [[48, 'big', 1, 2], [24, 'small', 2, 1.8]])
       const [inside, round] = [reach(check), reach(card)];
       assert.ok(inside[0] > round[0] && inside[1] < round[1] && inside[2] > round[2] && inside[3] < round[3], `the check lies on its card, ${theme}`);
       const rim = least(check, card);
-      assert.ok(rim > 1.4, `the check comes ${rim.toFixed(2)} px from the edge of its card, ${theme}`);
+      assert.ok(rim > edge, `the check comes ${rim.toFixed(2)} px from the edge of its card, ${theme}`);
     }
   });
 }
