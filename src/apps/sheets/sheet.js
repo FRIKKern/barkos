@@ -112,10 +112,11 @@ export class Sheet {
   }
 
   drawSums() {
-    const { figure, words, covered, share } = summary(this.markets);
+    const { figure, words, papers, covered, share } = summary(this.markets);
     say(this.sum.querySelector('[data-figure]'), figure);
     const sentence = /** @type {HTMLElement} */ (this.sum.querySelector('.say'));
     if (say(sentence, words)) this.host.moves.turned([sentence]);
+    say(this.sum.querySelector('[data-papers]'), papers);
     say(this.sum.querySelector('[data-covered]'), covered);
     say(this.sum.querySelector('[data-share]'), share);
     for (const button of all(this.filter, 'button')) {
@@ -380,7 +381,7 @@ export class Sheet {
     const market = this.began;
     const stock = Math.min(99999, written);
     if (!save || Number.isNaN(written) || stock === market.stock) return;
-    const made = this.host.commit({ label: `Change stock in ${market.title}`, edits: [onTopOf(market, { stock })] });
+    const made = this.host.commit({ label: `Change stock in ${market.title}`, edits: [onTopOf(market, { stock })] }, { written: true });
     if (stay) this.followSave(market, stock, made.done);
     this.host.note(`${market.title} changed from ${number(market.stock)} to ${number(stock)}`, { text: 'Undo', undo: true, run: () => this.host.undo() });
   }

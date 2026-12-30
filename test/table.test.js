@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { howItStands } from '../src/launch/markets.js';
 import { onTopOf } from '../src/store/edits.js';
+import { count } from '../src/launch/words.js';
 import { open } from './stand-in/browser.js';
 import { Pen } from './stand-in/pen.js';
 import { until } from './store/looking.js';
@@ -21,9 +23,14 @@ const change = (b, id, number, key = 'Enter') => {
 };
 /** From the keyboard, and nothing has moved yet. */
 const press = (b, words) => b.fire(b.button(words, '.seg button, .th'), 'click', { detail: 0 });
-/** Somebody else changes a number, and it lands here. */
-const comes = (b, id, stock) => {
+/** Somebody else changes a number, and it is on its way here. */
+const starts = (b, id, stock) => {
   b.store.commit({ label: 'Theirs', edits: [onTopOf(b.desk.content.one('market', id), { stock })] });
+  b.run(60);
+};
+/** And it lands. */
+const comes = (b, id, stock) => {
+  starts(b, id, stock);
   b.settle();
 };
 const stocks = (b) => codes(b).split(' ').map((id) => b.desk.content.one('market', id).stock);
@@ -31,7 +38,7 @@ const stocks = (b) => codes(b).split(' ').map((id) => b.desk.content.one('market
 test('fourteen markets, and one figure that says what is missing', async () => {
   const b = await open();
   assert.equal(b.all('.tr').length, 14);
-  assert.equal(b.text('.sum'), '4,314units missing in three markets45,646 of 49,960 orders covered · 91%');
+  assert.equal(b.text('.sum'), '2,108units missing in two markets2,206 wait for customs · 45,646 of 49,960 orders covered · 91%');
   assert.equal(b.all('.tr.hot').map((one) => one.dataset.market).join(), 'GB,IT,CH');
   assert.equal(b.all('.tr .gap').length, 3, 'a gap only where something is missing');
   assert.equal(row(b, 'CH').querySelector('.gap').style.transform, 'scaleX(1)');
@@ -109,7 +116,7 @@ test('a number can be written, and everything follows it', async () => {
   const b = await open();
   change(b, 'GB', '7,900');
   assert.match(row(b, 'GB').textContent, /7,900.*101%.*Ready/s);
-  assert.match(b.text('.sum'), /two markets47,261 of 49,960 orders covered · 95%$/);
+  assert.match(b.text('.sum'), /^493units missing in one market2,206 wait for customs · 47,261 of 49,960 orders covered · 95%$/);
   assert.match(b.text('.live'), /2 not readyGBUnited Kingdom101%Ready/);
   assert.match(b.text('[data-sentence="stand"]'), /^Twelve of fourteen markets have the stock they need\. ItalyAiko is short/);
   assert.match(b.text('.note'), /United Kingdom changed from 6,200 to 7,900/);
@@ -133,6 +140,89 @@ test('Escape keeps the old number, a press elsewhere saves the new one, and nons
   assert.equal(chosen(b), 'NO', 'and that press did what it was meant for');
   change(b, 'DE', 'many');
   assert.match(cell(b, 'DE').textContent, /9,800/);
+});
+
+/** What everything says about the United Kingdom, in every picture until all is still. */
+const film = (b, id = 'GB') => {
+  const seen = [];
+  for (let i = 0; i < 60; i++) {
+    b.frame();
+    seen.push([cell(b, id).querySelector('[data-stock-now]')?.textContent, b.text('[data-figure]'), b.text('.say'), row(b, id).querySelector('.st').textContent, b.text('[data-waiting]')].join(' | '));
+  }
+  return [...new Set(seen)];
+};
+
+const ways = {
+  Enter: (b) => b.key('Enter'),
+  'a press elsewhere': (b) => b.click(row(b, 'NO')),
+  'Done on a keypad': async (b) => (b.one('.rows input').blur(), await null),
+};
+for (const [how, leaves] of Object.entries(ways))
+  for (const [number, says] of [['7900', '7,900 | 493 | units missing in one market | Ready | 2 not ready'], ['5200', '5,200 | 3,108 | units missing in two markets | Short | 3 not ready']])
+    test(`${number} is written and left with ${how}: no picture shows another number, there or anywhere else`, async () => {
+      const b = await open();
+      writes(b, 'GB', number);
+      await leaves(b);
+      assert.deepEqual(film(b), [says]);
+      b.command('z');
+      const back = film(b);
+      assert.ok(back.length > 5, 'taken back, it is seen to travel');
+      assert.match(back.at(-1), /^6,200 \| 2,108 /);
+    });
+
+test('saved while you stay in the field, the sums and the page have the number in the next picture', async () => {
+  const b = await open();
+  writes(b, 'GB', '7900');
+  b.command('s');
+  assert.ok(b.has('.rows input'));
+  b.frame();
+  assert.deepEqual([b.text('[data-figure]'), b.text('[data-waiting]')], ['493', '2 not ready']);
+  b.key('Escape');
+  assert.deepEqual(film(b), ['7,900 | 493 | units missing in one market | Ready | 2 not ready']);
+});
+
+test('what is on its way from somebody else lands with the number you write, and stays there', async () => {
+  const b = await open();
+  writes(b, 'GB', '7900');
+  starts(b, 'IT', 2600);
+  assert.notEqual(cell(b, 'IT').textContent, '2,600');
+  b.key('Enter');
+  assert.deepEqual(film(b, 'IT'), ['2,600 | 293 | units missing in one market | Short | 2 not ready']);
+});
+
+test('the table counts as many short markets as the page names, and customs are never a market that is short', async () => {
+  const b = await open();
+  const agrees = (says, papers) => {
+    assert.equal(b.text('.say'), says);
+    assert.equal(b.text('[data-papers]'), papers);
+    const stand = howItStands(b.desk.content.all('market'));
+    const [, names = ''] = /\. (?:The )?([^.]*?) (?:is|are) short/.exec(stand) ?? [];
+    const named = names ? names.split(/, | and /).length : 0;
+    assert.equal(named ? `units missing in ${count(named)} market${named > 1 ? 's' : ''}` : '', /missing/.test(says) ? says : '', stand);
+  };
+  agrees('units missing in two markets', '2,206 wait for customs ·');
+  change(b, 'GB', '7900');
+  agrees('units missing in one market', '2,206 wait for customs ·');
+  change(b, 'IT', '2893');
+  agrees('orders wait for customs papers', '');
+  assert.match(b.text('.sum'), /^2,206orders wait for customs papers47,754 of 49,960/);
+  change(b, 'CH', '1');
+  agrees('units missing in one market', '');
+  assert.equal(b.text('[data-figure]'), '2,205');
+  change(b, 'CH', '2206');
+  agrees('units to spare, every market is ready', '');
+});
+
+test('a market that gets its first units, or loses its last, is never said to be a little short on the way', async () => {
+  const b = await open();
+  const all = new Set();
+  for (const [stock, says] of [[2500, '2,500 | 2,108 | units missing in two markets | Ready | 2 not ready'], [0, '0 | 2,108 | units missing in two markets | Customs | 3 not ready']]) {
+    b.store.commit({ label: 'Theirs', edits: [onTopOf(b.desk.content.one('market', 'CH'), { stock })] });
+    b.frame();
+    for (const one of film(b, 'CH')) all.add(one);
+    assert.ok(all.has(says), [...all].join('\n'));
+  }
+  assert.equal(all.size, 2, [...all].join('\n'));
 });
 
 test('what one market has over does not help another', async () => {
@@ -193,8 +283,9 @@ test('those that aren’t ready come and go as others change them, each to its p
 
 test('sorted by a number that is on its way, the column is put right once it has landed, and only then', async () => {
   const b = await open();
-  writes(b, 'GB', '1');
+  starts(b, 'GB', 1);
   press(b, /^In stock/);
+  assert.notDeepEqual(stocks(b), stocks(b).toSorted((one, other) => other - one));
   b.settle();
   const sorted = codes(b);
   assert.deepEqual(stocks(b), stocks(b).toSorted((one, other) => other - one));
@@ -208,7 +299,7 @@ test('sorted by a number that is on its way, the column is put right once it has
 
 test('while a number is being written no row moves, and what waited comes afterwards', async () => {
   const b = await open();
-  writes(b, 'GB', '1');
+  starts(b, 'GB', 1);
   press(b, /^In stock/);
   b.fire(cell(b, 'IT'), 'dblclick');
   const early = codes(b);

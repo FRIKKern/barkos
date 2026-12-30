@@ -66,25 +66,26 @@ export class Pace {
 
   /**
    * @param {import('./contract.js').Change} change
-   * @param {{ landed?: () => void, back?: boolean }} [how] `landed`: called when the eye has come to it.
-   *   `back`: it takes something back, so the words turn at once and the amounts follow
+   * @param {{ landed?: () => void, back?: boolean, written?: boolean }} [how] `landed`: called when the eye has come to it.
+   *   `back`: it takes something back, so the words turn at once and the amounts follow.
+   *   `written`: somebody wrote the number here and has seen it already, so everything lands at once
    */
-  commit(change, { landed, back = false } = {}) {
-    return this.act(() => this.store.commit(change), back, landed);
+  commit(change, { landed, back = false, written = false } = {}) {
+    return this.act(() => this.store.commit(change), { back, written }, landed);
   }
 
   /** @param {string} id the change to take back */
   undo(id) {
-    return this.act(() => this.store.undo(id), true);
+    return this.act(() => this.store.undo(id), { back: true });
   }
 
-  /** @template R @param {() => R} make @param {boolean} back @param {() => void} [whenLanded] @returns {R} */
-  act(make, back, whenLanded) {
+  /** @template R @param {() => R} make @param {{ back?: boolean, written?: boolean }} how @param {() => void} [whenLanded] @returns {R} */
+  act(make, how, whenLanded) {
     this.acting = true;
     const made = make();
     this.acting = false;
     this.whenLanded = whenLanded;
-    if (this.told) this.follow(back);
+    if (this.told) this.follow(how);
     return made;
   }
 
@@ -102,20 +103,20 @@ export class Pace {
     if (same) return;
     this.behind.add(watcher);
     // from somewhere else: the watchers are told one after the other, so wait until all of them know
-    if (!this.acting && !this.told) this.motion.after(0, () => this.told && this.follow(false));
+    if (!this.acting && !this.told) this.motion.after(0, () => this.told && this.follow());
     this.told = true;
   }
 
-  /** A new change takes over whatever was still on its way. @param {boolean} back */
-  follow(back) {
+  /** A new change takes over whatever was still on its way. @param {{ back?: boolean, written?: boolean }} [how] */
+  follow({ back = false, written = false } = {}) {
     const { after, now, T } = this.motion;
-    const wait = back ? 0 : Math.max(0, this.clearAt - now());
+    const wait = back || written ? 0 : Math.max(0, this.clearAt - now());
     this.told = false;
     this.clearAt = 0;
     for (const step of this.steps) step.off();
     // from now on every amount is where the eye has it, also for a window that opens before they start
-    const goals = this.goals();
-    for (const key of this.amounts.keys()) if (!goals.has(key)) this.amounts.delete(key);
+    const goals = written ? new Map() : this.goals();
+    for (const key of [...this.amounts.keys()]) if (!goals.has(key)) this.drop(key);
     const starts = [...goals].map(([key, { from, goal }]) => {
       // it leaves the way it landed: the first twentieth is taken at once, so what the amount decides turns with the words
       const skipped = back && !this.amounts.get(key)?.value.live ? (goal - from) * T.landed : 0;
@@ -138,7 +139,17 @@ export class Pace {
     travel();
   }
 
-  /** Every amount that isn't yet where it is true. */
+  /** An amount stops travelling, and nothing it was told to do comes later. @param {string} key @returns {boolean} whether it was on its way */
+  drop(key) {
+    const amount = this.amounts.get(key);
+    if (!amount) return false;
+    this.amounts.delete(key);
+    amount.value.show = () => {};
+    amount.value.set(amount.goal);
+    return true;
+  }
+
+  /** Every amount that isn't yet where it is true. None at all is not an amount: a market with nothing waits for customs, and has never been a little short. */
   goals() {
     const goals = new Map();
     for (const watcher of this.behind) {
@@ -147,7 +158,7 @@ export class Pace {
         for (const field of AMOUNTS[doc.type] ?? []) {
           const key = `${keyOf(doc)} ${field}`;
           const from = this.amounts.get(key)?.seen ?? old.get(doc.id)?.[field] ?? doc[field];
-          if (from !== doc[field]) goals.set(key, { from, goal: doc[field] });
+          if (from && doc[field] && from !== doc[field]) goals.set(key, { from, goal: doc[field] });
         }
     }
     return goals;
@@ -164,10 +175,7 @@ export class Pace {
     const low = Math.min(...ends);
     const high = Math.max(...ends);
     const land = () => {
-      if (!this.amounts.delete(key)) return;
-      value.show = () => {};
-      value.set(goal);
-      if (!this.amounts.size) this.land();
+      if (this.drop(key) && !this.amounts.size) this.land();
     };
     this.amounts.set(key, amount);
     value.show = (x) => {

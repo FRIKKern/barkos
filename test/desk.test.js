@@ -197,7 +197,7 @@ test('with reduced motion nothing travels or changes size, and everything still 
   look(200);
   b.press('Enter', { metaKey: true });
   look(700);
-  assert.match(b.text('.sum'), /^2,699units missing in two markets/);
+  assert.match(b.text('.sum'), /^493units missing in one market2,206 wait for customs/);
   b.tap(b.win('markets').querySelector('[data-window-act="away"]'));
   look(200);
   assert.equal(b.win('markets').style.display, 'none');
@@ -226,6 +226,6 @@ test('two people on the same content see each other’s changes, at the same pac
     seen.add(stock());
   }
   assert.ok(seen.size > 8, 'the figure was seen to travel');
-  assert.match(theirs.text('.sum'), /^2,699units missing in two markets/);
+  assert.match(theirs.text('.sum'), /^493units missing in one market2,206 wait for customs/);
   assert.match(theirs.text('.page'), /We moved 1,700 units/);
 });

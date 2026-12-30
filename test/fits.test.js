@@ -276,7 +276,7 @@ test('the summary, the reminder and long words on a page can run to another line
 });
 
 test('in the narrowest window the summary over the table is read whole, on the lines there is room for', () => {
-  const longest = 'units missing in three markets'.length * 7.6; // px, in letters of 16
+  const longest = Math.max(...['units missing in three markets', 'orders wait for customs papers'].map(({ length }) => length)) * 7.6; // px, in letters of 16
   const figure = '1,700'.length * 21; // and of 40
   for (let wide = PHONE - 39; wide < LEAST; wide++) { // beside a conversation it is 304 px on the narrowest phone
     assert.deepEqual([says('.sum .say', 'white-space', wide), says('.sum .say', 'line-height', wide)], ['normal', '20px'], `at ${wide} px`);

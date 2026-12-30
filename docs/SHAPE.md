@@ -31,7 +31,7 @@ Before it opens, `src/main.js` checks what this browser needs for the store that
 | `near` | it lands in a moment | what will turn steps back a little |
 | `land` | the last twentieth is left: the amounts are there, and every word in the change turns **in the same picture** | everything else |
 
-An app draws from `value` (what the eye has come to) and never keeps numbers of its own. So two windows, or two browsers, can't disagree on the way. An undo turns its words at once and lets the amounts follow.
+An app draws from `value` (what the eye has come to) and never keeps numbers of its own. So two windows, or two browsers, can't disagree on the way. An undo turns its words at once and lets the amounts follow. A number somebody writes here (`commit(change, { written: true })`) lands at once, in every window, with whatever was on its way: they have seen it already, so the old one never comes back. An amount that comes from nothing or goes to nothing doesn’t travel either.
 
 **2. Everything can be turned round.** A `Value` (`src/motion/value.js`) is solved, not stepped: place and speed are known at any moment, so a movement is taken over where it is. Nothing queues, nothing locks.
 

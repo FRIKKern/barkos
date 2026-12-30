@@ -34,14 +34,20 @@ test('what is cited opens beside the conversation at the right place, and a numb
   assert.deepEqual([tabs(b), shown(b)], [['markets on preview'], ['GB']], 'the same file is the same tab');
   half(b, '7000');
   b.press('Enter');
-  const seen = new Set();
-  for (let i = 0; i < 90; i++) {
-    b.frame();
-    const figure = stock(b).querySelector('.n').textContent;
-    assert.equal(figure, b.text(`${PANE} .tr[data-market="GB"] [data-stock-now]`));
-    seen.add(figure);
-  }
-  assert.ok(seen.size > 5 && seen.has('7,000'), 'it travels');
+  const film = () => {
+    const seen = new Set();
+    for (let i = 0; i < 90; i++) {
+      b.frame();
+      const figure = stock(b).querySelector('.n').textContent;
+      assert.equal(figure, b.text(`${PANE} .tr[data-market="GB"] [data-stock-now]`));
+      seen.add(figure);
+    }
+    return seen;
+  };
+  assert.deepEqual([...film()], ['7,000'], 'what you wrote stands there at once, in the answer too');
+  restock(b, 7600);
+  const seen = film();
+  assert.ok(seen.size > 5 && seen.has('7,600'), 'what somebody else changes travels');
   lead(b, 'decision', 'february');
   assert.deepEqual(b.all(`${PANE} .cited`).map(({ dataset }) => dataset.para), ['launch-what']);
   go(b, 'left');

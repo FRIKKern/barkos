@@ -74,12 +74,13 @@ export const restHtml = (market, owner) => html`<p><b>${market.title}</b><span>1
 /** @param {Market[]} markets none of which is shown */
 export const emptyHtml = (markets) => html`<div class="empty">${markets.length ? 'Every market has the stock it needs' : 'There are no markets here'}</div>`;
 
-/** The one thing the eye meets first: the sum of the gaps you see at the line. @param {Market[]} markets */
+/** The one thing the eye meets first: what is missing where a market is short. What stands at customs is said for itself. @param {Market[]} markets */
 export function summary(markets) {
-  const { orders, covered, missing, spare } = sums(markets);
-  const figure = waiting(markets).length ? missing : spare;
-  return { figure: number(figure), words: headline(markets), covered: number(covered), orders: number(orders), share: percent(orders ? covered / orders : 0) };
+  const { orders, covered, missing, customs, spare } = sums(markets);
+  const figure = missing || (waiting(markets).length ? customs : spare);
+  const papers = missing && customs ? `${number(customs)} wait for customs · ` : '';
+  return { figure: number(figure), words: headline(markets), papers, covered: number(covered), orders: number(orders), share: percent(orders ? covered / orders : 0) };
 }
 
-export const summaryHtml = ({ figure, words, covered, orders, share }) =>
-  html`<span class="fig" data-figure>${figure}</span><span class="say">${words}</span><span class="grow"></span><span class="tot"><b data-covered>${covered}</b> of ${orders} orders covered · <b data-share>${share}</b></span>`;
+export const summaryHtml = ({ figure, words, papers, covered, orders, share }) =>
+  html`<span class="fig" data-figure>${figure}</span><span class="say">${words}</span><span class="grow"></span><span class="tot"><span data-papers>${papers}</span><b data-covered>${covered}</b> of ${orders} orders covered · <b data-share>${share}</b></span>`;

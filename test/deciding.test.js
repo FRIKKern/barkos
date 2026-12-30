@@ -23,7 +23,7 @@ function says(b) {
     if (where === 'table') list.push(['table weight', !line.classList.contains('hot')]);
   }
   if (b.has('.sum')) {
-    list.push(['headline', /two markets/.test(b.text('.sum'))], ['figure', b.text('[data-figure]') === '2,699'], ['filter', /Not ready2/.test(b.text('.seg'))]);
+    list.push(['headline', /one market/.test(b.text('.say'))], ['figure', b.text('[data-figure]') === '493'], ['filter', /Not ready2/.test(b.text('.seg'))]);
   }
   if (b.has('.live')) list.push(['page units', row(b).querySelector('[data-missing]').textContent === ''], ['page head', b.text('[data-waiting]') === '2 not ready'], ['sentence', /^Twelve/.test(stand(b))]);
   return list;
