@@ -1,5 +1,5 @@
 import { onTopOf } from '../store/edits.js';
-import { inText } from './markets.js';
+import { inText, standing } from './markets.js';
 import { number } from './words.js';
 
 /**
@@ -37,8 +37,8 @@ export const tell = (seen, at) => ({ label: 'Tell customers', edits: decide(seen
 /** @param {Seen} seen @param {string} at @returns {Change} */
 export const untell = (seen, at) => ({ label: 'Open the decision again', edits: decide(seen, 'open', at) });
 
-/** What it costs to move the units, also where the customers are told something else. */
-export const COST = 'It costs four days in Spain and Poland';
+/** What it costs to move the units. @param {boolean} isEnough whether every order has a unit then. If not, some customers wait all the same */
+export const costs = (isEnough) => `It costs four days in Spain and Poland${isEnough ? ', and no customer is told a new date' : ''}.`;
 
 /**
  * The sentences on the page that speak about the decision.
@@ -57,7 +57,7 @@ export function story(decision, market, { heading, what, why }) {
     return {
       heading: 'What we decided',
       what: `We moved ${number(decision.units)} units from the February batch to ${where}.`,
-      why: `${COST}, and no customer is told a new date.`,
+      why: costs(standing(market) === 'ready'),
     };
   return { heading, what, why };
 }

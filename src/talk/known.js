@@ -1,4 +1,4 @@
-import { COST, story } from '../launch/decision.js';
+import { costs } from '../launch/decision.js';
 import { inText, missing, standing, waiting } from '../launch/markets.js';
 import { capital, number } from '../launch/words.js';
 import { cite } from './cite.js';
@@ -41,9 +41,11 @@ function moving(content) {
   if (!market) return ['I can’t work that out: the decision is gone, or the market it is about.'];
   const where = capital(inText(market));
   const isTold = decision.state === 'told';
-  const why = isTold ? `${COST}.` : story({ ...decision, state: 'moved' }, market, { heading: '', what: '', why: '' }).why;
-  if (decision.state === 'moved') return [`They are moved already. ${where} has `, ...covers(market), `. ${why}`];
-  const enough = standing(market) === 'ready' ? 'It has enough without them' : decision.units < missing(market) ? 'That is not enough' : 'That is enough';
+  const isMoved = decision.state === 'moved';
+  const isEnough = isMoved ? standing(market) === 'ready' : missing(market) <= decision.units;
+  const why = costs(isEnough && !isTold);
+  if (isMoved) return [`They are moved already. ${where} has `, ...covers(market), `. ${why}`];
+  const enough = standing(market) === 'ready' ? 'It has enough without them' : isEnough ? 'That is enough' : 'That is not enough';
   const now = isTold ? '\nSomething else is decided: ' : '\nIt is not decided yet: ';
   return [`${where} gets `, cite(decision, 'units'), ' more. It has ', ...covers(market), `. ${enough}. ${why}`, now, cite(decision, 'state'), '.'];
 }

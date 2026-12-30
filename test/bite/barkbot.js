@@ -46,9 +46,10 @@ export const barkbot = (plant) => [
   ...plant('known', 'talk/known.js', [
     ['a line says the same country three times', "cite(market, 'stock', true)", "cite(market, 'stock')"],
     ['it answers what nobody asked', 'plain(way) === asked', "asked.startsWith(plain(way).split(' ')[0])"],
-    ['it says that the units help when they don’t', 'decision.units < missing(market)', 'false'],
+    ['it says that the units help when they don’t', 'missing(market) <= decision.units', 'true'],
     ['it says that something is undecided when it is decided', 'const now = isTold', 'const now = false'],
-    ['it says that no customer is told when they are told', 'const why = isTold', 'const why = false'],
+    ['it says that no customer is told when they are told', 'isEnough && !isTold', 'isEnough'],
+    ['once the units are moved it promises whatever the stock is', "isMoved ? standing(market) === 'ready'", 'isMoved ? true'],
     ['it can’t be asked in the words it used itself', "'What happens if we move the units', ", ''],
     ['with the stock in place it says that nothing at all stands in the way', 'No market does.', 'Nothing.'],
     ['it can’t speak of a task whose person is gone', "?.short ?? 'Somebody'", '.short'],

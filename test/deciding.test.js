@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { onTopOf } from '../src/store/edits.js';
 import { open } from './stand-in/browser.js';
 import { Pen } from './stand-in/pen.js';
 
@@ -90,6 +91,23 @@ test('on the page: it says so at once, the page closes up with its words, everyt
   assert.ok(Math.min(...words) >= 0.44, 'a sentence was empty for a moment');
   assert.match(b.text('.page'), /What we decidedWe moved 1,700 units from the February batch to the United Kingdom\.It costs four days/);
   assert.ok(task(b).classList.contains('done'), 'the task is done with it');
+});
+
+test('the page stops saying that no customer is told a new date when the units are not enough any more', async () => {
+  const b = await open('#write');
+  const why = () => b.text('[data-sentence="why"]');
+  const restock = (stock) => (b.desk.commit({ label: 'Change stock', edits: [onTopOf(b.desk.content.one('market', 'GB'), { stock })] }), b.settle());
+  restock(6000);
+  assert.match(why(), /^Nora recommends/, 'while it is open, these are her words');
+  restock(6200);
+  decide(b);
+  b.settle();
+  assert.match(why(), /^It costs four days in Spain and Poland, and no customer is told a new date\./);
+  restock(3000);
+  assert.match(why(), /^It costs four days in Spain and Poland\./);
+  assert.match(b.text('[data-sentence="what"]'), /^We moved 1,700 units/);
+  restock(7900);
+  assert.match(why(), /no customer is told a new date/);
 });
 
 for (const [scene, way] of [['#write', 'move'], ['#write', 'tell'], ['#desk', 'move']])

@@ -43,6 +43,15 @@ test('they say something else when something else is so', () => {
   assert.deepEqual([blocks, left], ['No market does. Every market has the stock it needs.', 'Nobody. Every task is done.']);
 });
 
+test('that no customer is told a new date is said only while the units are enough for every order', () => {
+  const units = (stock, state) => answers(set('decision', 'february', { state }).map((doc) => (doc.id === 'GB' ? { ...doc, stock } : doc)))[1];
+  for (const [stock, state, isSo] of [[6200, 'open', true], [6115, 'open', true], [6114, 'open', false], [3000, 'open', false], [7815, 'moved', true], [7814, 'moved', false], [9000, 'told', false]]) {
+    const answer = units(stock, state);
+    assert.match(answer, /It costs four days in Spain and Poland/);
+    assert.equal(/no customer is told a new date/.test(answer), isSo, `${state}, with ${stock} in stock: ${answer}`);
+  }
+});
+
 test('with something missing every question still has an answer that is a sentence', () => {
   for (const gone of ['market', 'decision', 'task', 'person'])
     for (const answer of answers(kelvin().filter(({ type }) => type !== gone))) {

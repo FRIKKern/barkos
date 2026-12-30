@@ -209,6 +209,7 @@ export class Page {
     }
     if (say(count, notReady(value))) moves.turned([count]);
     this.face.still(() => moves.turned(this.say(['stand'])));
+    if (this.outdated(STORY).join() === 'why') this.tell(); // what was decided costs something else with another stock
   }
 
   rowOf(id) {
