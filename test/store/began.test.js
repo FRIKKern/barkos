@@ -34,3 +34,19 @@ test('what somebody saves while Barkpark answers still stands as it did', async 
   const { began } = await beganAt(line, MIDNIGHT);
   assert.deepEqual(began.map(({ id, state }) => [id, state]), [['quiet', 'now'], ['busy', 'then']]);
 });
+
+test('after another tool it begins as soon as it can: what was saved by then is left as it is, and only the rest is asked for', async () => {
+  const asked = [];
+  const line = lineOf({ old: YESTERDAY, tool: TODAY, busy: '2027-01-14T10:00:05.000000Z' }, async (ids, time) => (asked.push([...ids, time]), ids.map(there)));
+  const { began, since } = await beganAt(line, MIDNIGHT, TODAY);
+  assert.equal(since, '2027-01-14T10:00:00.250Z');
+  assert.deepEqual(asked, [['busy', since]]);
+  assert.deepEqual(began.map(({ id, state }) => [id, state]), [['old', 'now'], ['tool', 'now'], ['busy', 'then']]);
+});
+
+test('while somebody writes all the time it begins in the first quiet moment after the other tool, and not after the last word', async () => {
+  const at = (ms) => new Date(Date.parse(TODAY) + ms).toISOString();
+  const writing = Object.fromEntries([900, 300, 600, 100, 1300, 5000].map((ms) => [`w${ms}`, at(ms)])); // in no order, as they stand in the list
+  const { since } = await beganAt(lineOf({ tool: TODAY, ...writing }, async (ids) => ids.map(there)), MIDNIGHT, TODAY);
+  assert.equal(since, at(1550), '250 ms from what was saved last, and more than that to what is saved next');
+});

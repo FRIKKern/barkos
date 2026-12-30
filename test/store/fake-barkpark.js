@@ -94,10 +94,10 @@ export class FakeBarkpark {
     throw new No(404, 'not_found', `the stand-in has no door ${pathname}`);
   }
 
-  /** Things as they were. This door leaves out a title that isn't there, where the others say null. */
+  /** Things as they were. This door leaves out a title that is null, where the others say so. An empty one stays (`history_controller.ex:271`). */
   past(ids, time) {
     if (ids.length > 100) throw new No(400, 'malformed', 'request body is malformed');
-    return { documents: this.store.asOf(ids, time).map(({ _draft, _publishedId, title, ...doc }) => ({ ...doc, ...(title && { title }) })) };
+    return { documents: this.store.asOf(ids, time).map(({ _draft, _publishedId, title, ...doc }) => ({ ...doc, ...(title !== null && { title }) })) };
   }
 
   signIn({ email, password }) {

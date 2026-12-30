@@ -1,10 +1,15 @@
+import { keyOf } from '../contract.js';
 import { MemoryStore } from '../memory.js';
 import { beganAt } from './began.js';
 import { Doors } from './doors.js';
 import { keepIn } from './keep.js';
 import { BarkparkLine } from './line.js';
-import { typeHere } from './shape.js';
+import { typeHere, typeThere } from './shape.js';
 import { usable } from './usable.js';
+
+const TRIES = 4; // one for midnight, and as many times as others may have written, one after the other, before we wait for the hand to come again
+
+/** @typedef {import('../contract.js').Doc} Doc */
 
 /**
  * The store on real Barkpark. The screen is the same as in front of the memory: what Barkpark has said, and on top of it
@@ -16,15 +21,44 @@ export class BarkparkStore extends MemoryStore {
   since = '';
   mend = usable;
 
-  /** Asks for it, once a day, and again if there was no answer or the line was behind. @param {Date} morning @param {Date} now */
-  async begin(morning, now) {
-    if (this.asked?.morning === morning.getTime() && !this.wasBehind()) return;
-    const asked = (this.asked = { morning: morning.getTime(), at: now.toISOString(), times: new Map(this.line.times) });
+  /**
+   * Asks for it once a day, and again if there was no answer or the line was behind. Where another tool has written since, the
+   * day can't be proved from midnight. Then it begins right after that: shorter, and true.
+   * @param {Date} morning @param {Date} now @param {(start: { began: Doc[], since: string }) => import('../../then/past.js').Break | null} [breakOf]
+   */
+  async begin(morning, now, breakOf = () => null) {
+    const isToday = this.asked?.morning === morning.getTime();
+    let after = isToday ? this.asked.after : '';
+    if (isToday) {
+      const later = this.began ? this.brokenAt(this, breakOf) : ''; // or the answer is on its way
+      if (later === null || (later <= after && !this.wasBehind())) return;
+      if (later > after) after = later;
+    }
+    const asked = (this.asked = { morning: morning.getTime(), after, at: now.toISOString(), times: new Map() });
     this.began = null; // another day's beginning is not this one's
-    const start = await beganAt(this.line, asked.morning).catch(() => null);
-    if (this.asked !== asked) return; // the lid was closed meanwhile, and it has been asked anew
-    if (start) Object.assign(this, start);
-    else this.asked = undefined;
+    for (let tries = 0; tries < TRIES; tries++) {
+      asked.times = new Map(this.line.times);
+      const start = await beganAt(this.line, asked.morning, asked.after).catch(() => null);
+      if (this.asked !== asked) return; // the lid was closed meanwhile, and it has been asked anew
+      if (!start) return (this.asked = undefined);
+      const later = this.brokenAt(start, breakOf);
+      if (!(later > asked.after) || tries === TRIES - 1) return Object.assign(this, start);
+      asked.after = later;
+    }
+  }
+
+  /**
+   * When somebody wrote past the list, as far as we can tell, or '' when nobody has. A change that found something else than it
+   * says comes first: what holds after it may be all the rest of the day. Null when something is gone that stood there: nobody says
+   * when it was deleted, and asked again we would no longer know of it. So Barkpark isn't asked.
+   * @returns {string | null}
+   */
+  brokenAt({ began, since }, breakOf) {
+    const { docs, times } = this.line;
+    const { at = '', keys = [] } = breakOf({ began, since }) ?? {};
+    if ([...began.map(keyOf), ...keys].some((key) => !docs.has(key) && !this.said.has(key))) return null;
+    const saved = keys.map((key) => times.get(key.replace(/^\S+/, (type) => typeThere(type))) ?? '');
+    return at || (saved.filter((time) => time > since).sort().at(-1) ?? ''); // what hasn't been saved since is only half heard
   }
 
   /** The lid has been closed, and what was saved meanwhile hadn't been heard yet when we asked. */

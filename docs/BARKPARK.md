@@ -27,17 +27,21 @@ Short paths: `W/` = `api/lib/barkpark_web/`, `B/` = `api/lib/barkpark/`, `R:` = 
 | **Changes** `GET S/v1/data/listen/production` | `perspective=published&types=…`, header `Last-Event-ID` | an open stream, see below | member | R:3972, `W/controllers/listen_controller.ex:11` |
 | **Search** `GET S/v1/search/production` | `q`, `surfaces=documents`, `view=brief`, `disableSearchIntel=1` | `{results: {documents: {hits, total}}}` | member | R:3725, `W/controllers/federated_search_controller.ex:29`, `W/search_intel.ex:135` |
 | **History** `GET S/v1/data/history/production/<type>/<id>`, `…/revision/production/<rev id>` | `limit`, `offset` or `sinceRev` | versions of one document | member | R:3966, R:3969, `W/controllers/history_controller.ex:24`, `:149` |
-| **As it was** `GET S/v2021-10-21/data/history/production/documents/<id>,<id>…` | `time`; 100 ids are the most | `{documents}`, without those that weren't there, and without `title` where the thing has none: the list says `null` there | member | run once, 30 December 2026. That run was red, by a rule in our own check that didn't know `null` |
+| **As it was** `GET S/v2021-10-21/data/history/production/documents/<id>,<id>…` | `time`; 100 ids are the most | `{documents}`, without those that weren't there, and without `title` where it is `null`: the list says `null` there | member | run once, 30 December 2026. That run was red, by a rule in our own check that didn't know `null`. The limit of 100 and the missing `title` are only read in the code: `W/controllers/history_controller.ex:166`, `:271` |
 | **Pictures** `GET S/v1/media/production` | `limit`, `offset` | what is there | member | R:4275, `W/controllers/v1/media_controller.ex:313` |
 | **Add one** `POST S/v1/media/production/upload` | multipart `file`, `title`, `altText` | 201, or 200 if the same bytes are there | member with write | R:4313, `media_controller.ex:503` |
 | **See one** `GET S/media/renditions/<id>/<size>`, `S/media/files/<path>` | | the picture | by its own visibility | R:3917, R:3916, `W/controllers/media_controller.ex:844`, `:304` |
 
 History of one document, and pictures, have no code of ours yet.
 
-**As it was** goes by the id alone. A page and its file have the same id, and then only the one that was saved last is told of. We can't tell how the other stood, so on a day when such a file has been changed the clock is only a clock.
+**As it was** goes by the id alone. A page and its file have the same id, and then only the one that was saved last is told of. We can't tell how the other stood, so when both have been changed in a day the line begins where it can tell of both: at the latest after the last of them.
 
 ### What looking back can't see
-The past is shown only if the changes, played from midnight on, come to exactly what is there now (`src/then/past.js`). Two things done with other tools get past that:
+The past is shown only if the changes, played from where the line begins, come to exactly what is there now (`src/then/past.js`). That is midnight, or right after another tool has written: then the clock says "As it was at 14:20" where it otherwise says "As the day began" (`began.js`, `open.js`). We only know when each thing was last saved. So if we have changed the same thing after the other tool did, the line begins after us.
+
+When something is gone that we knew stood there today, the clock is only a clock until the next day. Nobody says when it was deleted, so there is no moment to begin at.
+
+Two things done with other tools are not seen:
 - a value that is changed and put back exactly as it was, in a thing we have a change for that day, before or after. Of such a thing only what it holds is compared. A number we only count up or down can also be put back after more changes of ours. What nobody has a change for must still be the very version it was, so there it is noticed.
 - a thing that is deleted before Barkpark was asked how the day began, also while the desk stood open. It isn't in the past either, though it stood there. Barkpark is asked when the hand first comes to the clock that day, and again if something saved earlier is heard of only afterwards. What is deleted later is noticed.
 
