@@ -21,12 +21,14 @@ test('the three answers say what the desk says', () => {
 test('they say something else when something else is so', () => {
   const [, moved] = answers(set('decision', 'february', { state: 'moved' }));
   assert.match(moved, /^They are moved already\. The United Kingdom has /);
-  assert.match(answers(set('decision', 'february', { state: 'told' }))[1], /Something else is decided: \[February batch: Customers told\]\.$/);
+  const told = answers(set('decision', 'february', { state: 'told' }))[1];
+  assert.match(told, / That is enough\. It costs four days in Spain and Poland\.\nSomething else is decided: \[February batch: Customers told\]\.$/);
+  assert.doesNotMatch(told, /no customer/, 'they have just been told');
   assert.match(answers(set('market', 'GB', { stock: 3000 }))[1], /That is not enough\./);
   assert.match(answers(set('market', 'GB', { stock: 9000 }))[1], /It has enough without them\./);
   const full = kelvin().map((doc) => (doc.type === 'market' ? { ...doc, stock: 99999 } : doc.type === 'task' ? { ...doc, state: 'done' } : doc.type === 'decision' ? { ...doc, state: 'moved' } : doc));
   const [blocks, , left] = answers(full);
-  assert.deepEqual([blocks, left], ['Nothing. Every market has the stock it needs.', 'Nobody. Every task is done.']);
+  assert.deepEqual([blocks, left], ['No market does. Every market has the stock it needs.', 'Nobody. Every task is done.']);
 });
 
 test('with something missing every question still has an answer that is a sentence', () => {
@@ -41,5 +43,7 @@ test('no figure stands loose in what is said, and a question is known by its wor
   for (const words of offers(on(kelvin()))) assert.doesNotMatch(answerTo(words, on(kelvin())).filter((part) => typeof part === 'string').join(''), /\d/);
   const isKnown = (words) => !/isn’t connected/.test(read(answerTo(words, on(kelvin()))));
   assert.deepEqual(['who has work left', '  What’s   blocking the launch ', 'what if we move the 1700 units'].map(isKnown), [true, true, true]);
+  const [, ...own] = /tell you (.*), (.*), and (.*)\.$/.exec(read(answerTo('Something else', on(kelvin()))));
+  assert.deepEqual(own.map(isKnown), [true, true, true], 'what it says it can answer, it answers in those words');
   assert.deepEqual(['What blocks Norway?', 'What if we move the 1,600 units?', ''].map(isKnown), [false, false, false]);
 });

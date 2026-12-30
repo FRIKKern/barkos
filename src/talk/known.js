@@ -1,4 +1,4 @@
-import { story } from '../launch/decision.js';
+import { COST, story } from '../launch/decision.js';
 import { inText, missing, standing, waiting } from '../launch/markets.js';
 import { capital, number } from '../launch/words.js';
 import { cite } from './cite.js';
@@ -26,7 +26,7 @@ function blocks(content) {
   const why = (one) => (standing(one) === 'customs' ? ' waits for customs papers: ' : ' is short: ');
   const isOpen = market && decision.state === 'open';
   if (!markets.length) return ['There are no markets here, so I can’t say.'];
-  const first = late.length ? 'This is what stands in the way.' : `${isOpen ? 'No market does.' : 'Nothing.'} Every market has the stock it needs.`;
+  const first = late.length ? 'This is what stands in the way.' : 'No market does. Every market has the stock it needs.';
   return [
     first,
     ...late.flatMap((one) => [`\n${capital(inText(one))}${why(one)}`, ...covers(one), '.']),
@@ -40,10 +40,11 @@ function moving(content) {
   const market = decision && content.one('market', decision.market);
   if (!market) return ['I can’t work that out: the decision is gone, or the market it is about.'];
   const where = capital(inText(market));
-  const { why } = story({ ...decision, state: 'moved' }, market, { heading: '', what: '', why: '' });
+  const isTold = decision.state === 'told';
+  const why = isTold ? `${COST}.` : story({ ...decision, state: 'moved' }, market, { heading: '', what: '', why: '' }).why;
   if (decision.state === 'moved') return [`They are moved already. ${where} has `, ...covers(market), `. ${why}`];
   const enough = standing(market) === 'ready' ? 'It has enough without them' : decision.units < missing(market) ? 'That is not enough' : 'That is enough';
-  const now = decision.state === 'told' ? '\nSomething else is decided: ' : '\nIt is not decided yet: ';
+  const now = isTold ? '\nSomething else is decided: ' : '\nIt is not decided yet: ';
   return [`${where} gets `, cite(decision, 'units'), ' more. It has ', ...covers(market), `. ${enough}. ${why}`, now, cite(decision, 'state'), '.'];
 }
 
@@ -60,7 +61,7 @@ const QUESTIONS = [
   { asks: () => 'What blocks the launch?', others: () => ['What still blocks the launch', 'What is blocking the launch', 'What’s blocking the launch'], answer: blocks },
   {
     asks: (content) => `What if we move the ${unitsIn(content)}units?`,
-    others: (content) => ['What if we move the units', `What if we move ${unitsIn(content)}units`, `What happens if we move the ${unitsIn(content)}units`],
+    others: (content) => ['What if we move the units', `What if we move ${unitsIn(content)}units`, 'What happens if we move the units', `What happens if we move the ${unitsIn(content)}units`],
     answer: moving,
   },
   { asks: () => 'Who has work left?', others: () => ['Who still has work left', 'Who has something left to do', 'Who still has something to do'], answer: left },
