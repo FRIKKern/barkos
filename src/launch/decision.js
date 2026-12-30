@@ -45,22 +45,22 @@ export const costs = (isEnough) => `It costs four days in Spain and Poland${isEn
 
 /**
  * The sentences on the page that speak about the decision.
- * @param {Decision} decision @param {Market} market
+ * @param {Decision} decision @param {Market} [market] it may have been deleted since, and what was decided stands
  * @param {{ heading: string, what: string, why: string }} written what the page says while it is open
  */
 export function story(decision, market, { heading, what, why }) {
-  const where = inText(market);
+  const where = (word) => (market ? ` ${word} ${inText(market)}` : '');
   if (decision.state === 'told')
     return {
       heading: 'What we decided',
-      what: `${decisionWords(decision)} in ${where} that some orders ship in week 6.`,
+      what: `${decisionWords(decision)}${where('in')} that some orders ship in week 6.`,
       why: `The ${number(decision.units)} units of the February batch stay where they are, and Spain and Poland keep their dates.`,
     };
   if (decision.state === 'moved')
     return {
       heading: 'What we decided',
-      what: `${decisionWords(decision)} from the February batch to ${where}.`,
-      why: costs(standing(market) === 'ready'),
+      what: `${decisionWords(decision)} from the February batch${where('to')}.`,
+      why: costs(Boolean(market) && standing(market) === 'ready'),
     };
   return { heading, what, why };
 }

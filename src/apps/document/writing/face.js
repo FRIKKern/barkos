@@ -70,6 +70,7 @@ export class Face {
       else column.insertBefore(element, next);
     }
     hand.drawn = new Map(shown.map(({ id, text }) => [id, text]));
+    this.follow();
     this.cursors?.follow();
   }
 
@@ -103,6 +104,14 @@ export class Face {
     for (const element of all(this.column, '[data-para]')) element.classList.toggle('cited', element.dataset.para === id);
     const element = id && this.hand.elementOf(id);
     if (element) this.still(() => this.point(element));
+  }
+
+  /** What was cited can leave its sentence for another of the content's, and the mark goes with it. */
+  follow() {
+    const figure = this.figure?.();
+    if (!figure || this.paper.paras.get(this.cited)?.text.includes(figure)) return;
+    const now = this.paper.shown().find((para) => this.paper.isTheContents(para) && para.text.includes(figure));
+    if (now) this.cite(now.id, this.figure);
   }
 
   /** The very words that were cited, among the others. @param {HTMLElement} element */

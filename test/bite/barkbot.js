@@ -69,7 +69,7 @@ export const barkbot = (plant) => [
   ...plant('barkbot', 'desk/editing.js', [['⌘Z in the field takes back what was done on the desk', "'input, textarea'", "'input'"]]),
   ...plant('barkbot', 'apps/files/index.js', [['an app lies among the files', '!app.own && ', '']]),
   // the page and BarkBot say what it costs in the same words
-  ...plant('deciding', 'launch/decision.js', [['the page promises whatever the stock is', "costs(standing(market) === 'ready')", 'costs(true)']]),
+  ...plant('deciding', 'launch/decision.js', [['the page promises whatever the stock is', "costs(Boolean(market) && standing(market) === 'ready')", 'costs(true)']]),
   ...plant('deciding', 'apps/document/page.js', [['the page goes on promising when the stock is gone', "if (this.outdated(STORY).join() === 'why') this.tell();", '']]),
   ...plant('known', 'talk/known.js', [
     ['it says that it has looked at a decision that is gone', "decision ? ' and the decision' : ''", "' and the decision'"],
@@ -204,6 +204,15 @@ export const barkbot = (plant) => [
   ...plant('barkbot-figures', 'apps/document/page.js', [['what is decided while its words are marked loses the mark', 'valueOf(decision(), field)', 'valueOf(this.decision, field)'], ['when the market is gone, the words of the decision are not found', "decision() ? valueOf(decision(), field) : ''", "this.deciding.gone() ? '' : valueOf(decision(), field)"]]),
   ...plant('barkbot-figures', 'launch/decision.js', [
     ['the page has other words for what is decided than the answer', '`${decisionWords(decision)} from the', '`${number(decision.units)} units were moved from the'],
+  ]),
+  ...plant('barkbot-figures', 'apps/document/page.js', [
+    ['when the market is gone, the page forgets what was decided', 'return decision() ? story(', 'return !this.deciding.gone() ? story('],
+    ['the mark stays in the sentence the number has left', '        this.face.follow();\n', ''],
+  ]),
+  ...plant('barkbot-figures', 'apps/document/writing/face.js', [
+    ['opened again, the page marks the sentence the number has left', '    this.follow();\n    this.cursors', '    this.cursors'],
+    ['the mark leaves a sentence that still has the number', '!figure || this.paper.paras.get(this.cited)?.text.includes(figure)', '!figure'],
+    ['the number has left its sentence, and the mark goes to one that somebody has made their own', 'this.paper.isTheContents(para) && para.text', 'para.text'],
   ]),
   ...plant('barkbot-figures', 'launch/decision.js', [['once customers are told, the page says nothing of how many units', 'The ${number(decision.units)} units of the February batch', 'The units of the February batch']]),
   ...plant('barkbot-figures', 'apps/document/page.js', [['once it is decided, an answer leads to a sentence without the number', "STORY.find((one) => !called(one)?.gone && called(one)?.text.includes(words))", "'what'"]]),

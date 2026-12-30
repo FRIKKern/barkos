@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { layOut } from '../src/scenes.js';
-import { columnsOf, numbers, says } from './help/widths.js';
+import { columnsOf, comesTo, numbers, says } from './help/widths.js';
 import { readStyles, rulesOf } from './stand-in/boxes.js';
 import { open } from './stand-in/browser.js';
 
@@ -13,6 +13,8 @@ import { open } from './stand-in/browser.js';
 const LEAST = 420; // px, the narrowest a window can be made: see windows.js
 const PHONE = 343; // px, and the narrowest one is opened, on a phone: see scenes.js
 const TAB = 304; // px, and the narrowest a table is seen in: beside a conversation on the smallest phone
+
+const SMALLEST = 288; // px, and that tab when its window is made as small as it can be there
 
 const css = readStyles();
 
@@ -50,11 +52,14 @@ test('so does the table on the page', async () => {
   const b = await open('#beside');
   const [head, row] = ['.cap', '.lr'].map((one) => b.win('launch').querySelector(one));
   assert.deepEqual([head.children.length, row.children.length], [5, 5]);
-  const [most, sides] = [numbers(says('.col', 'width', LEAST))[0], numbers(says('.col', 'max-width', LEAST))[1]];
+  const most = numbers(says('.col', 'width', LEAST))[0];
   for (const one of ['.cap', '.lr'])
-    for (let wide = PHONE; wide <= 1920; wide++) {
+    for (let wide = SMALLEST; wide <= 1920; wide++) {
       const { needs, columns, shown } = columnsOf(one, 5, wide);
-      assert.ok(needs <= Math.min(most, wide - sides), `at ${wide} px ${one} needs ${needs} and has ${Math.min(most, wide - sides)}`);
+      const [left, right] = ['left', 'right'].map((side) => -comesTo(says('.live', `margin-${side}`, wide) ?? '0px', wide)); // how far it reaches out beside the words
+      const has = Math.min(most, comesTo(says('.col', 'max-width', wide), wide)) + left + right;
+      assert.ok(needs <= has, `at ${wide} px ${one} needs ${needs} and has ${has}`);
+      assert.ok(left >= 0 && right >= 0 && right <= 44, `at ${wide} px it reaches ${left} and ${right} px out, and the page ends 48 px beside the words`);
       assert.equal(shown.length, columns);
       for (const always of [2, 3, 5]) assert.ok(shown.includes(always), `at ${wide} px the market, its percent or its status is gone`);
     }

@@ -194,6 +194,11 @@
   .cap, .lr { grid-template-columns: 1fr 44px 68px; column-gap: 8px; padding: 0 8px; }
   .cap > :nth-child(1), .lr > :nth-child(1) { display: none; }
 }
+/* in a tab on the smallest phone the page is narrower than the longest name, its percent and its word. So the table reaches out beside
+   the words: to the left as far as its own edge, so the names stand under them, and to the right as far as the 244 px it needs */
+@container (max-width: 339px) {
+  .live { margin-left: -8px; margin-right: min(0px, 100cqw - 332px); }
+}
 
 .mk { background: color-mix(in srgb, var(--c) 26%, transparent); position: relative; }
 .car { position: relative; display: inline-block; width: 0; height: 18px; vertical-align: -4px; }
