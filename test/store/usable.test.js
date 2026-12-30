@@ -4,6 +4,7 @@
 import { after, afterEach, before, beforeEach, describe, it, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { Doors } from '../../src/store/barkpark/doors.js';
 import { openBarkpark } from '../../src/store/barkpark/open.js';
 import { signIn } from '../../src/store/barkpark/session.js';
 import { docHere, typeHere } from '../../src/store/barkpark/shape.js';
@@ -69,6 +70,25 @@ test('the title of a page is something people write, so an empty one stays empty
 test('a thing without a name can still be pointed at', () => {
   for (const type of ['workspace', 'market', 'file', 'person', 'task', 'drawing'])
     for (const title of ['', ' ', undefined, null]) assert.equal(usable({ ...good[type], title }).title, 'Without a name');
+});
+
+test('what has no title has none on the desk either, though Barkpark says null now and nothing of the past', async () => {
+  const barkpark = await new FakeBarkpark({ start: CONTENT }).open();
+  try {
+    const { token } = await signIn({ site: barkpark.site }, 'nora@kelvin.example', 'nora-in-the-test');
+    const doors = new Doors({ site: barkpark.site, token });
+    for (const [type, id] of [['osPicture', 'still'], ['osDecision', 'february']]) {
+      const now = (await doors.list(type)).find(({ _id }) => _id === id);
+      const [then] = await doors.asOf([id], new Date(Date.now() + 1000).toISOString());
+      assert.equal(now.title, null, `${type} now`);
+      assert.equal(then._type, type);
+      assert.ok(!('title' in then), `${type} then`);
+      assert.deepEqual(usable(docHere(then)), usable(docHere(now)));
+      assert.ok(!('title' in usable(docHere(now))));
+    }
+  } finally {
+    await barkpark.close();
+  }
 });
 
 describe('the whole desk opens', () => {

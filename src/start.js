@@ -53,7 +53,7 @@ export async function start({ window, element, open }) {
     window.history.replaceState(null, '', address);
   };
   const desk = new Desk({ window, element, store, types, apps, motion, theme, fields, remember, leave, others, drafts });
-  if (store.began) new Then(desk, types);
+  if ('began' in store) new Then(desk, types); // on a Barkpark it is null until the hand comes to the clock
   const laid = layOut(scene, desk.size);
   for (const { file, ...how } of laid) if (desk.content.one('file', file)) desk.windows.open(file, { ...how, instantly: true });
 

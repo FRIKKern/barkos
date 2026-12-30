@@ -111,6 +111,18 @@ test('Enter on an answer: what it opens has the keys, and not whoever had them',
   assert.equal(b.one('.tr.on').dataset.market, 'NO');
 });
 
+test('Enter on the move: the table is made ready behind search and has the keys, and not the button in it that had them', async () => {
+  const b = await open();
+  const had = b.win('markets').querySelector('[data-sort="stock"]');
+  had.focus();
+  assert.ok(active(b) === had);
+  b.ask('uk');
+  b.settle();
+  b.press('Enter', { metaKey: true });
+  assert.ok(active(b) === rows(b));
+  assert.equal(b.one('.tr.on').dataset.market, 'GB');
+});
+
 /** Nora has written on the page, and the table lies over it with the keys. */
 async function overThePage() {
   const b = await nora();

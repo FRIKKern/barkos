@@ -8,35 +8,50 @@ import { applyEdits, sameContent } from '../store/edits.js';
  *
  * Point `n` is the desk just after change `n`, and 0 is the start. It hangs on `n` alone: there and back are the same objects.
  *
+ * Without a server the changes are numbered, and so are the versions. A Barkpark names its versions, and nobody can say what the
+ * next name will be: there a thing no change has touched must still be the very version it was, and of the rest what it holds is
+ * what counts. docs/BARKPARK.md says what that can't see.
+ *
  * @typedef {import('../store/contract.js').Doc} Doc
- * @typedef {{ changes: Doc[], stops: number[], at(n: number): Map<string, Doc> }} Past the first change first, and the points a hand stops at
+ * @typedef {{ changes: Doc[], before: Doc[], stops: number[], at(n: number): Map<string, Doc> }} Past the first change first, those
+ *   that were made before the start, and the points a hand stops at
+ * @typedef {{ since?: string, mend?: (doc: Doc) => Doc | null }} How `since`: the moment of the start, where changes were made before it
+ *   too. `mend`: how the store shows a thing, or null when it leaves it out
  */
 
 const SPELL = 60_000; // ms of writing on one page that are one thing done, though it is saved about once a second
 
-/** @param {Doc[]} start what there was before the first change @param {Map<string, Doc>} said what the store has been told, and nothing that is still on its way @returns {Past | null} */
-export function pastOf(start, said) {
-  const changes = [...said.values()].filter(({ type }) => type === 'change').sort((a, b) => a.count - b.count);
+/** @param {Doc[]} start what there was at the start @param {Map<string, Doc>} said what the store has been told, and nothing that is still on its way @param {How} [how] @returns {Past | null} */
+export function pastOf(start, said, { since = '', mend = (doc) => doc } = {}) {
+  const all = [...said.values()].filter(({ type }) => type === 'change').sort((a, b) => b.order - a.order);
+  const [before, changes] = [asItWas(all.filter(({ at }) => at < since)), all.filter(({ at }) => at >= since)];
   const first = 1 + Math.max(1, ...start.map(({ rev = 1 }) => Number(rev)));
-  if (changes.some(({ count }, i) => count !== first + i)) return null; // one is missing, and those that are left may still agree
-  const docs = new Map(start.map((doc) => [keyOf(doc), { ...doc, rev: doc.rev ?? '1' }]));
-  /** @type {Map<string, { since: number, doc: Doc }[]>} */
-  const versions = new Map([...docs].map(([key, doc]) => [key, [{ since: 0, doc }]]));
+  if (!since && changes.some(({ count }, i) => count !== first + i)) return null; // one is missing, and those that are left may still agree
+  const docs = new Map([...start, ...before].map((doc) => [keyOf(doc), { ...doc, rev: doc.rev ?? '1' }]));
+  /** @type {Map<string, { since: number, doc: Doc | null }[]>} */
+  const versions = new Map([...docs].map(([key, doc]) => [key, [{ since: 0, doc: mend(doc) }]]));
   const isAsSaid = changes.map((change, i) => {
     const back = applyEdits(docs, change.edits);
-    const touched = [...new Set(change.edits.map(keyOf))].map((key) => ({ ...docs.get(key), rev: String(change.count) }));
+    const touched = [...new Set(change.edits.map(keyOf))].map((key) => ({ ...docs.get(key), rev: since ? undefined : String(change.count) }));
     const undone = docs.get(`change ${change.undoes}`);
     for (const doc of [...touched, { ...change, undone: false }, ...(undone ? [{ ...undone, undone: true }] : [])]) {
       docs.set(keyOf(doc), doc);
       if (!versions.has(keyOf(doc))) versions.set(keyOf(doc), []);
-      versions.get(keyOf(doc)).push({ since: i + 1, doc });
+      versions.get(keyOf(doc)).push({ since: i + 1, doc: mend(doc) });
     }
     return sameContent(back, change.back); // what stood there before it, as it was noted when it was done
   });
-  const isSo = ([key, doc]) => said.get(key)?.rev === doc.rev && sameContent(said.get(key), doc);
-  if (isAsSaid.includes(false) || docs.size !== said.size || ![...docs].every(isSo)) return null;
   const at = (n) => new Map([...versions].map(([key, all]) => /** @type {[string, Doc]} */ ([key, all.findLast(({ since }) => since <= n)?.doc])).filter(([, doc]) => doc));
-  return { changes, stops: stopsOf(changes), at };
+  const isSo = ([key, doc]) => said.has(key) && [undefined, said.get(key).rev].includes(doc.rev) && sameContent(said.get(key), doc);
+  const now = at(changes.length);
+  if (isAsSaid.includes(false) || now.size !== said.size || ![...now].every(isSo)) return null;
+  return { changes, before, stops: stopsOf(changes), at };
+}
+
+/** What was taken back later wasn't taken back yet. @param {Doc[]} changes all there were by then */
+function asItWas(changes) {
+  const takenBack = new Set(changes.map(({ undoes }) => undoes));
+  return changes.map((change) => ({ ...change, undone: takenBack.has(change.id) }));
 }
 
 /** Where a hand stops: at the start, and after each thing somebody did. @param {Doc[]} changes */

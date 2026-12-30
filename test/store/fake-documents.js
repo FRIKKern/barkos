@@ -13,12 +13,8 @@ export class No extends Error {
 
 const newRev = () => randomBytes(16).toString('hex');
 const keyOf = (type, id) => `${type} ${id}`;
-/** Barkpark writes microseconds. Ours only have to grow. */
-let last = 0;
-const now = () => {
-  last = Math.max(last + 1, Date.now() * 1000);
-  return `${new Date(last / 1000).toISOString().slice(0, -1)}${String(last % 1000).padStart(3, '0')}Z`;
-};
+/** A moment as it is asked for, in Barkpark's microseconds. */
+const inFull = (time) => time.replace(/(\.\d{3})Z$/, '$1000Z');
 
 export class Documents {
   /** @param {Record<string, Record<string, number>>} floors the least a number may be, by type and field */
@@ -29,6 +25,15 @@ export class Documents {
     /** @type {Map<string, any>} every version of everything, by rev */
     this.versions = new Map();
     this.events = [];
+    /** ms. A test that is about days sets it. */
+    this.clock = () => Date.now();
+    this.last = 0;
+  }
+
+  /** Barkpark writes microseconds. Ours only have to grow. */
+  now() {
+    this.last = Math.max(this.last + 1, Math.round(this.clock() * 1000));
+    return `${new Date(this.last / 1000).toISOString().slice(0, -1)}${String(this.last % 1000).padStart(3, '0')}Z`;
   }
 
   list(type) {
@@ -37,6 +42,12 @@ export class Documents {
 
   read(type, id) {
     return this.docs.get(keyOf(type, id));
+  }
+
+  /** What was last saved under each id by then, whatever type it had. */
+  asOf(ids, time) {
+    const lasts = ids.map((id) => this.events.findLast((event) => event.documentId === id && event.at <= inFull(time)));
+    return lasts.filter((event) => event && event.mutation !== 'delete').map(({ rev }) => this.versions.get(rev));
   }
 
   /** All or nothing. Gives the results, and the events in the order they were made. */
@@ -68,7 +79,7 @@ export class Documents {
       if (!there && body.ifExists) return { id: body.id, operation: 'noop' };
       if (!there) throw new No(404, 'not_found', 'document not found');
       this.docs.delete(keyOf(body.type, body.id));
-      events.push({ mutation: 'delete', type: body.type, documentId: body.id, rev: there._rev, previousRev: there._rev, last: there });
+      events.push({ mutation: 'delete', type: body.type, documentId: body.id, rev: there._rev, previousRev: there._rev, last: there, at: this.now() });
       return { id: body.id, operation: 'delete', document: there };
     }
     if (verb !== 'patch') throw new No(400, 'malformed', 'request body is malformed');
@@ -92,11 +103,11 @@ export class Documents {
   put(type, id, fields, there, events) {
     for (const [field, least] of Object.entries(this.floors[type] ?? {}))
       if (fields[field] < least) throw new No(422, 'validation_failed', 'document failed validation', { [field]: [`/${field} Must be at least ${least}`] });
-    const at = now();
-    const doc = { ...fields, title: fields.title ?? '', _id: id, _type: type, _rev: newRev(), _draft: false, _publishedId: id, _createdAt: there?._createdAt ?? at, _updatedAt: at };
+    const at = this.now();
+    const doc = { ...fields, title: fields.title ?? null, _id: id, _type: type, _rev: newRev(), _draft: false, _publishedId: id, _createdAt: there?._createdAt ?? at, _updatedAt: at };
     this.docs.set(keyOf(type, id), doc);
     this.versions.set(doc._rev, doc);
-    events.push({ mutation: 'publish', type, documentId: id, rev: doc._rev, previousRev: there?._rev ?? null });
+    events.push({ mutation: 'publish', type, documentId: id, rev: doc._rev, previousRev: there?._rev ?? null, at });
     return doc;
   }
 }

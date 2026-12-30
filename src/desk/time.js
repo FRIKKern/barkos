@@ -40,6 +40,12 @@ export class Time {
     return this.painted ? `${this.painted.time}:00.${number}` : `${this.now().toISOString()} ${number}`;
   }
 
+  /** Midnight, where the person is. */
+  morning(daysAgo = 0) {
+    const now = this.now();
+    return new this.window.Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo);
+  }
+
   /**
    * A moment that was kept, as it is said now: "12:04" today, "yesterday 12:04", and before that "24 Dec". What was kept
    * before the date came along is only a time of day, and is said as it is.
@@ -47,14 +53,12 @@ export class Time {
    */
   said(moment) {
     const { Date } = this.window;
-    const then = new Date(moment.slice(0, 24));
+    const then = new Date(moment.split(' ')[0]);
     if (/^\d\d:\d\d/.test(moment)) return moment.slice(0, 5);
     if (Number.isNaN(then.getTime())) return moment;
-    const now = this.now();
-    const morning = (daysAgo) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo);
     const time = then.toTimeString().slice(0, 5);
-    if (then >= morning(0)) return time;
-    return then >= morning(1) ? `yesterday ${time}` : `${then.getDate()} ${MONTHS[then.getMonth()]}`;
+    if (then >= this.morning()) return time;
+    return then >= this.morning(1) ? `yesterday ${time}` : `${then.getDate()} ${MONTHS[then.getMonth()]}`;
   }
 
   /** What was done today was done yesterday from midnight on, also on a desk that stands open. @param {() => void} tell */

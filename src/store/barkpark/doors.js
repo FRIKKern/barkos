@@ -33,6 +33,7 @@ export class Doors {
   constructor({ site, scope = '/w/kelvin/p/default', dataset = 'production', token, fetch: ask = globalThis.fetch }) {
     this.site = site;
     this.data = (door) => `${scope}/v1/data/${door}/${dataset}`;
+    this.history = `${scope}/v2021-10-21/data/history/${dataset}/documents`;
     this.search = `${scope}/v1/search/${dataset}`;
     this.token = token;
     this.fetch = (...all) => ask(...all);
@@ -93,6 +94,15 @@ export class Doors {
         throw error;
       },
     );
+  }
+
+  /**
+   * Things as they were at a moment, a hundred at most. What wasn't there is left out. Barkpark goes by the id alone: of two
+   * kinds with one id only the one that was saved last comes. The date in the address is what tells this door from another.
+   * @param {string[]} ids @param {string} time
+   */
+  asOf(ids, time) {
+    return this.ask(`${this.history}/${ids.map(encodeURIComponent).join(',')}?time=${encodeURIComponent(time)}`).then(({ documents }) => documents);
   }
 
   /** All of them or none. The same key with the same body gives the first answer again. @param {object[]} mutations @param {string} key */

@@ -286,7 +286,7 @@ export const faults = [
     ['the camera’s time goes', 'this.painted?.time ?? ', ''],
   ]),
   ...plant('clock', 'desk/time.js', [
-    ['yesterday looks like today', 'if (then >= morning(0)) return time;', 'return time;'],
+    ['yesterday looks like today', 'if (then >= this.morning()) return time;', 'return time;'],
     ['on a desk that stands open, yesterday looks like today', '      day = this.date;\n      tell();', '      day = this.date;'],
   ]),
   ...plant('told', 'desk/told.js', [
