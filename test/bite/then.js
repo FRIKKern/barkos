@@ -43,7 +43,7 @@ export const then = (plant) => [
   ]),
   ...plant('store/began', 'store/barkpark/began.js', [
     ['after another tool it still begins at midnight', 'if (after) {', 'if (false) {'],
-    ['it begins in the middle of what somebody is saving', 'if (Math.abs(time - quiet) < SOON) quiet = time + SOON;', ''],
+    ['it begins in the middle of what somebody is saving', 'if (Math.abs(time - quiet) < SOON) quiet = time + SOON;', ';'],
     ['what is saved while Barkpark answers was never there', 'later.has(doc)', 'isLater(doc)'],
     ['more is asked for than Barkpark tells of at once', 'const MOST = 100;', 'const MOST = 1000;'],
   ]),
