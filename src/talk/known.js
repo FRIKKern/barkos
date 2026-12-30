@@ -33,7 +33,7 @@ function blocks(content) {
   return [
     first,
     ...late.flatMap((one) => [`\n${capital(inText(one))}${why(one)}`, ...covers(one), '.']),
-    ...(isOpen ? [`\nMoving units to ${inText(market)}: `, decided(content, decision, 'state'), '.'] : []),
+    ...(isOpen ? [`\nNot decided for ${inText(market)}: `, decided(content, decision, 'state'), '.'] : []),
   ];
 }
 
@@ -49,7 +49,7 @@ function moving(content) {
   const why = costs(isEnough && !isTold);
   if (isMoved) return [`They are moved already. ${where} has `, ...covers(market), `. ${why}`];
   const enough = standing(market) === 'ready' ? 'It has enough without them' : isEnough ? 'That is enough' : 'That is not enough';
-  return [`${where} has `, ...covers(market), ', and would get ', decided(content, decision, 'units', true), ` more. ${enough}. ${why}`, '\nThe decision: ', decided(content, decision, 'state'), '.'];
+  return [`${where} has `, ...covers(market), ', and would get ', decided(content, decision, 'units', true), ` more. ${enough}. ${why}`, `\n${isTold ? 'Decided' : 'Not decided'}: `, decided(content, decision, 'state'), '.'];
 }
 
 /** @param {Content} content @returns {Part[]} */

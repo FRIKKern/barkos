@@ -105,11 +105,13 @@ export class Face {
     if (element) this.still(() => this.point(element));
   }
 
-  /** The number itself, among the words. @param {HTMLElement} element */
+  /** The very words that were cited, among the others. @param {HTMLElement} element */
   point(element) {
     const figure = this.figure?.();
-    const piece = figure && !element.querySelector('[aria-current]') && pieces(element).find(({ data }) => data.includes(figure));
-    if (!piece) return;
+    if (!figure || element.querySelector('[aria-current]') || !textOf(element).includes(figure)) return;
+    const holding = () => pieces(element).find(({ data }) => data.includes(figure));
+    if (!holding()) put(element, textOf(element)); // an earlier mark has parted them
+    const piece = holding();
     const at = piece.data.indexOf(figure);
     const around = [piece.data.slice(0, at), piece.data.slice(at + figure.length)].map((words) => (words ? [this.host.document.createTextNode(words)] : []));
     piece.replaceWith(...around[0], draw(this.host.document, html`<span aria-current="true">${figure}</span>`), ...around[1]);

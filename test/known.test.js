@@ -12,8 +12,8 @@ const answers = (docs) => offers(on(docs)).map((words) => read(answerTo(words, o
 
 test('the three answers say what the desk says', () => {
   assert.deepEqual(answers(kelvin()), [
-    'I look at the markets and the decision. This stands in the way.\nThe United Kingdom is short: [United Kingdom: 6,200] in stock for [United Kingdom: 7,815] orders.\nItaly is short: [Italy: 2,400] in stock for [Italy: 2,893] orders.\nSwitzerland waits for customs papers: [Switzerland: 0] in stock for [Switzerland: 2,206] orders.\nMoving units to the United Kingdom: [Kelvin Two launch: Not decided].',
-    'The United Kingdom has [United Kingdom: 6,200] in stock for [United Kingdom: 7,815] orders, and would get [Kelvin Two launch: 1,700] more. That is enough. It costs four days in Spain and Poland, and no customer is told a new date.\nThe decision: [Kelvin Two launch: Not decided].',
+    'I look at the markets and the decision. This stands in the way.\nThe United Kingdom is short: [United Kingdom: 6,200] in stock for [United Kingdom: 7,815] orders.\nItaly is short: [Italy: 2,400] in stock for [Italy: 2,893] orders.\nSwitzerland waits for customs papers: [Switzerland: 0] in stock for [Switzerland: 2,206] orders.\nNot decided for the United Kingdom: [Kelvin Two launch: Move 1,700 units].',
+    'The United Kingdom has [United Kingdom: 6,200] in stock for [United Kingdom: 7,815] orders, and would get [Kelvin Two launch: 1,700] more. That is enough. It costs four days in Spain and Poland, and no customer is told a new date.\nNot decided: [Kelvin Two launch: Move 1,700 units].',
     'These tasks are still open.\nScout: [Check stock against orders, all markets: Open]\nYou: [Decide on the 1,700 units: Open]\nMateo: [Swiss customs form, second page: Open]\nAiko: [Approve the still for the front page: Open]\nNora: [Write to the press list: Open]',
   ]);
 });
@@ -34,7 +34,7 @@ test('they say something else when something else is so', () => {
   const [, moved] = answers(set('decision', 'february', { state: 'moved' }));
   assert.match(moved, /^They are moved already\. The United Kingdom has /);
   const told = answers(set('decision', 'february', { state: 'told' }))[1];
-  assert.match(told, / That is enough\. It costs four days in Spain and Poland\.\nThe decision: \[Kelvin Two launch: Customers told\]\.$/);
+  assert.match(told, / That is enough\. It costs four days in Spain and Poland\.\nDecided: \[Kelvin Two launch: We tell customers\]\.$/);
   assert.doesNotMatch(told, /no customer/, 'they have just been told');
   assert.match(answers(set('market', 'GB', { stock: 3000 }))[1], /That is not enough\./);
   assert.match(answers(set('market', 'GB', { stock: 9000 }))[1], /It has enough without them\./);

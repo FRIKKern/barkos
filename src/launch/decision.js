@@ -19,6 +19,9 @@ import { number } from './words.js';
 /** @param {Decision} decision */
 export const moveWords = ({ units }) => `Move ${number(units)} units`;
 
+/** What is decided, or is to be, in the words the page has for it. @param {Decision} decision */
+export const decisionWords = (decision) => ({ moved: `We moved ${number(decision.units)} units`, told: 'We tell customers' })[decision.state] ?? moveWords(decision);
+
 /** The decision and its task always go together. @param {Seen} seen @param {Decision['state']} state @param {string} at */
 const decide = ({ decision, task }, state, at) => [onTopOf(decision, { state, at }), ...(task ? [onTopOf(task, { state: state === 'open' ? 'open' : 'done' })] : [])];
 
@@ -50,13 +53,13 @@ export function story(decision, market, { heading, what, why }) {
   if (decision.state === 'told')
     return {
       heading: 'What we decided',
-      what: `We tell customers in ${where} that some orders ship in week 6.`,
+      what: `${decisionWords(decision)} in ${where} that some orders ship in week 6.`,
       why: `The ${number(decision.units)} units of the February batch stay where they are, and Spain and Poland keep their dates.`,
     };
   if (decision.state === 'moved')
     return {
       heading: 'What we decided',
-      what: `We moved ${number(decision.units)} units from the February batch to ${where}.`,
+      what: `${decisionWords(decision)} from the February batch to ${where}.`,
       why: costs(standing(market) === 'ready'),
     };
   return { heading, what, why };
