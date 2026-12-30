@@ -38,7 +38,8 @@ const stock = (b, box) => cites(b, 'market', box).find(({ dataset }) => dataset.
 const says = (one) => one.textContent.replace(/\s+/g, ' ').trim();
 /** What was said, without what it rests on. */
 const sentences = (b) => b.all(`${WIN} .barkbot p`).map((one) => one.childNodes.filter((node) => node.nodeType === 3).map((node) => node.data).join('…'));
-const answers = (b) => b.all(`${WIN} .barkbot`).map(says);
+const lines = (one) => one.querySelectorAll('p').map(says);
+const answers = (b) => b.all(`${WIN} .barkbot`).map((one) => lines(one).join(' '));
 const last = (b) => answers(b).at(-1);
 const restock = (b, units) => b.desk.commit({ label: 'Change stock', edits: [onTopOf(b.desk.content.one('market', 'GB'), { stock: units })] });
 const go = (b, id) => b.click(`${WIN} [data-talk="${id}"]`);
@@ -92,6 +93,36 @@ test('a number that changes is the same in the table and in the answer in every 
   b.desk.undo();
   await b.rest();
   assert.deepEqual([answers(b), sentences(b)], before, 'taken back, nothing “was”');
+});
+
+test('each line of an answer is a paragraph of its own, also while it comes, and a line you wrote yourself is not', async () => {
+  const b = await sit();
+  ask(b, 'What blocks the launch?');
+  const box = b.all(`${WIN} .barkbot`).at(-1);
+  const seen = [];
+  for (let i = 0; i < 200 && box.getAttribute('aria-busy') === 'true'; i++) {
+    b.run(20);
+    seen.push(lines(box));
+  }
+  const whole = lines(box);
+  assert.deepEqual(whole.map((line) => line.split(' ').slice(0, 3).join(' ')), ['This is what', 'The United Kingdom', 'Italy is short:', 'Switzerland waits for', 'Whether to move']);
+  assert.ok(new Set(seen.map(({ length }) => length)).size > 3, 'they come one after the other');
+  for (const some of seen) some.forEach((line, i) => assert.ok(whole[i].startsWith(line) && (i === some.length - 1 || line === whole[i]), `“${line}” is the beginning of “${whole[i]}”`));
+  ask(b, 'What blocks\n\nthe launch?');
+  await b.rest();
+  assert.deepEqual(b.all(`${WIN} .you`).at(-1).querySelectorAll('p').map((one) => one.textContent), ['What blocks\n\nthe launch?']);
+  assert.deepEqual(lines(b.all(`${WIN} .barkbot`).at(-1)), whole);
+});
+
+test('a figure whose country the sentence has said stands alone, for the eye, also after it has changed', async () => {
+  const b = await sit();
+  const isAlone = () => [stock(b).classList.contains('bare'), stock(b).querySelectorAll('svg').length, stock(b).getAttribute('title'), stock(b).querySelector('.at').textContent];
+  assert.deepEqual(isAlone(), [true, 0, 'United Kingdom', 'United Kingdom'], 'whoever hears the page is still told which country');
+  restock(b, 7000);
+  await b.rest();
+  assert.deepEqual(isAlone(), [true, 0, 'United Kingdom', 'United Kingdom']);
+  const units = cites(b, 'decision').find(({ dataset }) => dataset.field === 'units');
+  assert.deepEqual([units.classList.contains('bare'), units.querySelectorAll('svg').length], [false, 1], 'and what the sentence hasn’t named says what it is');
 });
 
 test('a tick turns in the answer too, and a thing that is deleted says so and opens nothing', async () => {

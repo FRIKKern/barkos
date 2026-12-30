@@ -14,8 +14,8 @@ import { cite } from './cite.js';
 
 const decisionIn = (content) => content.one('decision', 'february');
 
-/** @returns {Part[]} */
-const covers = (market) => [cite(market, 'stock'), ' in stock for ', cite(market, 'orders'), ' orders'];
+/** In a line that has said which market. @returns {Part[]} */
+const covers = (market) => [cite(market, 'stock', true), ' in stock for ', cite(market, 'orders', true), ' orders'];
 
 /** @param {Content} content @returns {Part[]} */
 function blocks(content) {

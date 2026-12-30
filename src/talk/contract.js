@@ -19,7 +19,7 @@
  *
  * @typedef {{ id: string, title: string, messages: Message[] }} Conversation the first message is the oldest
  * @typedef {{ id: string, by: 'you' | 'barkbot', parts: Part[], isDone: boolean }} Message
- * @typedef {string | Cite} Part some words, or something on the desk they rest on
+ * @typedef {string | Cite} Part some words, or something on the desk they rest on. In an answer a line break begins a new paragraph
  *
  * @typedef {object} Cite one field of one thing on the desk. A figure that can change is never written in the words, only cited
  * @property {string} type
@@ -27,5 +27,6 @@
  * @property {string} field
  * @property {string} place what it is called: a market, a task
  * @property {string} said what stood there when the answer was made
+ * @property {boolean} [isBare] the words before it have said the place, so the eye is shown only the figure
  */
 export {};

@@ -13,6 +13,7 @@ export const barkbot = (plant) => [
     ['a number that is taken back still “was”', 'valueOf(real, field) !== said', 'true'],
     ['something that is deleted looks as if it stood there', 'Boolean(truth) && !real', 'false'],
     ['something that is deleted can still be pressed', 'aria-disabled="${String(isGone)}"', 'aria-disabled="false"'],
+    ['a figure says its country again once it has changed', 'data-is-bare="${isBare && \'yes\'}"', 'data-is-bare=""'],
     ['what was said before it was asked “was” something in the past', '!this.host.like && ', ''],
   ]),
   ...plant('barkbot', 'talk/here.js', [
@@ -22,6 +23,8 @@ export const barkbot = (plant) => [
   ]),
   ...plant('barkbot', 'apps/barkbot/talking.js', [
     ['what is half written follows you into another conversation', "this.asks.value = this.kept.drafts.get(id) ?? '';", ''],
+    ['an answer is one long paragraph', "isAnswer ? part.split('\\n') : [part]", '[part]'],
+    ['the lines you wrote yourself are pulled apart', "isAnswer ? part.split('\\n') : [part]", "part.split('\\n')"],
     ['half an answer is shown with reduced motion', 'if (motion.calm && !isDone) return;', ''],
     ['the answer runs out of sight', 'this.log.scrollTop = this.log.scrollHeight', 'this.log.scrollTop += 0'],
     ['whoever reads further up is pulled down', 'this.isAtEnd && !this.host.like', '!this.host.like'],
@@ -41,6 +44,7 @@ export const barkbot = (plant) => [
   ...plant('barkbot', 'desk/editing.js', [['⌘Z in the field takes back what was done on the desk', "'input, textarea'", "'input'"]]),
   ...plant('barkbot', 'apps/files/index.js', [['an app lies among the files', '!app.own && ', '']]),
   ...plant('known', 'talk/known.js', [
+    ['a line says the same country three times', "cite(market, 'stock', true)", "cite(market, 'stock')"],
     ['it answers what nobody asked', 'plain(way) === asked', "asked.startsWith(plain(way).split(' ')[0])"],
     ['it says that the units help when they don’t', 'decision.units < missing(market)', 'false'],
     ['it says that something is undecided when it is decided', 'const now = isTold', 'const now = false'],

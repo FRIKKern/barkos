@@ -88,8 +88,21 @@ export class Talking {
     if (!element) this.words.append((element = draw(document, html`<div class="${by}" data-message="${id}"><p></p></div>`)));
     element.setAttribute('aria-busy', String(!isDone));
     if (motion.calm && !isDone) return; // whole, or not at all
-    const words = element.firstElementChild;
-    for (const part of parts.slice(words.childNodes.length)) words.append(typeof part === 'string' ? document.createTextNode(part) : this.cites.draw(part));
+    for (const part of parts.slice(Number(element.dataset.has ?? 0))) this.add(element, part, by === 'barkbot');
+    element.dataset.has = String(parts.length);
+  }
+
+  /** @param {HTMLElement} element @param {import('../../talk/contract.js').Part} part @param {boolean} isAnswer what somebody asked keeps its lines as they were written */
+  add(element, part, isAnswer) {
+    const { document } = this.host;
+    if (typeof part !== 'string') return element.lastElementChild.append(this.cites.draw(part));
+    const [first, ...others] = isAnswer ? part.split('\n') : [part];
+    const say = (words) => words && element.lastElementChild.append(document.createTextNode(words));
+    say(first);
+    for (const words of others) {
+      element.append(document.createElement('p'));
+      say(words);
+    }
   }
 
   /** Whoever is at the end stays there, and whoever has gone back to read is left in peace. */

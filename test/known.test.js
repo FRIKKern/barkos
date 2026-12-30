@@ -18,6 +18,18 @@ test('the three answers say what the desk says', () => {
   ]);
 });
 
+test('a line names each country once, and a figure without a name has it in its own line', () => {
+  for (const words of offers(on(kelvin()))) {
+    const said = answerTo(words, on(kelvin())).map((part) => (typeof part === 'string' ? part : part.isBare ? `{${part.place}}` : part.place));
+    for (const line of said.join('').split('\n'))
+      for (const { title } of kelvin().filter(({ type }) => type === 'market')) {
+        const seen = line.replaceAll(`{${title}}`, '').split(title).length - 1;
+        assert.ok(seen < 2, `“${line}” says ${title} ${seen} times`);
+        if (line.includes(`{${title}}`)) assert.equal(seen, 1, `“${line}” doesn’t say that it is about ${title}`);
+      }
+  }
+});
+
 test('they say something else when something else is so', () => {
   const [, moved] = answers(set('decision', 'february', { state: 'moved' }));
   assert.match(moved, /^They are moved already\. The United Kingdom has /);

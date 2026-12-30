@@ -24,5 +24,5 @@ export const whereIs = ({ type, id }) => ({ file: PLACES[type].file, at: PLACES[
 /** @param {Doc} doc @param {string} field */
 export const valueOf = (doc, field) => (field === 'state' ? (STATES[doc.state] ?? 'Open') : number(doc[field]));
 
-/** @param {Doc} doc @param {string} field @returns {Cite} */
-export const cite = (doc, field) => ({ type: doc.type, id: doc.id, field, place: PLACES[doc.type].name(doc), said: valueOf(doc, field) });
+/** @param {Doc} doc @param {string} field @param {boolean} [isBare] @returns {Cite} */
+export const cite = (doc, field, isBare = false) => ({ type: doc.type, id: doc.id, field, place: PLACES[doc.type].name(doc), said: valueOf(doc, field), isBare });

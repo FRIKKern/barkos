@@ -45,8 +45,8 @@ export class Cites {
     if (doc) say(element.querySelector('.n'), valueOf(doc, field));
   }
 
-  /** @param {Cite} cite */
-  draw({ type, id, field, place, said }) {
+  /** What is drawn again is read from the element, and there everything is text. @param {Omit<Cite, 'isBare'> & { isBare?: boolean | string }} cite */
+  draw({ type, id, field, place, said, isBare }) {
     const { value, truth } = this.seen.get(type) ?? {};
     const [seen, real] = [value, truth].map((docs) => docs?.find((doc) => doc.id === id));
     const isGone = Boolean(truth) && !real;
@@ -57,7 +57,7 @@ export class Cites {
     const mark = this.host.appFor(this.host.content.one('file', whereIs({ type, id }).file)?.kind)?.mark ?? 'document';
     return draw(
       this.host.document,
-      html`<button class="cite${isGone && ' off'}" aria-disabled="${String(isGone)}" data-type="${type}" data-id="${id}" data-field="${field}" data-place="${place}" data-said="${said}">${icon(mark, 12)} <span class="at">${place}</span> ${figure}${isOther && html` <span class="was">was ${said}</span>`}</button>`,
+      html`<button class="cite${isBare && ' bare'}${isGone && ' off'}" aria-disabled="${String(isGone)}" data-type="${type}" data-id="${id}" data-field="${field}" data-place="${place}" data-said="${said}" data-is-bare="${isBare && 'yes'}" title="${isBare && place}">${!isBare && icon(mark, 12)} <span class="at">${place}</span> ${figure}${isOther && html` <span class="was">was ${said}</span>`}</button>`,
     );
   }
 
