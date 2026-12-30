@@ -3,7 +3,7 @@ import { isWriting } from '../../desk/editing.js';
 import { draw, fill, html } from '../../html.js';
 import { divide } from './divide.js';
 import { Shelf, likeThen } from './shelf.js';
-import { tabHtml, takeHands } from './strip.js';
+import { tabAt, tabHtml, takeHands } from './strip.js';
 
 /**
  * The files beside the conversation. What stands in a tab is the app itself: it only has another host (`host.within`). A file that
@@ -124,7 +124,7 @@ export class Tabs {
     if (front) this.words.textContent = this.spots.get(front.file)?.words ?? '';
     if (inside.text === this.drawn) return;
     this.drawn = inside.text;
-    const had = strip.contains(host.document.activeElement) && this.tabAt(host.document.activeElement);
+    const had = strip.contains(host.document.activeElement) && tabAt(this, host.document.activeElement);
     fill(strip, inside);
     if (had) focus(this.button(had));
     if (front) this.button(front).parentElement.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -133,12 +133,6 @@ export class Tabs {
   /** @param {Tab} tab */
   button(tab) {
     return /** @type {HTMLElement | undefined} */ (carrying(this.strip, 'tab', tab.file)?.firstElementChild);
-  }
-
-  /** @param {Element} element */
-  tabAt(element) {
-    const file = element.closest('[data-tab]')?.getAttribute('data-tab');
-    return this.shelf.tabs(this.id).find((tab) => tab.file === file) ?? null;
   }
 
   // ---------- the file ----------
@@ -173,11 +167,17 @@ export class Tabs {
     const { seen, waits } = this;
     if (!seen || !waits || !(this.isSeen || this.host.like)) return;
     this.waits = false;
+    if (seen.at) return this.quietly(() => this.reveal(seen.at));
     const { row, work } = this.spots.get(seen.file);
-    const at = seen.at ?? (seen.row && seen.row !== row && { row: seen.row });
-    if (at) this.quietly(() => work?.show?.(at));
-    if (seen.at) return void (seen.at = undefined);
+    if (seen.row && seen.row !== row) this.quietly(() => work?.show?.({ row: seen.row }));
     all(this.panel, '[data-scrolls]').forEach((box, i) => seen.scrolled?.[i] && (box.scrollTop = seen.scrolled[i]));
+  }
+
+  /** Where that is, is where you are now: nothing that has waited comes after it. @param {any} at */
+  reveal(at) {
+    [this.waits, this.seen.at] = [false, undefined];
+    this.work?.show?.(at);
+    this.remember();
   }
 
   /** What isn’t seen stands at the top, whatever the browser is asked. */
@@ -270,7 +270,7 @@ export class Tabs {
     this.side.isReading = true;
     const show = () => {
       this.put(file, isPreview);
-      if (at) this.work?.show?.(at);
+      if (at) this.reveal(at);
     };
     if (isQuiet) this.quietly(show);
     else show();
@@ -364,9 +364,8 @@ export class Tabs {
   }
 
   /**
-   * An answer is whole, and the first thing it cites is shown, in the conversation it was given in. It takes no keys. The
-   * file you are in stays, and so does one with a number half written. Where only one of the two has room it is the conversation
-   * you go on seeing.
+   * An answer is whole, and the first thing it cites is shown, in the conversation it was given in. It takes no keys. The file
+   * you are in stays, and so does one with a number half written. Where only one has room, you go on seeing the conversation.
    * @param {string} id @param {{ file: string, at: any }} place
    */
   show(id, { file, at }) {

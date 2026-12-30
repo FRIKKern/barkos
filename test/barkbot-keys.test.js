@@ -196,6 +196,53 @@ test('what Follow chat shows behind the conversation is at the right place when 
   assert.equal(chosen(), 1);
 });
 
+test('what you press is shown, and not what Follow chat had ready behind the conversation', async (t) => {
+  narrow(t);
+  for (const press of [(b, cite) => b.click(cite), (b, cite) => (cite.focus(), b.key('Enter'))]) {
+    const { b, isLaid } = await measured();
+    b.click(`${WIN} .follow`);
+    ask(b, 'Who has work left?');
+    await b.rest();
+    const [first, second] = b.all(`${WIN} .talk [data-type="task"]`).slice(-2);
+    assert.notEqual(first.dataset.id, second.dataset.id);
+    assert.deepEqual([front(b), b.one(PANE).offsetWidth], ['tasks', 0]);
+    press(b, second);
+    isLaid();
+    b.settle();
+    const chosen = () => b.all(`${PANE} .tk1.on`).map(({ dataset }) => dataset.task);
+    assert.deepEqual(chosen(), [second.dataset.id]);
+    const here = b.one(`${WIN} [data-talk].on`).dataset.talk;
+    go(b, here === 'left' ? 'unblock' : 'left');
+    go(b, here);
+    b.click(`${WIN} [data-act="file"]`);
+    isLaid();
+    assert.deepEqual(chosen(), [second.dataset.id], 'also when you come back to it');
+  }
+});
+
+test('what you press stays in sight, and where you were in the file before does not come back', async (t) => {
+  narrow(t);
+  const { b, isLaid } = await measured();
+  b.click(stock(b));
+  const { roll, forget } = rollsInSight(b, b.one(`${PANE} .rows`));
+  const top = () => b.one(`${PANE} .rows`).scrollTop;
+  const away = () => {
+    b.click(`${PANE} [data-act="back"]`);
+    go(b, 'left');
+    forget();
+    go(b, 'unblock');
+  };
+  roll(90);
+  away();
+  b.click(stock(b));
+  isLaid();
+  assert.equal(top(), 0, 'the table is where the market is');
+  away();
+  b.click(`${WIN} [data-act="file"]`);
+  isLaid();
+  assert.equal(top(), 0, 'also when you come back to it');
+});
+
 test('the keys go to where you wrote last on a page, and it isn’t rolled away from what you read', async (t) => {
   narrow(t);
   const b = await places();

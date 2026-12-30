@@ -15,6 +15,12 @@ export function tabHtml({ file, isPinned, isPreview }, { isOn, title, mark = 'do
   return html`<div class="tab${isOn && ' on'}${isPreview && ' preview'}${isPinned && ' pinned'}" role="presentation" data-tab="${file}"><button role="tab" aria-selected="${String(isOn)}" aria-controls="beside" tabindex="${isOn ? 0 : -1}" title="${title}">${icon(mark, 14)}<span>${title}</span></button><button class="nail" data-act="pin" tabindex="-1" aria-pressed="${String(isPinned)}" aria-label="${isPinned ? 'Unpin' : 'Pin'} ${title}">${icon('pin', 12)}</button><button data-act="shut" tabindex="-1" aria-label="Close ${title}">${icon('cross', 12)}</button></div>`;
 }
 
+/** @param {import('./tabs.js').Tabs} tabs @param {Element} element */
+export function tabAt({ id, shelf }, element) {
+  const file = element.closest('[data-tab]')?.getAttribute('data-tab');
+  return shelf.tabs(id).find((tab) => tab.file === file) ?? null;
+}
+
 /** What `+` offers: the same as Files. A finger that opens a file has not asked for the keys. @param {import('./tabs.js').Tabs} tabs */
 function files(tabs) {
   const { appFor, content, files, press } = tabs.host;
@@ -29,7 +35,7 @@ function click(tabs, event) {
   const button = event.target.closest('button');
   if (!button || !(strip.parentElement.contains(button) || button.dataset.act === 'window') || !host.press.counts(event, button)) return;
   const { act } = button.dataset;
-  const tab = tabs.tabAt(button);
+  const tab = tabAt(tabs, button);
   if (act === 'back') tabs.toTalk();
   else if (act === 'add') host.menu(button, files(tabs));
   else if (act === 'window') host.open(front.file);
@@ -40,7 +46,7 @@ function click(tabs, event) {
 
 /** @param {import('./tabs.js').Tabs} tabs @param {any} event */
 function key(tabs, event) {
-  const tab = tabs.tabAt(event.target);
+  const tab = tabAt(tabs, event.target);
   if (!tab || !keys(event).plain) return;
   const all = tabs.shelf.tabs(tabs.id);
   const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
@@ -53,6 +59,6 @@ function key(tabs, event) {
 /** @param {import('./tabs.js').Tabs} tabs */
 export function takeHands(tabs) {
   tabs.pane.addEventListener('click', (event) => click(tabs, event));
-  tabs.strip.addEventListener('dblclick', (event) => tabs.keep(tabs.tabAt(event.target)));
+  tabs.strip.addEventListener('dblclick', (event) => tabs.keep(tabAt(tabs, event.target)));
   tabs.strip.addEventListener('keydown', (event) => key(tabs, event));
 }
