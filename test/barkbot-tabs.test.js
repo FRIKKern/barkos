@@ -173,10 +173,10 @@ test('Follow chat shows what an answer rests on, and leaves the keys, what you w
   await b.rest();
   assert.deepEqual([tabs(b), shown(b), left], [['markets on preview'], ['GB'], 0]);
   half(b, '71');
-  b.talk.ask('unblock', 'Who has work left?');
-  b.desk.windows.get('barkbot').work.show({ ask: 'Who has work left?' });
+  b.desk.open('barkbot', { ask: 'Who has work left?' });
   await b.rest();
-  assert.deepEqual([tabs(b), b.one(`${PANE} .cell input`).value, b.one(`${PANE} .cell input`) === b.document.activeElement], [['markets on'], '71', true]);
+  assert.deepEqual([tabs(b), b.one(`${PANE} .cell input`).value, b.document.activeElement === field(b)], [['markets on'], '71', true], 'a number half written stays, also when the keys are elsewhere');
+  b.one(`${PANE} .cell input`).focus();
   b.press('Escape');
   ask(b, 'Who has work left?');
   await b.rest();
@@ -186,6 +186,24 @@ test('Follow chat shows what an answer rests on, and leaves the keys, what you w
   ask(b, 'Who has work left?');
   await b.rest();
   assert.deepEqual(tabs(b), ['markets on']);
+});
+
+test('Follow chat leaves the file you have gone to while the answer comes, also when ⌘K has the keys', async () => {
+  const b = await places();
+  follow(b);
+  const goes = async (there) => {
+    b.click(stock(b));
+    ask(b, 'Who has work left?');
+    there();
+    await b.rest();
+    return tabs(b);
+  };
+  assert.deepEqual(await goes(() => (b.tap(`${PANE} .tr[data-market="CH"]`), b.press('ArrowDown'))), ['markets on preview'], 'you go along its rows');
+  assert.equal(b.one(PANE).contains(b.document.activeElement), true, 'and go on');
+  assert.deepEqual(await goes(() => (b.tap(`${PANE} .tr[data-market="CH"]`), b.command('k'))), ['markets on preview'], 'and you come back to it from ⌘K');
+  b.press('Escape');
+  assert.deepEqual(await goes(() => b.one(`${PANE} .tr.on`).focus()), ['markets on preview'], 'you came there with Tab');
+  assert.deepEqual(await goes(() => {}), ['tasks on preview'], 'and with you in the conversation it is shown');
 });
 
 test('the window grows for the first file, and is as it was after the last one, unless you have changed it', async () => {
@@ -240,6 +258,20 @@ test('covered by the file and back, what is half written, the tab and where you 
   assert.ok(fromEnd() > 0);
   b.desk.open('barkbot', { ask: 'What blocks the launch?' });
   assert.deepEqual(bot(), [true, false], 'what is asked in ⌘K is seen');
+  b.click(`${WIN} [data-act="file"]`);
+  lead(b, 'decision', 'february');
+  new Pen(b).into(b.one(`${PANE} [data-para="launch-stand"]`), 0);
+  b.desk.open('barkbot', { ask: 'What blocks the launch?' });
+  assert.equal(b.document.activeElement, field(b), 'and the keys are where you see it');
+  b.document.activeElement.blur();
+  b.press('x');
+  assert.equal(b.document.activeElement, field(b), 'and the next letter too');
+  lead(b, 'decision', 'february');
+  Object.defineProperty(b.one(PANE), 'offsetWidth', { configurable: true, value: 0 }); // the window is made narrower, and the conversation is in front
+  b.document.activeElement.blur();
+  b.press('x');
+  assert.equal(b.document.activeElement, field(b), 'and when it comes in front that way');
+  delete b.one(PANE).offsetWidth;
   b.click(`${WIN} [data-act="file"]`);
   go(b, 'left');
   go(b, 'unblock');
@@ -308,6 +340,19 @@ test('from the keyboard: the arrows go along the tabs, Enter chooses, Backspace 
   b.press('w', { metaKey: true });
   b.settle();
   assert.equal(b.has(WIN), false);
+});
+
+test('a file + fetches from its own window has the keys, and not the tab behind it', async () => {
+  const b = await places();
+  b.desk.open('tasks');
+  b.desk.open('barkbot');
+  b.click(stock(b));
+  b.click(`${PANE} [data-act="add"]`);
+  b.click(b.all('.menu:not(.leaving) button').find((one) => one.textContent === 'Tasks'));
+  b.settle();
+  assert.deepEqual([b.desk.windows.front().id, tabs(b), b.one(WIN).contains(b.document.activeElement)], ['tasks', ['markets on preview'], false]);
+  b.press('Enter');
+  assert.equal(b.has(`${PANE} .cell input`), false, 'and Enter opens no number there');
 });
 
 test('+ offers the files that can be opened, and View has what can be done with a tab', async () => {

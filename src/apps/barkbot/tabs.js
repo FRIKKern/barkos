@@ -3,7 +3,7 @@ import { isWriting } from '../../desk/editing.js';
 import { draw, fill, html, icon } from '../../html.js';
 import { keys } from '../../keyboard.js';
 import { divide } from './divide.js';
-import { Shelf } from './shelf.js';
+import { Shelf, likeThen } from './shelf.js';
 
 /**
  * The files beside the conversation. What stands in a tab is the app itself: it only has another host (`host.within`). A file that
@@ -71,6 +71,11 @@ export class Tabs {
 
   get hasKeys() {
     return this.pane.contains(this.host.document.activeElement);
+  }
+
+  /** Whether you are in the file. Where the conversation is in front of it, you are there. */
+  get isInside() {
+    return this.isIn && this.pane.offsetWidth > 0;
   }
 
   /** @param {number | null} width */
@@ -232,17 +237,21 @@ export class Tabs {
   }
 
   /**
-   * A file at a place in it. If it has a window of its own, that comes to the front.
-   * @param {string} file @param {any} [at] @param {{ isPreview?: boolean, isQuiet?: boolean }} [how]
+   * A file at a place in it. If it has a window of its own, that comes to the front, and has the keys.
+   * @param {string} file @param {any} [at] @param {{ isPreview?: boolean, isQuiet?: boolean }} [how] @returns {boolean} whether it stands here
    */
   open(file, at, { isPreview = true, isQuiet = false } = {}) {
-    if (this.hasWindow(file) || !this.host.content.one('file', file)) return this.host.open(file, at);
+    if (this.hasWindow(file) || !this.host.content.one('file', file)) {
+      this.host.open(file, at);
+      return false;
+    }
     this.side.isReading = true;
     this.put(file, isPreview);
     const show = () => at && this.work?.show?.(at);
     if (isQuiet) this.quietly(show);
     else show();
     this.isIn = !isQuiet;
+    return true;
   }
 
   /** @param {string} file @param {boolean} isPreview */
@@ -296,7 +305,7 @@ export class Tabs {
   files() {
     const { appFor, content, files } = this.host;
     const isThere = ({ id, kind }) => !appFor(kind).own && (!appFor(kind).holds || content.one(appFor(kind).holds, id));
-    return files().filter(isThere).map(({ id, title, kind }) => ({ text: title, icon: appFor(kind).mark, run: () => (this.open(id, undefined, { isPreview: false }), this.focus()) }));
+    return files().filter(isThere).map(({ id, title, kind }) => ({ text: title, icon: appFor(kind).mark, run: () => this.open(id, undefined, { isPreview: false }) && this.focus() }));
   }
 
   /** The keys go to the file, as when a window of its own comes to the front. */
@@ -324,13 +333,13 @@ export class Tabs {
   /** Where there is room for only one of the two. */
   toTalk() {
     this.uncover();
-    this.isIn = false;
     this.leave();
   }
 
-  /** The conversation is seen. Whoever has the keys keeps them. */
+  /** The conversation is seen, and you are in it. */
   uncover() {
     this.side.isReading = false;
+    this.isIn = false;
     this.draw();
   }
 
@@ -359,8 +368,9 @@ export class Tabs {
   }
 
   /**
-   * An answer is whole, and the first thing it cites is shown, in the conversation it was given in. It takes no keys and touches
-   * nothing you are writing in, and where only one of the two has room it is the conversation you go on seeing.
+   * An answer is whole, and the first thing it cites is shown, in the conversation it was given in. It takes no keys. The
+   * file you are in stays, and so does one with a number half written. Where only one of the two has room it is the conversation
+   * you go on seeing.
    * @param {string} id @param {{ file: string, at: any }} place
    */
   show(id, { file, at }) {
@@ -368,7 +378,7 @@ export class Tabs {
     if (this.isClosed && view !== this) return view.show(id, { file, at }); // the window has been opened again since
     if (!this.shelf.side(id).follows || this.hasWindow(file) || this.shelf.tabs(id).some((tab) => tab.file === file && !tab.isPreview)) return;
     if (id !== this.id || this.isClosed) return void (this.shelf.open(id, file, true).at = at);
-    if (isWriting(this.host.document.activeElement) && this.panel.contains(this.host.document.activeElement)) return;
+    if (this.isInside || this.panel.contains(this.host.document.activeElement) || this.panel.querySelector('input')) return;
     this.put(file, true);
     this.quietly(() => this.work?.show?.(at));
   }
@@ -386,13 +396,4 @@ export class Tabs {
     const { front, side } = this;
     return { tabs: this.shelf.tabs(this.id).map((tab) => ({ ...tab })), side: { ...side }, front: front?.file ?? null, width: this.shelf.width, work: this.work?.stands?.() };
   }
-}
-
-/** The shelf as it stood, with only the conversation you were in. @param {any} like */
-function likeThen({ id, beside: { tabs, side, front, width } }) {
-  const shelf = new Shelf();
-  shelf.pins = tabs.filter(({ isPinned }) => isPinned);
-  shelf.sides.set(id, { ...side, front, tabs: tabs.filter(({ isPinned }) => !isPinned) });
-  shelf.width = width;
-  return shelf;
 }

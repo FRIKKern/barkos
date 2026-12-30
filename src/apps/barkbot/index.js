@@ -55,7 +55,7 @@ export const barkbot = {
     const talking = new Talking(host);
     const { tabs } = talking;
     /** Whoever was in the file last has the keys there. */
-    const focus = () => (tabs.isIn && tabs.work ? tabs.focus() : talking.focus());
+    const focus = () => (tabs.isInside && tabs.work ? tabs.focus() : talking.focus());
     return {
       tabs,
       /** What the Edit menu and ⌘Z can do where the keys are. */
@@ -71,10 +71,13 @@ export const barkbot = {
         return true;
       },
       stands: () => talking.stands(),
-      show: ({ ask }) => talking.ask(ask),
+      show({ ask }) {
+        talking.ask(ask);
+        if (!host.press.byFinger) talking.focus(); // the window came with the keys where they were last
+      },
       focus,
       write: focus, // a finger that opens the window has not asked for the keys
-      letter: (...pressed) => (tabs.isIn && tabs.work?.letter ? tabs.work.letter(...pressed) : talking.focus()), // the browser writes it where the keys are then
+      letter: (...pressed) => (tabs.isInside && tabs.work?.letter ? tabs.work.letter(...pressed) : talking.focus()), // the browser writes it where the keys are then
       reopen() {
         talking.keepUp();
         tabs.work?.reopen?.();

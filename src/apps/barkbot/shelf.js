@@ -86,3 +86,12 @@ export class Shelf {
     this.pins = this.pins.filter((one) => one !== tab);
   }
 }
+
+/** The shelf as it stood, with only the conversation you were in. @param {any} like */
+export function likeThen({ id, beside: { tabs, side, front, width } }) {
+  const shelf = new Shelf();
+  shelf.pins = tabs.filter(({ isPinned }) => isPinned);
+  shelf.sides.set(id, { ...side, front, tabs: tabs.filter(({ isPinned }) => !isPinned) });
+  shelf.width = width;
+  return shelf;
+}

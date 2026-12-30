@@ -205,8 +205,8 @@ export class Talking {
   /** What an answer rests on, beside it. From the keyboard you go on from where you are, as long as that can be seen. @param {string} file @param {any} at */
   lead(file, at) {
     const { byFinger } = this.host.press;
-    this.tabs.open(file, at, { isQuiet: this.isByKeys || byFinger });
-    if (this.isByKeys && !this.log.offsetWidth) this.tabs.focus();
+    const isHere = this.tabs.open(file, at, { isQuiet: this.isByKeys || byFinger });
+    if (isHere && this.isByKeys && !this.log.offsetWidth) this.tabs.focus();
   }
 
   send() {
