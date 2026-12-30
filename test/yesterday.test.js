@@ -110,6 +110,13 @@ test('when Barkpark doesn’t answer the clock is a clock, and the next time the
   nora.draw(48);
   assert.equal(nora.chip(), 'As the day began');
   assert.equal(questions(barkpark), 2, 'and when it has answered, not again that day');
+  nora.letGo();
+  nora.settle();
+  goesTo(barkpark, DAY + HOUR);
+  set(nora, 'GB', 6500);
+  await rest(barkpark, nora);
+  nora.comes();
+  assert.ok(nora.store.began, 'also when more has been saved since: what it answered still stands');
 });
 
 test('what was saved while the lid was closed is heard after the hand came: then Barkpark is asked again', async () => {
