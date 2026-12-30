@@ -26,6 +26,7 @@ export class Talking {
     /** @type {import('../../talk/contract.js').Conversation[]} */
     this.all = like ? like.all : talk.all();
     this.isAtEnd = true;
+    this.stood = 0; // px from the top, when it was rolled last
     fill(host.element, html`<div class="bot${like?.isListing && ' listing'}">
       <nav class="talks" aria-label="Conversations" data-scrolls></nav>
       <div class="talk"><div class="head"><button class="bt" data-act="list">${icon('chevron-right')}<span>Conversations</span></button><b></b></div>
@@ -44,7 +45,7 @@ export class Talking {
     element.addEventListener('click', (event) => this.click(event));
     this.asks.addEventListener('input', () => this.write());
     this.asks.addEventListener('keydown', (event) => this.key(event));
-    this.log.addEventListener('scroll', () => (this.isAtEnd = this.log.scrollTop + this.log.clientHeight >= this.log.scrollHeight - NEAR));
+    this.log.addEventListener('scroll', () => this.rolled());
     if (!window.ResizeObserver) return;
     const watcher = new window.ResizeObserver(() => this.keepUp()); // the lines break in other places, or it is out of the Dock again
     for (const box of [this.log, this.words]) watcher.observe(box);
@@ -93,7 +94,18 @@ export class Talking {
 
   /** Whoever is at the end stays there, and whoever has gone back to read is left in peace. */
   keepUp() {
-    if (this.isAtEnd && !this.host.like) this.log.scrollTop = this.log.scrollHeight;
+    if (this.isAtEnd && !this.host.like) {
+      this.log.scrollTop = this.log.scrollHeight;
+      this.stood = this.log.scrollTop; // the browser stops at the end
+    }
+  }
+
+  /** Only going back is reading. When the field takes more room the end is further down too, and nobody has gone anywhere. */
+  rolled() {
+    const { scrollTop, clientHeight, scrollHeight } = this.log;
+    if (scrollTop + clientHeight >= scrollHeight - NEAR) this.isAtEnd = true;
+    else if (scrollTop < this.stood) this.isAtEnd = false;
+    this.stood = scrollTop;
   }
 
   /** The field says what can be done with it. What gives way keeps its room, so nothing above moves. */
@@ -112,7 +124,12 @@ export class Talking {
     this.kept.id = id;
     this.isAtEnd = true;
     this.root.classList.remove('listing');
+    this.furnish(id); // first, for the conversation gets the room that is left
     this.unfollow = this.talk.follow(id, (conversation) => this.see(conversation));
+  }
+
+  /** What is half written, and what can be asked. @param {string} id */
+  furnish(id) {
     this.asks.value = this.kept.drafts.get(id) ?? '';
     fill(this.offers, html`${this.talk.offers().map((ask) => html`<button class="bt" data-ask="${ask}">${ask}</button>`)}`);
     this.dress();

@@ -25,6 +25,8 @@ export const barkbot = (plant) => [
     ['half an answer is shown with reduced motion', 'if (motion.calm && !isDone) return;', ''],
     ['the answer runs out of sight', 'this.log.scrollTop = this.log.scrollHeight', 'this.log.scrollTop += 0'],
     ['whoever reads further up is pulled down', 'this.isAtEnd && !this.host.like', '!this.host.like'],
+    ['it opens before the field has taken its room, and the end is under it', 'this.furnish(id); // first, for the conversation gets the room that is left\n    this.unfollow = this.talk.follow(id, (conversation) => this.see(conversation));', 'this.unfollow = this.talk.follow(id, (conversation) => this.see(conversation));\n    this.furnish(id);'],
+    ['less room is taken for somebody going back to read', 'else if (scrollTop < this.stood) this.isAtEnd = false;', 'else this.isAtEnd = false;'],
     ['the past asks the door', 'like ? like.all : talk.all()', "like ? (talk.ask(like.id, 'What was that?'), talk.all()) : talk.all()"],
     ['the past has a field to ask in', 'like ? this.shut(like) : this.field()', 'this.field()'],
     ['a letter that is being put together is sent half', '!keys(event).plain', 'false'],

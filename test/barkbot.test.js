@@ -222,6 +222,59 @@ test('whoever is at the end follows the answer, and whoever has gone back to rea
   assert.ok(isAtEnd(), 'what you ask yourself is seen');
 });
 
+/** The conversation gets the room the field leaves, can't be rolled past its end, and tells of a roll in the next picture: as in a browser. */
+function rolls(b) {
+  const log = b.one(`${WIN} .log`);
+  const room = () => 400 - 28 * b.all(`${WIN} .offers button`).length - 22 * field(b).value.split('\n').length;
+  const end = () => 600 + log.textContent.length - room();
+  let top = 0;
+  Object.defineProperties(log, {
+    clientHeight: { get: room },
+    scrollHeight: { get: () => end() + room() },
+    scrollTop: { get: () => (top = Math.min(top, end())), set: (to) => (top = Math.max(0, Math.min(to, end()))) },
+  });
+  return { log, picture: () => b.fire(log, 'scroll'), fromEnd: () => end() - log.scrollTop };
+}
+
+test('a conversation opens at its end, whatever the field under it takes of the room', async () => {
+  let asks = [];
+  const b = await sit({ door: (store, motion) => ({ ...talkHere(store, motion), offers: () => asks }) });
+  const { fromEnd, picture } = rolls(b);
+  asks = ['What blocks the launch?', 'What if we move the 1,700 units?', 'Who has work left?'];
+  go(b, 'left');
+  assert.equal(fromEnd(), 0, 'with what can be asked');
+  picture();
+  put(b, 'one\ntwo\nthree\nfour\nfive');
+  go(b, 'unblock');
+  picture();
+  go(b, 'left');
+  assert.equal(fromEnd(), 0, 'with five lines half written');
+});
+
+test('the field that grows while an answer comes takes nobody away from the end, and going back still does', async () => {
+  const b = await sit();
+  const { log, fromEnd, picture } = rolls(b);
+  go(b, 'left');
+  ask(b, 'Who has work left?');
+  b.run(60);
+  put(b, 'And\nthen\nwhat');
+  picture(); // of the roll before the field grew
+  b.run(60);
+  assert.equal(fromEnd(), 0, 'the answer is followed');
+  picture();
+  log.scrollTop -= 30;
+  picture();
+  const { scrollTop } = log;
+  await b.rest();
+  assert.equal(log.scrollTop, scrollTop, 'whoever reads is left in peace');
+  log.scrollTop += 10;
+  picture();
+  put(b, 'And');
+  assert.ok(fromEnd() > 2);
+  ask(b, 'What blocks the launch?');
+  assert.equal(fromEnd(), 0);
+});
+
 test('Enter asks, Shift and Enter make a line, and a letter that is being put together is left alone', async () => {
   const b = await sit();
   const count = () => b.all(`${WIN} .you`).length;
