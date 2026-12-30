@@ -1,4 +1,4 @@
-import { carrying } from '../../../desk/dom.js';
+import { all, carrying } from '../../../desk/dom.js';
 import { draw, html } from '../../../html.js';
 import { Cursors } from './cursors.js';
 import { carry } from './merge.js';
@@ -35,6 +35,8 @@ export class Face {
     Object.assign(this, { host, box, column, paper, hand, choices, sentence, blocks, renew, reshape });
     this.isTouched = false;
     this.why = '';
+    /** The paragraph somebody was led to. @type {string | null} */
+    this.cited = null;
     const isShown = () => paper.view === this;
     this.cursors = host.here.areOthers ? new Cursors({ host, column, paper, hand, isShown }) : null;
     paper.view = this;
@@ -78,6 +80,7 @@ export class Face {
     }
     if (old) this.hand.drawn.set(para.id, para.text); // a new one isn't on the page yet
     if (element.classList.contains('theirs') !== this.choices.has(para.id)) element.classList.toggle('theirs');
+    element.classList.toggle('cited', para.id === this.cited);
     return element;
   }
 
@@ -87,6 +90,13 @@ export class Face {
     if (para.id === 'lead') element.classList.add('lead');
     if (para.from) element.dataset.sentence = para.from;
     return element;
+  }
+
+  /** It is marked until whoever was led there presses or writes on the page. What others write doesn't take it away. @param {string | null} id */
+  cite(id) {
+    if (id === this.cited) return;
+    this.cited = id;
+    for (const element of all(this.column, '[data-para]')) element.classList.toggle('cited', element.dataset.para === id);
   }
 
   // ---------- staying where you are ----------
@@ -182,7 +192,9 @@ export class Face {
     this.hand.gather();
   }
 
+  /** Something has been written here. @param {{ id: string, isSame?: boolean } | null} why what of it couldn’t be taken back, and stays */
   explain(why) {
+    this.cite(null);
     if (!why && !this.why) return;
     const para = why && this.paper.paras.get(why.id);
     this.why = para ? `${this.whoElse(para)} ${why.isSame ? 'wrote' : 'has changed'} this too, so it stays` : '';

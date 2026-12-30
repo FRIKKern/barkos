@@ -6,7 +6,15 @@ export const barkbot = (plant) => [
     ['what is cited opens the table, and not the market in it', 'at: (id) => ({ row: id })', 'at: () => ({})'],
     ['what is cited opens the list, and not the task in it', 'at: (id) => ({ task: id })', "at: () => ({ task: '' })"],
   ]),
-  ...plant('barkbot', 'apps/document/page.js', [['what is cited opens the page wherever it was left', 'this.face.hand.caret.inSight({ para, offset: 0 });', '']]),
+  ...plant('barkbot', 'apps/document/page.js', [
+    ['what is cited opens the page wherever it was left', 'this.face.hand.caret.inSight({ para, offset: 0 });', ''],
+    ['nothing says which paragraph it was', 'this.face.cite(para.id);', ''],
+    ['the paragraph stays marked when you have pressed somewhere else', 'click(event) {\n    this.face.cite(null);', 'click(event) {'],
+  ]),
+  ...plant('barkbot', 'apps/document/writing/face.js', [
+    ['the paragraph stays marked while you write', 'explain(why) {\n    this.cite(null);', 'explain(why) {'],
+    ['what somebody else writes takes the mark away', 'this.cited);\n    return element;', 'null);\n    return element;'],
+  ]),
   ...plant('barkbot', 'apps/barkbot/cites.js', [
     ['a number in an answer lags behind the table', "if (seen.moment === 'count') cites.forEach((element) => this.count(element));", "if (seen.moment === 'count') return;"],
     ['nobody is told that the number was another one', '!this.host.like && (isGone', 'false && (isGone'],

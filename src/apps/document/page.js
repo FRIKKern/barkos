@@ -252,11 +252,12 @@ export class Page {
     return /** @type {HTMLElement} */ (carrying(this.column, 'para', para.id));
   }
 
-  /** Brings one of its sentences into sight, and it comes up as if it had just turned. @param {string} name */
+  /** Brings one of its sentences into sight and marks it, and it comes up as if it had just turned. @param {string} name */
   goTo(name) {
     const para = this.paper.paras.get(`${this.paper.page}-${name}`);
     const element = para && !para.gone && this.elementOf(para);
     if (!element) return;
+    this.face.cite(para.id);
     this.face.hand.caret.inSight({ para, offset: 0 });
     this.host.moves.turned([element]);
   }
@@ -345,6 +346,7 @@ export class Page {
   // ---------- deciding ----------
 
   click(event) {
+    this.face.cite(null);
     const button = event.target.closest('button');
     if (!button || !this.host.press.counts(event, button)) return;
     const { act, keep } = button.dataset;

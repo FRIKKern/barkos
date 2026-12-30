@@ -9,6 +9,7 @@ import { talkHere } from '../src/talk/here.js';
 import { takesTheClock } from './help/hand.js';
 import { breath } from './help/pages.js';
 import { begin, open } from './stand-in/browser.js';
+import { Pen } from './stand-in/pen.js';
 
 /** BarkBot on the desk: what it says is said once, what that rests on is always as it is now, and it never pretends. */
 
@@ -71,6 +72,30 @@ test('something cited opens the right file at the right place, also when that is
   b.click(cites(b, 'task').find(({ dataset }) => dataset.id === 'press'));
   assert.equal(b.desk.windows.front().id, 'tasks');
   assert.deepEqual(b.all('.tk1.on').map(({ dataset }) => dataset.task), ['press']);
+});
+
+test('the paragraph an answer led to is marked until you press or write on the page, whatever others write in it', async () => {
+  const b = await sit();
+  const marked = () => b.all('.page .cited').map(({ dataset }) => dataset.para);
+  const lead = () => (b.desk.open('barkbot'), b.click(cites(b, 'decision').at(-1)), b.settle(), marked());
+  assert.deepEqual(marked(), []);
+  assert.deepEqual(lead(), ['launch-what']);
+  const nora = await sit({ place: b.place });
+  const pen = new Pen(nora);
+  pen.into(nora.one('[data-para="launch-what"]'), 0);
+  pen.type('Now: ');
+  for (let i = 0; i < 40; i++) nora.run(50), await breath(); // it is sent when she has stopped for a moment
+  await b.rest();
+  assert.ok(b.all('.page [data-para]').some((one) => /^Now:/.test(one.textContent)), 'what somebody else wrote is here');
+  assert.deepEqual(marked(), ['launch-what']);
+  b.click('[data-para="launch-stand"]');
+  assert.deepEqual(marked(), []);
+  assert.deepEqual(lead(), ['launch-what'], 'led there again, it is marked again');
+  const mine = new Pen(b);
+  mine.into(b.one('[data-para="launch-stand"]'), 0);
+  assert.deepEqual(marked(), ['launch-what']);
+  mine.type('x');
+  assert.deepEqual(marked(), []);
 });
 
 test('a number that changes is the same in the table and in the answer in every picture, and what was said stands', async () => {
