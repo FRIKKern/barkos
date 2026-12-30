@@ -1,5 +1,5 @@
 import { focus } from '../../desk/dom.js';
-import { html, icon } from '../../html.js';
+import { fill, html, icon } from '../../html.js';
 import { keys } from '../../keyboard.js';
 
 /** What stands beside the conversation, as it is drawn: the line between them, the strip with the tabs, and the place of a file. And what a hand does there. */
@@ -29,6 +29,13 @@ function tabHtml({ file, isPinned, isPreview }, { isOn, title, mark }) {
 
 /** What stands on the button that turns to the file in front, where only one of the two has room. @param {string} [mark] */
 export const turnsHtml = (mark = 'document') => html`${icon(mark)}<span>File</span>`;
+
+/** Drawn again only for another sign: what a finger is down on must not go from under it. @param {HTMLElement} button @param {string} mark */
+export function turnTo(button, mark) {
+  if (button.dataset.mark === mark) return;
+  button.dataset.mark = mark;
+  fill(button, turnsHtml(mark));
+}
 
 /** @param {import('./tabs.js').Tabs} tabs @param {Element} element */
 export function tabAt({ id, shelf }, element) {

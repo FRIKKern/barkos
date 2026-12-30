@@ -233,6 +233,7 @@ export const barkbot = (plant) => [
   ...plant('barkbot-same', 'apps/barkbot/cites.js', [
     ['a task that is open looks done in the answer', "(now === 'Done' ? 'task' : 'circle')", "'task'"],
     ['a task that is done looks open in the answer', "(now === 'Done' ? 'task' : 'circle')", "'circle'"],
+    ['a task that is deleted looks done in the answer', "type === 'task' && (now", "type === 'task' && !isGone && (now"],
     ['the figure stays marked when another file is in front', ' && whereIs(/** @type {any} */ (element.dataset)).file === file', ''],
   ]),
   ...plant('barkbot-same', 'talk/known.js', [['a decision is called something else than the page it opens', "content.one('file', whereIs(decision).file)?.title ?? 'The page'", "'February batch'"]]),
@@ -240,8 +241,9 @@ export const barkbot = (plant) => [
   ...plant('barkbot-same', 'talk/cite.js', [['a task is called by its number', 'place = doc.title', "place = doc.type === 'task' ? doc.id : doc.title"]]),
   ...plant('barkbot-same', 'apps/barkbot/tabs.js', [
     ['the mark comes and goes a tab too late', '      this.marks();\n    }', '    }'],
-    ['the button to the file always has the sign of a page', 'turnsHtml(markOf(host, front))', 'turnsHtml()'],
+    ['the button to the file always has the sign of a page', 'turnTo(this.turns, markOf(host, front))', "turnTo(this.turns, 'document')"],
   ]),
+  ...plant('barkbot-same', 'apps/barkbot/strip.js', [['the sign goes from under the finger that is down on it', '  if (button.dataset.mark === mark) return;\n', '']]),
   ...plant('barkbot-same', 'apps/sheets/table.js', [['under a narrow table every market is short', '${standingWord(standing(market))}', 'Short']]),
   ...plant('barkbot-same', 'styles/apps.css', [
     ['in the narrowest table how a market stands is only a sign', '  .rest [data-rest="status"] { display: inline; margin-right: auto; }\n', ''],

@@ -3,7 +3,7 @@ import { isWriting } from '../../desk/editing.js';
 import { draw, fill, html } from '../../html.js';
 import { divide } from './divide.js';
 import { Shelf, likeThen } from './shelf.js';
-import { markOf, tabAt, tabsHtml, takeHands, turnsHtml } from './strip.js';
+import { markOf, tabAt, tabsHtml, takeHands, turnTo } from './strip.js';
 
 /**
  * The files beside the conversation. What stands in a tab is the app itself: it only has another host (`host.within`). A file that
@@ -123,7 +123,7 @@ export class Tabs {
     this.drawn = inside.text;
     const had = strip.contains(host.document.activeElement) && tabAt(this, host.document.activeElement);
     fill(strip, inside);
-    if (front) fill(this.turns, turnsHtml(markOf(host, front)));
+    if (front) turnTo(this.turns, markOf(host, front));
     if (had) focus(this.button(had));
     if (front) this.button(front).parentElement.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }

@@ -39,6 +39,18 @@ test('a task has the same sign in the answer as in the list: a check when it is 
   assert.ok(seen[0] === seen[2] && seen[0] !== seen[1], 'open and done are two signs');
 });
 
+test('a task that is deleted before it was done has the empty ring still, for a check says that it is done', async () => {
+  const b = await alone();
+  go(b, 'left');
+  const cited = () => cites(b, 'task').find(({ dataset }) => dataset.id === 'press');
+  const open = drawn(cited());
+  const { pace } = b.desk;
+  for (const watcher of [...pace.watchers]) if (watcher.truth?.[0]?.type === 'task') pace.arrive(watcher, watcher.truth.filter(({ id }) => id !== 'press'));
+  await b.rest();
+  assert.match(says(cited()), /gone was Open$/);
+  assert.equal(drawn(cited()), open);
+});
+
 test('what is cited is called what it is called where it opens, whatever it is', async () => {
   const b = await alone();
   b.desk.commit({ label: 'Rename', edits: [onTopOf(b.desk.content.one('page', 'launch'), { title: 'Kelvin Two, week by week' })] });
@@ -82,6 +94,18 @@ test('the figure is marked in the answer only while the file it led to is the on
   assert.deepEqual(marked(b), [], 'it is closed');
 });
 
+test('a file that comes to the front in its own window leaves no mark in the answer while another one stands beside it', async () => {
+  const b = await alone();
+  b.desk.open('launch');
+  await b.rest();
+  b.desk.open('barkbot');
+  b.click(cites(b, 'market')[0]);
+  b.click(cites(b, 'decision')[0]);
+  await b.rest();
+  assert.equal(b.desk.windows.front().id, 'launch');
+  assert.deepEqual([b.text(`${PANE} .tab.on [role="tab"]`), marked(b).length], ['Launch markets', 0]);
+});
+
 test('the button that turns to the file has the sign of the file it turns to', async () => {
   const b = await alone();
   const button = b.one(`${WIN} .head [data-act="file"]`);
@@ -94,6 +118,11 @@ test('the button that turns to the file has the sign of the file it turns to', a
     seen.add(drawn(button));
   }
   assert.equal(seen.size, 2);
+  const sign = button.querySelector('svg');
+  b.desk.commit({ label: 'Rename', edits: [onTopOf(b.desk.content.one('page', 'launch'), { title: 'Kelvin Two, week by week' })] });
+  await b.rest();
+  assert.equal(b.text(`${PANE} .tab.on [role="tab"]`), 'Kelvin Two, week by week');
+  assert.ok(button.querySelector('svg') === sign, 'a finger may be down on it, and it is the same one');
 });
 
 test('where the table has room only for a sign, how the market stands is said in words under it, and nowhere else', async () => {

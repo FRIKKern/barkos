@@ -54,8 +54,8 @@ export class Cites {
     // in the past the answer may not have been given yet, and then nothing “was”
     const isOther = !this.host.like && (isGone || (real && valueOf(real, field) !== said));
     const figure = field === 'state' || isGone ? html`<span class="is">${now}</span>` : html`<span class="is n">${now}</span>`;
-    // a task has the ring it has in the list, where a check says only that it is done
-    const ring = type === 'task' && !isGone && (now === 'Done' ? 'task' : 'circle');
+    // a task has the ring it has in the list, where a check says only that it is done, and nothing else
+    const ring = type === 'task' && (now === 'Done' ? 'task' : 'circle');
     const mark = ring || (this.host.appFor(this.host.content.one('file', whereIs({ type, id }).file)?.kind)?.mark ?? 'document');
     return draw(
       this.host.document,
