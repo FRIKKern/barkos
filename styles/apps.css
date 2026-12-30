@@ -197,7 +197,7 @@
 .tk1.on { background: var(--on); }
 
 /* ---------- BarkBot: the conversations at the left, and the one you are in ---------- */
-.bot { flex: 1 1 0; min-height: 0; display: flex; }
+.bot { container: bot / size; flex: 1 1 0; min-height: 0; display: flex; }
 .talks { width: 224px; flex: none; padding: 4px 8px 8px; overflow-y: auto; overflow-x: hidden; border-right: 1px solid var(--line); }
 .talks .one { --ring-x: 1.02; --ring-y: 1.08; display: block; width: 100%; padding: 7px 10px; text-align: left; }
 .talks .one.on { background: var(--on); }
@@ -244,6 +244,8 @@
   .said-here { padding: 20px 16px 0; }
   .field { padding: 0 16px 16px; }
 }
+/* in a low window the conversation keeps its room, and what can be asked is in ⌘K */
+@container bot (max-height: 384px) { .offers { display: none; } }
 @media (pointer: coarse) { .field textarea { font-size: 16px; } }
 
 /* ---------- Pictures: the still from edge to edge, its state and one thing to do under it ---------- */

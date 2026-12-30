@@ -49,6 +49,12 @@ export const barkbot = (plant) => [
     ['a finger that opens the window brings the keyboard up', "      write: () => talking.focus(), // a finger that opens the window has not asked for the keys\n", ''],
     ['⌘K opens the window and asks nothing', "enter: () => desk.open('barkbot', { ask })", "enter: () => desk.open('barkbot')"],
   ]),
+  ...plant('barkbot-low', 'styles/apps.css', [
+    ['in a low window what can be asked takes the room from the conversation', '@container bot (max-height: 384px) { .offers { display: none; } }', ''],
+    ['it gives way so late that a line or two is left of the conversation', '@container bot (max-height: 384px)', '@container bot (max-height: 300px)'],
+    ['nothing can be asked with one press in the window as it opens', '@container bot (max-height: 384px)', '@container bot (max-height: 600px)'],
+    ['BarkBot does not know how high it is', 'container: bot / size; ', ''],
+  ]),
   ...plant('barkbot', 'desk/editing.js', [['⌘Z in the field takes back what was done on the desk', "'input, textarea'", "'input'"]]),
   ...plant('barkbot', 'apps/files/index.js', [['an app lies among the files', '!app.own && ', '']]),
   ...plant('known', 'talk/known.js', [
