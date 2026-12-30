@@ -304,9 +304,10 @@ export class Sheet {
     }
   }
 
-  /** The first of the two may have brought what stands under the table, and then the second lands there. @param {HTMLElement} target */
+  /** The first of the two may have brought what stands under the table, and then the second lands there. It is about the chosen one. @param {HTMLElement} target */
   twice(target) {
-    const id = target.closest('[data-stock]') ? target.closest('.tr').dataset.market : target.closest('.rest') && this.presses[0];
+    const isUnder = target.closest('.rest') && this.presses[0] === this.chosen;
+    const id = target.closest('[data-stock]') ? target.closest('.tr').dataset.market : isUnder && this.chosen;
     if (id) this.edit(id);
   }
 

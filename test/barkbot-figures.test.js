@@ -143,6 +143,21 @@ test('pressed twice, a number at the bottom is written in, though what stands un
   assert.deepEqual(field(), [], 'and it was no number that was pressed first');
 });
 
+test('pressed twice under the table when a menu was open, no other market than the one that stands there is written in', async () => {
+  const b = await sit({ address: '#beside', isOpen: false });
+  const box = '.win[data-file="markets"]';
+  b.tap(`${box} .tr[data-market="GB"] [data-stock]`);
+  b.press('ArrowDown');
+  const { sheet } = b.desk.windows.get('markets').work;
+  assert.notEqual(sheet.chosen, 'GB');
+  b.desk.menus.show('File');
+  b.tap(`${box} .rest b`); // only closes the menu, and the table never hears of it
+  assert.deepEqual([b.desk.menus.open, sheet.presses.at(-1)], [null, 'GB']);
+  b.tap(`${box} .rest b`);
+  b.fire(b.one(`${box} .rest b`), 'dblclick');
+  assert.deepEqual(b.all(`${box} .cell input`).length, 0);
+});
+
 test('what a narrow table has no columns for, stands under it about the market you go to, and not before you go', async () => {
   const b = await sit({ address: '#beside', isOpen: false });
   const { sheet } = b.desk.windows.get('markets').work;
