@@ -1,63 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { says, takesTheClock } from './help/hand.js';
-import { again, comeIn, lend, move, set, until } from './help/lent.js';
+import { asks, atWork, dayGoes, goesTo, HOUR, isOnlyAClock, lent, living, MIDNIGHT, ONE, questions, rest, sit, tick, tool } from './help/days.js';
+import { says } from './help/hand.js';
+import { again, move, set, until } from './help/lent.js';
 import { DAY } from './stand-in/browser.js';
-import { Pen } from './stand-in/pen.js';
 import { No } from './store/fake-documents.js';
 
-/**
- * Looking back on a Barkpark: as far as the day goes, and only where it can be proved. The Barkpark is a stand-in.
- * There are 24 px from stop to stop. The first is how it stood after the last thing done, so one change has two.
- */
-
-const ONE = 86_400_000; // ms in a day
-const HOUR = ONE / 24;
-const MIDNIGHT = new Date(DAY).setHours(0, 0, 0, 0);
-const goesTo = (barkpark, time) => (barkpark.store.clock = () => time);
-const tool = (barkpark, ...mutations) => barkpark.announce(barkpark.store.apply(mutations).events);
-const questions = (barkpark) => barkpark.asked.filter(([, path]) => path.includes('/history/')).length;
-
-/** Kelvin was put in two days ago, `yesterday` was yesterday, and now it is today. */
-async function lent(yesterday = async () => {}) {
-  const barkpark = await lend({ empty: true });
-  goesTo(barkpark, DAY - 2 * ONE);
-  await barkpark.fill();
-  goesTo(barkpark, DAY - ONE);
-  await yesterday(barkpark);
-  goesTo(barkpark, DAY);
-  return barkpark;
-}
-
-/** The windows that are looked at, open, and a hand for the clock. */
-function atWork(b) {
-  for (const file of ['markets', 'files']) b.desk.open(file);
-  b.settle();
-  return Object.assign(takesTheClock(b), { pen: new Pen(b) });
-}
-const sit = async (barkpark, id) => atWork(await comeIn(barkpark, id, { address: '#write' }));
-
-/** Until everything is saved, and everybody has heard of it. */
-async function rest(barkpark, ...desks) {
-  const hasAll = ({ store }) => store.state === 'live' && [...store.said.values()].filter(({ type }) => type === 'change').length === barkpark.store.list('osChange').length;
-  await until(desks[0], () => (desks.slice(1).forEach((b) => b.frame()), desks.every(hasAll)), 'everybody has heard all of it');
-  desks.forEach((b) => b.settle());
-}
-
-/** The hand comes to the clock, and Barkpark says how the day began. */
-async function asks(b) {
-  b.comes();
-  await until(b, () => b.store.began, 'Barkpark has told how the day began');
-}
-/** The windows as they are when they are opened, and what they say. */
-function living(b) {
-  b.desk.windows.list.forEach(({ work }) => work.reopen?.());
-  return says((file) => b.win(file));
-}
-const isOnlyAClock = (b) => (b.draw(24), b.letGo(), !['.marks', '.when', '.then'].some((one) => b.has(one)));
-/** The lid is closed for a day, and opened again. */
-const dayGoes = (b) => ((b.window.slept += ONE), b.document.listeners.get('visibilitychange').forEach((tell) => tell()), b.settle());
-const tick = (b, words) => b.click(b.all('.tk1').find((one) => words.test(one.textContent)));
+/** Looking back on a Barkpark: as far as the day goes, and only where it can be proved. The Barkpark is a stand-in. */
 
 test('two at work: every window goes back together through the day, to how it began, and just the same after a reload', async () => {
   const barkpark = await lent();
@@ -133,34 +82,6 @@ test('a move that is saved while the clock strikes twelve is wholly today’s', 
   assert.deepEqual(says(nora.was), before);
 });
 
-test('what another tool did yesterday is no hindrance, and what it does today leaves only a clock', async () => {
-  const outside = {
-    'a number': [{ patch: { type: 'osMarket', id: 'IT', set: { stock: 1 } } }],
-    'words on the page': [{ patch: { type: 'osPage', id: 'launch', set: { why: 'Somebody else’s words.' } } }],
-    'a number, and back again': [1, 4000].map((stock) => ({ patch: { type: 'osMarket', id: 'IT', set: { stock } } })),
-  };
-  const set4000 = { patch: { type: 'osMarket', id: 'IT', set: { stock: 4000 } } };
-  for (const [what, mutations] of Object.entries(outside)) {
-    const barkpark = await lent((barkpark) => tool(barkpark, ...mutations, set4000));
-    const nora = await sit(barkpark, 'nora');
-    set(nora, 'GB', 7000);
-    await rest(barkpark, nora);
-    await asks(nora);
-    nora.draw(48);
-    assert.equal(nora.chip(), 'As the day began', `yesterday: ${what}`);
-    nora.letGo();
-    nora.settle();
-    goesTo(barkpark, DAY + HOUR); // after she asked
-    await tool(barkpark, ...mutations);
-    const revs = () => mutations.every(({ patch: { type, id } }) => [...nora.store.said.values()].some(({ rev }) => rev === barkpark.store.read(type, id)._rev));
-    await until(nora, revs, 'she has heard of it');
-    nora.settle();
-    nora.comes();
-    assert.ok(nora.store.began, 'and what is saved after she asked is no reason to ask again');
-    assert.ok(isOnlyAClock(nora), `today: ${what}`);
-  }
-});
-
 test('a thing that lacks something is shown in the past as it is shown now', async () => {
   const bare = (id, title) => ({ create: { _type: 'osTask', _id: id, title, who: 'nora' } });
   const barkpark = await lent((barkpark) => tool(barkpark, bare('one', 'A bare one'), bare('two', 'Another bare one')));
@@ -171,18 +92,6 @@ test('a thing that lacks something is shown in the past as it is shown now', asy
   await asks(nora);
   nora.draw(48);
   assert.deepEqual(says(nora.was), before);
-});
-
-test('a file and its page have one name, and Barkpark tells only of one: then the clock is a clock', async () => {
-  const barkpark = await lent();
-  const nora = await sit(barkpark, 'nora');
-  nora.store.commit({ label: 'Share', edits: [{ type: 'file', id: 'launch', rev: nora.desk.content.one('file', 'launch').rev, set: { people: ['nora', 'aiko', 'mateo'] } }] });
-  await rest(barkpark, nora);
-  await asks(nora);
-  assert.ok(isOnlyAClock(nora));
-  assert.equal(nora.one('.clock').getAttribute('tabindex'), null);
-  dayGoes(nora);
-  assert.equal(nora.one('.clock').getAttribute('tabindex'), '0', 'and the next day the keys can come to it again');
 });
 
 test('when Barkpark doesn’t answer the clock is a clock, and the next time the hand comes it is asked again', async () => {
@@ -201,6 +110,13 @@ test('when Barkpark doesn’t answer the clock is a clock, and the next time the
   nora.draw(48);
   assert.equal(nora.chip(), 'As the day began');
   assert.equal(questions(barkpark), 2, 'and when it has answered, not again that day');
+  nora.letGo();
+  nora.settle();
+  goesTo(barkpark, DAY + HOUR);
+  set(nora, 'GB', 6500);
+  await rest(barkpark, nora);
+  nora.comes();
+  assert.ok(nora.store.began, 'also when more has been saved since: what it answered still stands');
 });
 
 test('what was saved while the lid was closed is heard after the hand came: then Barkpark is asked again', async () => {
@@ -220,23 +136,6 @@ test('what was saved while the lid was closed is heard after the hand came: then
   await until(nora, () => nora.store.began, 'it has been asked again');
   nora.draw(48);
   assert.deepEqual([nora.chip(), says(nora.was)], ['As the day began', before]);
-});
-
-test('what is deleted with another tool after the hand came leaves only a clock, and Barkpark isn’t asked again', async () => {
-  const barkpark = await lent((barkpark) => tool(barkpark, { create: { _type: 'osTask', _id: 'one', title: 'A bare one', who: 'nora' } }));
-  const nora = await sit(barkpark, 'nora');
-  set(nora, 'GB', 7000);
-  await rest(barkpark, nora);
-  await asks(nora);
-  const asked = questions(barkpark);
-  goesTo(barkpark, DAY + HOUR);
-  await tool(barkpark, { delete: { type: 'osTask', id: 'one' } });
-  await until(nora, () => !nora.store.said.has('task one'), 'she has heard of it');
-  nora.settle();
-  nora.comes();
-  assert.ok(nora.store.began);
-  assert.ok(isOnlyAClock(nora));
-  assert.equal(questions(barkpark), asked);
 });
 
 test('a hand that stands on the clock over midnight doesn’t take hold of yesterday’s line', async () => {

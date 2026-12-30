@@ -4,7 +4,7 @@ import { isWriting } from '../desk/editing.js';
 import { draw, html } from '../html.js';
 import { keys } from '../keyboard.js';
 import { capital } from '../launch/words.js';
-import { pastOf } from './past.js';
+import { breakOf, pastOf } from './past.js';
 import { WindowsThen } from './windows.js';
 
 /**
@@ -45,10 +45,10 @@ export class Then {
     for (const [name, value] of Object.entries(SLIDER)) isHandle ? this.clock.setAttribute(name, value) : this.clock.removeAttribute(name);
   }
 
-  /** How the day began. The hand may have stood here since yesterday, so it is asked as the hand comes, and as it takes hold. */
+  /** How the day began, or how it stood after another tool. The hand may have stood here since yesterday, so it is asked as the hand comes, and as it takes hold. */
   ask() {
     const { store, time } = this.desk;
-    store.begin?.(time.morning(), time.now());
+    store.begin?.(time.morning(), time.now(), ({ began, since }) => breakOf(began, store.said, { since, mend: store.mend }));
   }
 
   /** The past is worked out here, once, so nothing others do moves the line under the hand. @param {number} x where now is @returns {boolean} */
@@ -60,6 +60,7 @@ export class Then {
       this.past = pastOf(began, said, { since, mend });
       this.offer(Boolean(this.past));
       if (!this.past) return false; // it can't be proved, and the clock is just a clock
+      this.late = since && Date.parse(since) > this.desk.time.morning().getTime() ? this.desk.time.said(since) : ''; // when it begins, if not as the day did
       this.stops = this.past.changes.length ? this.past.stops : [];
       this.step = Math.min(STEP, (x - EDGE) / Math.max(1, this.stops.length));
       this.long = this.step * this.stops.length;
@@ -130,9 +131,9 @@ export class Then {
     const { desk, past: { changes, before } } = this;
     const isToday = Boolean(desk.store.since);
     const since = desk.content.all('change').length - before.length - changes.length;
-    if (point < 0) return since ? `Now · ${since} since` : changes.length ? 'Now' : `Nothing has been done ${isToday ? 'today' : 'yet'}`;
+    if (point < 0) return since ? `Now · ${since} since` : changes.length ? 'Now' : `Nothing has been done ${this.late ? `since ${this.late}` : isToday ? 'today' : 'yet'}`;
     const what = isDoing([...before, ...changes], change) ? change.label : `Take back “${change.label}”`;
-    return point ? [capital(desk.whoDid(change)), what, desk.time.said(change.at)].join(' · ') : isToday ? 'As the day began' : 'Before the first change';
+    return point ? [capital(desk.whoDid(change)), what, desk.time.said(change.at)].join(' · ') : this.late ? `As it was at ${this.late}` : isToday ? 'As the day began' : 'Before the first change';
   }
 
   /** Now, in the same picture. */
