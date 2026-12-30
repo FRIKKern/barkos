@@ -89,15 +89,18 @@ test('whoever reads a little over the end follows the answer when the end comes 
 
 test('what can be asked follows the desk, and the button you are on is still there', async () => {
   const b = await sit();
-  const asks = () => b.all(`${WIN} .offers button`).map((one) => one.textContent);
-  const button = b.all(`${WIN} .offers button`)[1];
+  const buttons = () => b.all(`${WIN} .offers button`);
+  const asks = () => buttons().map((one) => one.textContent);
+  const button = buttons()[1];
   assert.equal(button.textContent, 'What if we move the 1,700 units?');
   button.focus();
   b.desk.commit({ label: 'Change units', edits: [onTopOf(b.desk.content.one('decision', 'february'), { units: 1900 })] });
   await b.rest();
   assert.deepEqual(asks(), ['What blocks the launch?', 'What if we move the 1,900 units?', 'Who has work left?']);
-  assert.ok(b.document.activeElement === button);
+  assert.ok(b.document.activeElement === button && buttons()[1] === button);
+  const said = b.all(`${WIN} .barkbot`).length;
   b.click(button);
   await b.rest();
-  assert.match(b.all(`${WIN} .barkbot`).at(-1).textContent, /^The United Kingdom gets /, 'and it is answered');
+  assert.equal(b.all(`${WIN} .barkbot`).length, said + 1);
+  assert.match(b.all(`${WIN} .barkbot`).at(-1).textContent, /^The United Kingdom gets .*1,900/, 'and it is answered');
 });

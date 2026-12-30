@@ -69,7 +69,7 @@ export const barkbot = (plant) => [
   ...plant('deciding', 'apps/document/page.js', [['the page goes on promising when the stock is gone', "if (this.outdated(STORY).join() === 'why') this.tell();", '']]),
   ...plant('known', 'talk/known.js', [
     ['it says that it has looked at a decision that is gone', "decision ? ' and the decision' : ''", "' and the decision'"],
-    ['without the decision it turns down its own question', "'What if we move the units', ", ''],
+    ['it only knows the question with the number of units in it', "'What if we move the units', ", ''],
     ['a line says the same country three times', "cite(market, 'stock', true)", "cite(market, 'stock')"],
     ['it answers what nobody asked', 'plain(way) === asked', "asked.startsWith(plain(way).split(' ')[0])"],
     ['it says that the units help when they don’t', 'missing(market) <= decision.units', 'true'],

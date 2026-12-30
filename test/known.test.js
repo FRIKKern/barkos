@@ -65,7 +65,7 @@ test('with something missing every question still has an answer that is a senten
 test('no figure stands loose in what is said, and a question is known by its words and not by a likeness', () => {
   for (const words of offers(on(kelvin()))) assert.doesNotMatch(answerTo(words, on(kelvin())).filter((part) => typeof part === 'string').join(''), /\d/);
   const isKnown = (words) => !/isn’t connected/.test(read(answerTo(words, on(kelvin()))));
-  assert.deepEqual(['who has work left', '  What’s   blocking the launch ', 'what if we move the 1700 units'].map(isKnown), [true, true, true]);
+  assert.deepEqual(['who has work left', '  What’s   blocking the launch ', 'what if we move the 1700 units', 'What if we move the units?'].map(isKnown), [true, true, true, true]);
   const [, ...own] = /tell you (.*), (.*), and (.*)\.$/.exec(read(answerTo('Something else', on(kelvin()))));
   assert.deepEqual(own.map(isKnown), [true, true, true], 'what it says it can answer, it answers in those words');
   assert.deepEqual(['What blocks Norway?', 'What if we move the 1,600 units?', ''].map(isKnown), [false, false, false]);

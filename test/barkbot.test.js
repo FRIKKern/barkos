@@ -55,9 +55,11 @@ test('the paragraph an answer led to is marked until you press or write on the p
   const pen = new Pen(nora);
   pen.into(nora.one('[data-para="launch-what"]'), 0);
   pen.type('Now: ');
+  pen.at('Kelvin Two ships').enter().type('A line of its own.'); // and with that every paragraph is drawn again
   for (let i = 0; i < 40; i++) nora.run(50), await breath(); // it is sent when she has stopped for a moment
   await b.rest();
   assert.ok(b.all('.page [data-para]').some((one) => /^Now:/.test(one.textContent)), 'what somebody else wrote is here');
+  assert.ok(b.all('.page [data-para]').some((one) => one.textContent === 'A line of its own.'), 'and the new paragraph');
   assert.deepEqual(marked(), ['launch-what']);
   b.click('[data-para="launch-stand"]');
   assert.deepEqual(marked(), []);
