@@ -19,7 +19,7 @@ import { number } from './words.js';
 /** @param {Decision} decision */
 export const moveWords = ({ units }) => `Move ${number(units)} units`;
 
-/** What is decided, or is to be, in the words the page has for it. @param {Decision} decision */
+/** What is decided, or is to be, in the words the page has for it until somebody writes others there. @param {Decision} decision */
 export const decisionWords = (decision) => ({ moved: `We moved ${number(decision.units)} units`, told: 'We tell customers' })[decision.state] ?? moveWords(decision);
 
 /** The decision and its task always go together. @param {Seen} seen @param {Decision['state']} state @param {string} at */

@@ -131,6 +131,19 @@ test('what is decided while its words are marked is marked in its new words, in 
   assert.equal(said(state), 'Kelvin Two launch We moved 1,700 units was Move 1,700 units');
 });
 
+test('the words of the decision are found on the page also when somebody has deleted the market it is about', async () => {
+  const b = await sit({ address: '#desk' });
+  b.desk.windows.close('launch');
+  await b.rest();
+  b.store.said.delete('market GB'); // nothing on the desk deletes a market, but it can be gone from the store
+  b.store.heard();
+  await b.rest();
+  assert.equal(b.desk.content.one('market', 'GB'), undefined);
+  b.click(cites(b, 'decision').find(({ dataset }) => dataset.field === 'state'));
+  await b.rest();
+  assert.deepEqual(b.all(`${PANE} .cited [aria-current]`).map(said), ['Move 1,700 units']);
+});
+
 test('pressed twice, a number at the bottom is written in, though what stands under the table came in between', async () => {
   const b = await sit({ address: '#beside', isOpen: false });
   const box = '.win[data-file="markets"]';

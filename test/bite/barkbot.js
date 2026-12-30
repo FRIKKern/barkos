@@ -201,12 +201,12 @@ export const barkbot = (plant) => [
   ]),
   ...plant('barkbot-figures', 'talk/cite.js', [['how many units is cited, and only the paragraph is marked', "({ para: 'what', field })", "({ para: 'what' })"]]),
   ...plant('barkbot-figures', 'apps/barkbot/cites.js', [['in the answer how a task stands is marked, and in the list its name', '<span class="is">${place}</span> <span class="unseen">${now}', '<span class="at">${place}</span> <span class="is">${now}']]),
-  ...plant('barkbot-figures', 'apps/document/page.js', [['what is decided while its words are marked loses the mark', 'valueOf(decision(), field)', 'valueOf(this.decision, field)']]),
+  ...plant('barkbot-figures', 'apps/document/page.js', [['what is decided while its words are marked loses the mark', 'valueOf(decision(), field)', 'valueOf(this.decision, field)'], ['when the market is gone, the words of the decision are not found', "decision() ? valueOf(decision(), field) : ''", "this.deciding.gone() ? '' : valueOf(decision(), field)"]]),
   ...plant('barkbot-figures', 'launch/decision.js', [
     ['the page has other words for what is decided than the answer', '`${decisionWords(decision)} from the', '`${number(decision.units)} units were moved from the'],
   ]),
   ...plant('barkbot-figures', 'launch/decision.js', [['once customers are told, the page says nothing of how many units', 'The ${number(decision.units)} units of the February batch', 'The units of the February batch']]),
-  ...plant('barkbot-figures', 'apps/document/page.js', [['once it is decided, an answer leads to a sentence without the number', "STORY.find((one) => !called(one)?.gone && called(one)?.text.includes(figure()))", "'what'"]]),
+  ...plant('barkbot-figures', 'apps/document/page.js', [['once it is decided, an answer leads to a sentence without the number', "STORY.find((one) => !called(one)?.gone && called(one)?.text.includes(words))", "'what'"]]),
   ...plant('barkbot-figures', 'apps/document/writing/face.js', [
     ['the number loses its mark when somebody else writes beside it', '      if (para.id === this.cited) this.point(element);\n    };', '    };'],
     ['two things cited are marked on the page at once', "    for (const one of all(this.column, '[data-para] [aria-current]')) one.removeAttribute('aria-current');\n", ''],

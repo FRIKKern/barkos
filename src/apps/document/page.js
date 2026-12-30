@@ -259,10 +259,11 @@ export class Page {
    * @param {string} name @param {string} [field]
    */
   goTo(name, field) {
-    const { gone, decision } = this.deciding;
-    const figure = field ? () => (gone() ? '' : valueOf(decision(), field)) : null; // from where the sentence has it
+    const { decision } = this.deciding;
+    const figure = field ? () => (decision() ? valueOf(decision(), field) : '') : null; // from where the sentence has it
+    const words = figure?.();
     const called = (one) => this.paper.paras.get(`${this.paper.page}-${one}`);
-    const para = called((figure && STORY.find((one) => !called(one)?.gone && called(one)?.text.includes(figure()))) ?? name);
+    const para = called((words && STORY.find((one) => !called(one)?.gone && called(one)?.text.includes(words))) || name);
     const element = para && !para.gone && this.elementOf(para);
     if (!element) return;
     this.face.cite(para.id, figure);
