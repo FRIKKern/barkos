@@ -63,7 +63,8 @@ test('however low the window is, there is room for a question and four lines of 
 test('however low the window is, the market an answer led to is seen whole over what stands under the table', async () => {
   const [, low, tight] = /@container bot \(max-height: (\d+)px\) \{((?=\s*\.pane \.sum \{)(?:[^{}]*\{[^{}]*\})*)\s*\}/.exec(css) ?? [0, 0, ''];
   const given = saidIn(tight);
-  const lines = (selector) => 2 * px(selector, 'padding')[0] + 1 + 2 * px(selector, 'line-height')[0] + px(`${selector} p + p`, 'margin-top')[0];
+  const [line, days] = [px('.rest', 'line-height')[0], px('.sp', 'height')[0]]; // the first of the two lines has the fourteen days in it
+  const lines = (selector) => 2 * px(selector, 'padding')[0] + 1 + Math.max(line, days) + line + px(`${selector} p + p`, 'margin-top')[0];
   const under = lines('.rest');
   const head = px('.thead', 'height')[0] + px('.hr', 'height')[0];
   const [above] = px('.rows', 'padding');
@@ -156,7 +157,7 @@ test('what can be asked follows the desk, and the button you are on is still the
   b.click(button);
   await b.rest();
   assert.equal(b.all(`${WIN} .barkbot`).length, said + 1);
-  assert.match(b.all(`${WIN} .barkbot`).at(-1).textContent, /^The United Kingdom gets .*1,900/, 'and it is answered');
+  assert.match(b.all(`${WIN} .barkbot`).at(-1).textContent, /^The United Kingdom has .* would get .*1,900 more/, 'and it is answered');
 });
 
 test('beside a file the conversation has 440 px and the file 520, at every width that has room for both', () => {

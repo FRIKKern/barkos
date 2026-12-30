@@ -3,7 +3,7 @@ import { isWriting } from '../../desk/editing.js';
 import { draw, fill, html } from '../../html.js';
 import { divide } from './divide.js';
 import { Shelf, likeThen } from './shelf.js';
-import { tabAt, tabHtml, takeHands } from './strip.js';
+import { markOf, tabAt, tabsHtml, takeHands, turnsHtml } from './strip.js';
 
 /**
  * The files beside the conversation. What stands in a tab is the app itself: it only has another host (`host.within`). A file that
@@ -34,7 +34,7 @@ export class Tabs {
     /** Whether the file in front has still to be rolled to where you were in it. */
     this.waits = false;
     const part = (name) => /** @type {HTMLElement} */ (root.querySelector(name));
-    [this.pane, this.strip, this.panel, this.words, this.switch, this.talk, this.list] = ['.pane', '.tabs', '.spot', '.strip .sub', '.follow', '.talk', '.talks'].map(part);
+    [this.pane, this.strip, this.panel, this.words, this.switch, this.talk, this.list, this.turns] = ['.pane', '.tabs', '.spot', '.strip .sub', '.follow', '.talk', '.talks', '[data-act="file"]'].map(part);
     for (const type of ['file', 'page']) host.watch({ type }, () => this.id && this.drawStrip());
     this.lay(this.shelf.width);
     if (like) return;
@@ -110,22 +110,20 @@ export class Tabs {
     if (this.seen !== (front ?? null)) {
       this.putAway();
       if (front) this.bring(front);
+      this.marks();
     }
     this.drawStrip();
   }
 
   drawStrip() {
     const { front, host, strip } = this;
-    const tabs = this.shelf.tabs(this.id).map((tab) => {
-      const { kind, title = host.like ? 'Not made yet' : 'Gone' } = host.content.one('file', tab.file) ?? {};
-      return tabHtml(tab, { isOn: tab === front, title, mark: host.appFor(kind)?.mark });
-    });
-    const inside = html`${tabs}`;
+    const inside = tabsHtml(this);
     if (front) this.words.textContent = this.spots.get(front.file)?.words ?? '';
     if (inside.text === this.drawn) return;
     this.drawn = inside.text;
     const had = strip.contains(host.document.activeElement) && tabAt(this, host.document.activeElement);
     fill(strip, inside);
+    if (front) fill(this.turns, turnsHtml(markOf(host, front)));
     if (had) focus(this.button(had));
     if (front) this.button(front).parentElement.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }

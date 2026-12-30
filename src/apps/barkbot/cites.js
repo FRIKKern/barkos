@@ -54,7 +54,9 @@ export class Cites {
     // in the past the answer may not have been given yet, and then nothing “was”
     const isOther = !this.host.like && (isGone || (real && valueOf(real, field) !== said));
     const figure = field === 'state' || isGone ? html`<span class="is">${now}</span>` : html`<span class="is n">${now}</span>`;
-    const mark = this.host.appFor(this.host.content.one('file', whereIs({ type, id }).file)?.kind)?.mark ?? 'document';
+    // a task has the ring it has in the list, where a check says only that it is done
+    const ring = type === 'task' && !isGone && (now === 'Done' ? 'task' : 'circle');
+    const mark = ring || (this.host.appFor(this.host.content.one('file', whereIs({ type, id }).file)?.kind)?.mark ?? 'document');
     return draw(
       this.host.document,
       html`<button class="cite${isBare && ' bare'}${isGone && ' off'}" aria-disabled="${String(isGone)}" data-type="${type}" data-id="${id}" data-field="${field}" data-place="${place}" data-said="${said}" data-is-bare="${isBare && 'yes'}" title="${isBare && place}">${!isBare && icon(mark, 12)} <span class="at">${place}</span> ${figure}${isOther && html` <span class="was">was ${said}</span>`}</button>`,
@@ -67,9 +69,9 @@ export class Cites {
     return `${message.dataset.message}/${all(message, '.cite').indexOf(element)}`;
   }
 
-  /** The one that led to what stands beside it. @param {string | undefined} key */
-  mark(key) {
-    for (const element of all(this.box, '.cite')) point(element, this.keyOf(element) === key);
+  /** The one that led to what stands beside it, as long as that is the file in front. @param {string | undefined} key @param {string | undefined} file */
+  mark(key, file) {
+    for (const element of all(this.box, '.cite')) point(element, this.keyOf(element) === key && whereIs(/** @type {any} */ (element.dataset)).file === file);
   }
 
   /** @param {HTMLElement} element */

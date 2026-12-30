@@ -3,7 +3,7 @@ import { draw, fill, html, icon } from '../../html.js';
 import { keys } from '../../keyboard.js';
 import { whereIs } from '../../talk/cite.js';
 import { Cites } from './cites.js';
-import { besideHtml } from './strip.js';
+import { besideHtml, turnsHtml } from './strip.js';
 import { Tabs } from './tabs.js';
 
 /**
@@ -32,13 +32,13 @@ export class Talking {
     this.stood = 0; // px from the top, when it was rolled last
     fill(host.element, html`<div class="bot${like?.isListing && ' listing'}">
       <nav class="talks" aria-label="Conversations" data-scrolls></nav>
-      <div class="talk"><div class="head"><button class="bt" data-act="list" aria-label="Conversations">${icon('chevron-right')}<span>Conversations</span></button><b></b><span class="grow"></span><button class="bt" data-act="file" aria-label="File">${icon('document')}<span>File</span></button><button class="follow" role="switch" data-act="follow" title="Show what an answer rests on beside it"><i></i>Follow chat</button></div>
+      <div class="talk"><div class="head"><button class="bt" data-act="list" aria-label="Conversations">${icon('chevron-right')}<span>Conversations</span></button><b></b><span class="grow"></span><button class="bt" data-act="file" aria-label="File">${turnsHtml()}</button><button class="follow" role="switch" data-act="follow" title="Show what an answer rests on beside it"><i></i>Follow chat</button></div>
         <div class="log" role="log" data-scrolls><div class="said-here"></div></div>${like ? this.shut(like) : this.field()}</div>${besideHtml()}</div>`);
     const part = (name) => /** @type {HTMLElement} */ (host.element.querySelector(name));
     [this.root, this.list, this.title, this.log, this.words, this.offers, this.sends] = ['.bot', '.talks', '.head b', '.log', '.said-here', '.offers', '.send'].map(part);
     this.asks = /** @type {HTMLTextAreaElement | null} */ (part('textarea'));
     this.cites = new Cites(host, this.words, () => this.keepUp(), (file, at, key) => this.lead(file, at, key));
-    this.tabs = new Tabs(host, this.root, () => this.comeBack(), () => this.cites.mark(this.tabs.side.cited));
+    this.tabs = new Tabs(host, this.root, () => this.comeBack(), () => this.cites.mark(this.tabs.side.cited, this.tabs.front?.file));
     if (like) this.tabs.turnTo(like.id);
     if (like) return this.see(this.all.find(({ id }) => id === like.id));
     this.listen();

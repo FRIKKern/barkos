@@ -124,13 +124,16 @@
   .rows .row { --out: 4px; }
   .tr .code { display: none; }
 }
-/* the smallest phone, and the smallest window. The word has no room, and its sign says it: a tick, a full dot or an open one */
+/* the smallest phone, and the smallest window. The word has no room, and its sign says it: a tick, a full dot or an open one. Under the table it is said in words */
 @container (max-width: 341px) {
   .row { grid-template-columns: minmax(98px, 1fr) 46px 64px 24px; }
   .th:last-child { padding-left: 0; }
   .th:last-child svg { display: none; }
   .tr .st { justify-content: center; gap: 0; font-size: 0; }
   .tr .st.ready u { width: 4px; height: 8px; margin-top: -3px; border: solid var(--fg3); border-width: 0 1.5px 1.5px 0; border-radius: 0; transform: rotate(45deg); }
+  .rest p:first-child { gap: 6px; }
+  .rest p:first-child b { margin-right: 0; }
+  .rest [data-rest="status"] { display: inline; margin-right: auto; }
 }
 
 /* ---------- Agility: a page ---------- */
@@ -299,6 +302,7 @@
 .tab button[data-act] { width: 20px; height: 20px; padding: 0; flex: none; justify-content: center; opacity: .55; }
 .tab:not(.on):not(.pinned) .nail { display: none; }
 .tab button[data-act]:hover, .tab button[aria-pressed="true"] { opacity: 1; }
+.nail[aria-pressed="true"] g { fill: currentColor; }
 .spot, .place { flex: 1 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
 .place > .app { container-type: inline-size; }
 .tools { height: 40px; flex: none; display: flex; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--line); }
@@ -329,7 +333,7 @@
 /* in a low window the conversation keeps its room, and what can be asked is in ⌘K */
 @container bot (max-height: 392px) { .offers { display: none; } .field { padding-bottom: 8px; } }
 /* and in a lower one the sum over the table is on one line, so there is room for a market and for what stands under it */
-@container bot (max-height: 314px) {
+@container bot (max-height: 316px) {
   .pane .sum { --sum: 40px; --fs: 24px; --fl: 32px; align-items: center; padding-top: 0; }
   .pane .sum .say { font-size: 13px; line-height: 16px; }
 }

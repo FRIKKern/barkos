@@ -125,7 +125,7 @@ test('each line of an answer is a paragraph of its own, also while it comes, and
     seen.push(lines(box));
   }
   const whole = lines(box);
-  assert.deepEqual(whole.map((line) => line.split(' ').slice(0, 3).join(' ')), ['I look at', 'The United Kingdom', 'Italy is short:', 'Switzerland waits for', 'Whether to move']);
+  assert.deepEqual(whole.map((line) => line.split(' ').slice(0, 3).join(' ')), ['I look at', 'The United Kingdom', 'Italy is short:', 'Switzerland waits for', 'Moving units to']);
   assert.ok(new Set(seen.map(({ length }) => length)).size > 3, 'they come one after the other');
   for (const some of seen) some.forEach((line, i) => assert.ok(whole[i].startsWith(line) && (i === some.length - 1 || line === whole[i]), `“${line}” is the beginning of “${whole[i]}”`));
   ask(b, 'What blocks\n\nthe launch?');
@@ -141,8 +141,8 @@ test('a figure whose country the sentence has said stands alone, for the eye, al
   restock(b, 7000);
   await b.rest();
   assert.deepEqual(isAlone(), [true, 0, 'United Kingdom', 'United Kingdom']);
-  const units = cites(b, 'decision').find(({ dataset }) => dataset.field === 'units');
-  assert.deepEqual([units.classList.contains('bare'), units.querySelectorAll('svg').length], [false, 1], 'and what the sentence hasn’t named says what it is');
+  const state = cites(b, 'decision').find(({ dataset }) => dataset.field === 'state');
+  assert.deepEqual([state.classList.contains('bare'), state.querySelectorAll('svg').length], [false, 1], 'and what the sentence hasn’t named says what it is');
 });
 
 test('a tick turns in the answer too, and a thing that is deleted says so and opens nothing', async () => {
@@ -206,7 +206,7 @@ test('whatever else is asked gets an honest answer, letters are letters, and an 
   assert.match(b.one(`${WIN} .talks .one.on`).textContent, /<img src=x>/);
   b.click(offers()[1]);
   await b.rest();
-  assert.match(last(b), /^The United Kingdom gets February batch 1,700 more\..* That is enough\./);
+  assert.match(last(b), /^The United Kingdom has .* orders, and would get Kelvin Two launch 1,700 more\. That is enough\./);
 });
 
 test('without a door the window says so: no conversations and no field, and ⌘K offers no question', async () => {

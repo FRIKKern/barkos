@@ -132,6 +132,10 @@ test('when every market is ready it is said everywhere, and an empty filter spea
 
 const lateWays = {
   'the filter': (b) => press(b, /^Not ready/),
+  'the filter, with a number from somebody else on its way,': (b) => {
+    starts(b, 'IT', 2600);
+    press(b, /^Not ready/);
+  },
   'the View menu': (b) => {
     b.tap(b.button(/^View$/, '.mi'));
     b.tap(b.button(/^Markets Not Ready/, '.menu button'));

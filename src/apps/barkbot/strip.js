@@ -10,10 +10,25 @@ export function besideHtml() {
         <div class="spot" role="tabpanel" id="beside"></div></section>`;
 }
 
-/** @param {import('./shelf.js').Tab} tab @param {{ isOn: boolean, title: string, mark?: string }} as `mark`: of the app that opens it */
-export function tabHtml({ file, isPinned, isPreview }, { isOn, title, mark = 'document' }) {
+/** The sign of the app that opens it. @param {any} host @param {import('./shelf.js').Tab} tab @returns {string} */
+export const markOf = (host, { file }) => host.appFor(host.content.one('file', file)?.kind)?.mark ?? 'document';
+
+/** @param {import('./tabs.js').Tabs} tabs */
+export function tabsHtml({ front, host, id, shelf }) {
+  const all = shelf.tabs(id).map((tab) => {
+    const { title = host.like ? 'Not made yet' : 'Gone' } = host.content.one('file', tab.file) ?? {};
+    return tabHtml(tab, { isOn: tab === front, title, mark: markOf(host, tab) });
+  });
+  return html`${all}`;
+}
+
+/** @param {import('./shelf.js').Tab} tab @param {{ isOn: boolean, title: string, mark: string }} as */
+function tabHtml({ file, isPinned, isPreview }, { isOn, title, mark }) {
   return html`<div class="tab${isOn && ' on'}${isPreview && ' preview'}${isPinned && ' pinned'}" role="presentation" data-tab="${file}"><button role="tab" aria-selected="${String(isOn)}" aria-controls="beside" tabindex="${isOn ? 0 : -1}" title="${title}">${icon(mark, 14)}<span>${title}</span></button><button class="nail" data-act="pin" tabindex="-1" aria-pressed="${String(isPinned)}" aria-label="${isPinned ? 'Unpin' : 'Pin'} ${title}">${icon('pin', 12)}</button><button data-act="shut" tabindex="-1" aria-label="Close ${title}">${icon('cross', 12)}</button></div>`;
 }
+
+/** What stands on the button that turns to the file in front, where only one of the two has room. @param {string} [mark] */
+export const turnsHtml = (mark = 'document') => html`${icon(mark)}<span>File</span>`;
 
 /** @param {import('./tabs.js').Tabs} tabs @param {Element} element */
 export function tabAt({ id, shelf }, element) {

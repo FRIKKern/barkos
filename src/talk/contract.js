@@ -25,7 +25,7 @@
  * @property {string} type
  * @property {string} id
  * @property {string} field
- * @property {string} place what it is called: a market, a task
+ * @property {string} place what it is called: a market, a task, the page a decision is written in
  * @property {string} said what stood there when the answer was made
  * @property {boolean} [isBare] the words before it have said the place, so the eye is shown only the figure
  */
