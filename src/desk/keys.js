@@ -44,5 +44,5 @@ function closeFront({ motion, about, palette, windows, document }) {
   motion.pressed(prefix(document) + 'W');
   const front = windows.front();
   if (about.element) about.hide();
-  else if (!palette.isOpen && front) windows.close(front.id);
+  else if (!palette.isOpen && front && !front.work.closeInside?.()) windows.close(front.id); // a tab goes first, if the keys are in it
 }

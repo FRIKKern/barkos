@@ -244,7 +244,6 @@ export const faults = [
   ]),
   ...plant('menus', 'desk/desk.js', [
     ['a name with nothing behind it is shown', '!file.empty && this.appFor(file.kind)', 'true'],
-    ['the field closes when a menu is opened', "'.mi, .menu, .dock", "'.dock"],
     ['somebody signed in is offered to be somebody else', 'this.here.areOthers ? [] : this.others', 'false ? [] : this.others'],
   ]),
   ...plant('menus', 'desk/keys.js', [['⇧⌘Z takes back one more', 'if (redo) hand.redo();', 'if (redo) hand.undo();']]),

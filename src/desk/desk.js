@@ -1,6 +1,5 @@
 import { Moves } from '../motion/moves.js';
 import { Press } from '../motion/press.js';
-import { capital } from '../launch/words.js';
 import { forgetful } from '../store/drafts.js';
 import { Pace } from '../store/pace.js';
 import { About } from './about.js';
@@ -12,8 +11,8 @@ import { Dock } from './dock.js';
 import { lastStanding, lastTakenBack, madeFile } from './done.js';
 import { Editing } from './editing.js';
 import { Here } from './here.js';
+import { ANYBODY, hostIn, servicesOf } from './hosts.js';
 import { pressKey } from './keys.js';
-import { shareLine } from './lines.js';
 import { Look } from './look.js';
 import { MenuBar } from './menubar.js';
 import { Menus } from './menus.js';
@@ -21,6 +20,7 @@ import { Notes } from './notes.js';
 import { Palette } from './palette.js';
 import { Time, isPainted } from './time.js';
 import { Told } from './told.js';
+import { narrow, widen } from './widen.js';
 import { Windows } from './windows.js';
 
 /**
@@ -41,9 +41,6 @@ import { Windows } from './windows.js';
  * @property {(page: string) => import('../store/drafts.js').Drafts} [drafts] where words wait that haven't been saved
  * @property {import('../talk/contract.js').Talk} [talk] the door to the conversations with BarkBot, where there is one
  */
-
-/** In the content, what belongs to whoever is at the keyboard is this person's. */
-const ANYBODY = 'you';
 
 /** The desk still stands when what describes the workspace has been deleted. */
 const NOWHERE = { title: 'No workspace', date: '', time: '', here: [], viewAs: [] };
@@ -187,68 +184,24 @@ export class Desk {
   // ---------- what an app may ask for ----------
 
   makeServices() {
-    const { motion, moves, press, content } = this;
-    return {
-      motion,
-      moves,
-      press,
-      content,
-      me: this.me,
-      time: this.time,
-      talk: this.talk,
-      document: this.document,
-      who: () => this.viewer,
-      person: (id) => this.person(id),
-      others: (ids) => this.others(ids),
-      here: this.here,
-      isYours: (id) => id === this.viewer || (id === ANYBODY && this.viewer === this.me),
-      nameOf: (id) => (id === this.me ? this.person(ANYBODY).short : this.person(id).short),
-      whoDid: (change) => this.whoDid(change),
-      lastDone: () => this.lastDone(),
-      theme: () => this.theme,
-      apps: this.apps,
-      files: () => this.files(),
-      appFor: (kind) => this.appFor(kind),
-      open: (file, at) => this.open(file, at),
-      watch: (query, listen) => this.pace.watch(query, listen),
-      commit: (change, how) => this.commit(change, how),
-      perform: (button, word, change, how) => this.perform(button, word, change, how),
-      undo: () => this.undo(),
-      note: (text, button) => this.notes.say(text, button),
-      // for what people write: it has a pace and an undo of its own, so it goes straight to the store
-      writing: { store: this.store, drafts: this.drafts, window: this.window },
-      lasting: (key, make) => this.lasting.get(key) ?? this.lasting.set(key, make()).get(key),
-      whoElse: (value) => capital(this.whoDid(this.changesTo(value).find((change) => change.by !== this.store.me.id))),
-      shareLine: (file, order) => shareLine(this, file, order),
-    };
+    return servicesOf(this);
   }
 
-  /** What one window's app gets. Everything it watches stops when it closes. @param {import('./windows.js').Open} window */
+  /** What one window's app gets. @param {import('./windows.js').Open} window */
   host(window) {
-    const { element } = window.frame;
-    const stops = [];
-    return {
-      ...this.services,
-      element: /** @type {HTMLElement} */ (element.querySelector('.app')),
-      // A press here can leave the work alone. If its window goes, the desk calls save itself.
-      keepsField: ({ target, defaultPrevented }) => {
-        const bar = target.closest('[data-drag]') && !target.closest('button');
-        return defaultPrevented || Boolean(bar || target.closest('.mi, .menu, .dock, .asking, .ctl, [data-edge], .notes, .told'));
-      },
-      file: this.content.one('file', window.id),
-      watch: (query, listen) => {
-        const stop = this.pace.watch(query, listen);
-        stops.push(stop);
-        return stop;
-      },
-      bar: (control) => element.querySelector('.slot').replaceWith(control),
-      saved: (words) => window.frame.saved(words),
+    const { frame, id } = window;
+    return hostIn(this, {
+      element: frame.part('.app'),
+      file: id,
+      bar: (control) => frame.part('.slot').replaceWith(control),
+      saved: (words) => frame.saved(words),
       at: (row) => {
         window.row = row;
-        if (this.windows.front() === window) this.here.turnTo(window.id, row);
+        if (this.windows.front() === window) this.here.turnTo(id, row);
       },
-      stop: () => stops.forEach((stop) => stop()),
-    };
+      widen: (w) => widen(this, window, w),
+      narrow: () => narrow(this, window),
+    });
   }
 
   /** @param {string} file @param {any} [at] a place in it, which the app understands */

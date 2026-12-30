@@ -1,0 +1,36 @@
+/**
+ * A window whose app wants more room for a while: it grows by itself, and is as it was when the room isn't needed any more. What
+ * somebody has done with it meanwhile stands.
+ *
+ * @typedef {import('./desk.js').Desk} Desk
+ * @typedef {import('./windows.js').Open} Open
+ */
+
+const BESIDE = 8; // px of the desk that are left at each side
+
+/** It goes to the left only as far as it must. A phone, or a tablet that stands up, has no room to give. @param {Desk} desk @param {Open} window @param {number} w */
+export function widen(desk, window, w) {
+  const { size } = desk;
+  const { frame: { place }, laid } = window;
+  if (window.before || window.turned || size.phone || size.w < size.h || place.w >= w || w > size.w - 2 * BESIDE) return;
+  const wide = { ...place, x: Math.min(place.x, size.w - BESIDE - w), w };
+  laid.widened = { from: place, to: wide };
+  become(desk, window, wide);
+}
+
+/** @param {Desk} desk @param {Open} window */
+export function narrow(desk, window) {
+  const { frame: { place }, laid } = window;
+  const { from, to } = laid.widened ?? {};
+  laid.widened = undefined;
+  if (!from || window.before || window.turned || place.w !== to.w || place.h !== to.h) return;
+  const isMoved = place.x !== to.x || place.y !== to.y;
+  become(desk, window, isMoved ? { ...place, w: from.w } : from);
+}
+
+/** As when it fills the desk. @param {Desk} desk @param {Open} window @param {import('./frame.js').Place} place */
+function become({ motion, notes }, window, place) {
+  motion.begin('fill');
+  window.frame.becomes(place, () => motion.end('fill'));
+  notes.giveWay();
+}

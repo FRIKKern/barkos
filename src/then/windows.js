@@ -17,7 +17,7 @@ function servicesThen(desk, docs, types, time) {
   const pace = { watch: (query, listen) => store.watch(query, ({ value }) => listen({ value, truth: value, moment: 'start' })) };
   const content = createContent(/** @type {any} */ (store), types, desk.apps.flatMap(({ own }) => own ?? []));
   const here = { areOthers: desk.here.areOthers, listen: () => () => {}, inWindow: () => [], inFile: () => [] }; // it is never saved who was there
-  const then = { store, pace, content, time, here, drafts: forgetful, lasting: new Map(), commit: never, perform: never, undo: never, open: never };
+  const then = { store, pace, content, time, here, drafts: forgetful, lasting: new Map(), commit: never, perform: never, undo: never, open: never, menus: { under: never } };
   return Object.assign(Object.create(desk), then).makeServices();
 }
 
@@ -39,7 +39,7 @@ export class WindowsThen {
     element.style.cssText = frame.element.style.cssText;
     Object.assign(element.style, { transform: '', opacity: '', willChange: '' });
     this.element.append(element);
-    return { id, app, like: work.stands?.(), element, slot: element.querySelector('.slot'), scrolled: all(frame.element, '[data-scrolls]').map((box) => box.scrollTop), reads: new Set(['file']) };
+    return { id, like: work.stands?.(), element, slot: element.querySelector('.slot'), scrolled: all(frame.element, '[data-scrolls]').map((box) => box.scrollTop), reads: new Set(['file']) };
   }
 
   /** Only what is another now is drawn again. @param {number} point @param {import('../desk/time.js').Time} time */
@@ -52,18 +52,26 @@ export class WindowsThen {
     this.point = point;
   }
 
+  /** One file, in its own window or in a tab of another app's. @param {any} services @param {{ element: HTMLElement, file: string, like: any, bar: (control: HTMLElement) => void }} place */
+  mount(services, place) {
+    const { content } = services;
+    const { element, file: id } = place;
+    const file = content.one('file', id);
+    const app = file && this.desk.appFor(file.kind);
+    const host = { ...services, ...place, file, within: (inside) => this.mount(services, inside) };
+    if (!file || (app.holds && !content.one(app.holds, id))) fill(element, html`<div class="empty">Not made yet</div>`);
+    else if (app.holds === 'page') new PageThen(host);
+    else app.mount(host);
+  }
+
   draw(window, services) {
-    const { id, app, element, reads, scrolled } = window;
+    const { id, element, reads, scrolled } = window;
     const inside = draw(this.desk.document, html`<div class="app"></div>`);
     const noting = (ask) => (what, ...more) => (reads.add(what.type ?? what), ask(what, ...more));
     const content = { all: noting(services.content.all), one: noting(services.content.one) };
-    const file = content.one('file', id);
     const bar = (control) => (window.slot.replaceWith(control), (window.slot = control));
-    const host = { ...services, element: inside, file, like: window.like, bar, content, watch: noting(services.watch) };
-    say(element.querySelector('.title'), file?.title ?? '');
-    if (!file || (app.holds && !content.one(app.holds, id))) fill(inside, html`<div class="empty">Not made yet</div>`);
-    else if (app.holds === 'page') new PageThen(host);
-    else app.mount(host);
+    say(element.querySelector('.title'), content.one('file', id)?.title ?? '');
+    this.mount({ ...services, content, watch: noting(services.watch), ownWindow: (file, listen) => (listen(Boolean(this.desk.windows.get(file))), () => {}) }, { element: inside, file: id, like: window.like, bar });
     element.querySelector('.app').replaceWith(inside);
     all(inside, '[data-scrolls]').forEach((box, i) => scrolled[i] && (box.scrollTop = scrolled[i]));
   }
