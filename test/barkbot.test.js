@@ -1,49 +1,20 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { onTopOf } from '../src/store/edits.js';
-import { kelvin } from '../src/store/kelvin.js';
-import { here } from '../src/store/lines.js';
-import { MemoryStore } from '../src/store/memory.js';
-import { Place } from '../src/store/place.js';
 import { talkHere } from '../src/talk/here.js';
-import { takesTheClock } from './help/hand.js';
+import { WIN, ask, cites, field, go, put, restock, rolls, says, sit, stock } from './help/barkbot.js';
 import { breath } from './help/pages.js';
-import { begin, open } from './stand-in/browser.js';
+import { open } from './stand-in/browser.js';
 import { Pen } from './stand-in/pen.js';
 
 /** BarkBot on the desk: what it says is said once, what that rests on is always as it is now, and it never pretends. */
 
-const WIN = '.win[data-file="barkbot"]';
 const OFF = /isn’t connected to this desk yet/;
 
-/** A desk with BarkBot open, and its door. @param {any} [how] `door` is another door than the one in this page */
-async function sit({ address = '#write', door = talkHere, place = new Place({ docs: kelvin() }), isOpen = true, ...how } = {}) {
-  let talk;
-  const { browser: b, opened } = begin({ address, ...how }, async ({ motion }) => {
-    const store = Object.assign(new MemoryStore({ line: here(place), me: { id: 'you', name: 'You' } }), { began: kelvin() });
-    talk = door(store, motion);
-    return { store, talk };
-  });
-  await opened;
-  if (isOpen) b.desk.open('barkbot');
-  const rest = async () => { for (let i = 0; i < 4; i++) await breath(), b.settle(); };
-  await rest();
-  return Object.assign(takesTheClock(b), { place, rest, talk });
-}
-
-const field = (b) => b.one(`${WIN} textarea`);
-const put = (b, words) => b.write(`${WIN} textarea`, words);
-const ask = (b, words) => (field(b).focus(), put(b, words), b.press('Enter'));
-const cites = (b, type, box = b.one(WIN)) => box.querySelectorAll('.cite').filter(({ dataset }) => dataset.type === type);
-const stock = (b, box) => cites(b, 'market', box).find(({ dataset }) => dataset.id === 'GB' && dataset.field === 'stock');
-const says = (one) => one.textContent.replace(/\s+/g, ' ').trim();
 /** What was said, without what it rests on. */
 const sentences = (b) => b.all(`${WIN} .barkbot p`).map((one) => one.childNodes.filter((node) => node.nodeType === 3).map((node) => node.data).join('…'));
 const lines = (one) => one.querySelectorAll('p').map(says);
 const answers = (b) => b.all(`${WIN} .barkbot`).map((one) => lines(one).join(' '));
 const last = (b) => answers(b).at(-1);
-const restock = (b, units) => b.desk.commit({ label: 'Change stock', edits: [onTopOf(b.desk.content.one('market', 'GB'), { stock: units })] });
-const go = (b, id) => b.click(`${WIN} [data-talk="${id}"]`);
 
 test('something cited opens the right file at the right place, also when that is open already and shows something else', async () => {
   const b = await sit();
@@ -130,7 +101,7 @@ test('each line of an answer is a paragraph of its own, also while it comes, and
     seen.push(lines(box));
   }
   const whole = lines(box);
-  assert.deepEqual(whole.map((line) => line.split(' ').slice(0, 3).join(' ')), ['This is what', 'The United Kingdom', 'Italy is short:', 'Switzerland waits for', 'Whether to move']);
+  assert.deepEqual(whole.map((line) => line.split(' ').slice(0, 3).join(' ')), ['I look at', 'The United Kingdom', 'Italy is short:', 'Switzerland waits for', 'Whether to move']);
   assert.ok(new Set(seen.map(({ length }) => length)).size > 3, 'they come one after the other');
   for (const some of seen) some.forEach((line, i) => assert.ok(whole[i].startsWith(line) && (i === some.length - 1 || line === whole[i]), `“${line}” is the beginning of “${whole[i]}”`));
   ask(b, 'What blocks\n\nthe launch?');
@@ -277,20 +248,6 @@ test('whoever is at the end follows the answer, and whoever has gone back to rea
   ask(b, 'What blocks the launch?');
   assert.ok(isAtEnd(), 'what you ask yourself is seen');
 });
-
-/** The conversation gets the room the field leaves, can't be rolled past its end, and tells of a roll in the next picture: as in a browser. */
-function rolls(b) {
-  const log = b.one(`${WIN} .log`);
-  const room = () => 400 - 28 * b.all(`${WIN} .offers button`).length - 22 * field(b).value.split('\n').length;
-  const end = () => 600 + log.textContent.length - room();
-  let top = 0;
-  Object.defineProperties(log, {
-    clientHeight: { get: room },
-    scrollHeight: { get: () => end() + room() },
-    scrollTop: { get: () => (top = Math.min(top, end())), set: (to) => (top = Math.max(0, Math.min(to, end()))) },
-  });
-  return { log, picture: () => b.fire(log, 'scroll'), fromEnd: () => end() - log.scrollTop };
-}
 
 test('a conversation opens at its end, whatever the field under it takes of the room', async () => {
   let asks = [];

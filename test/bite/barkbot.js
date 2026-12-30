@@ -44,12 +44,19 @@ export const barkbot = (plant) => [
     ['Shift and Enter asks', ' || event.shiftKey', ''],
     ['the question is lost when the window is closed', "host.lasting('barkbot', () => ({ drafts: new Map(), id: null, save() {} }))", '{ drafts: new Map(), id: null }'],
   ]),
+  ...plant('barkbot-room', 'apps/barkbot/talking.js', [
+    ['a roll that is not told of yet is forgotten', 'else if (!this.host.like) this.rolled();', ''],
+    ['what can be asked is what it was when the window opened', "this.host.watch({ type: 'decision' }, () => this.offer());", ''],
+    ['the button the keys are on is another one', 'if (this.offers.children.length !== asks.length) fill', 'fill'],
+  ]),
   ...plant('barkbot', 'apps/barkbot/index.js', [
     ['without a door there is a field that nobody answers', 'if (!host.talk) {', 'if (!host.talk && !(host.talk = { all: () => [{ id: "a", title: "", messages: [] }], follow: (_, tell) => (tell({ id: "a", title: "", messages: [] }), () => {}), offers: () => [], ask() {} })) {'],
     ['a finger that opens the window brings the keyboard up', "      write: () => talking.focus(), // a finger that opens the window has not asked for the keys\n", ''],
     ['⌘K opens the window and asks nothing', "enter: () => desk.open('barkbot', { ask })", "enter: () => desk.open('barkbot')"],
   ]),
-  ...plant('barkbot-low', 'styles/apps.css', [
+  ...plant('barkbot-room', 'styles/apps.css', [
+    ['where a scroll bar always takes its room the field stands beside the conversation', 'overflow: hidden; scrollbar-gutter: stable; }\n.field > *', '}\n.field > *'],
+    ['in a narrow window the field is less wide than the conversation', '.field > * { max-width: 612px; }', ''],
     ['in a low window what can be asked takes the room from the conversation', '@container bot (max-height: 384px) { .offers { display: none; } }', ''],
     ['it gives way so late that a line or two is left of the conversation', '@container bot (max-height: 384px)', '@container bot (max-height: 300px)'],
     ['nothing can be asked with one press in the window as it opens', '@container bot (max-height: 384px)', '@container bot (max-height: 600px)'],
@@ -58,6 +65,8 @@ export const barkbot = (plant) => [
   ...plant('barkbot', 'desk/editing.js', [['⌘Z in the field takes back what was done on the desk', "'input, textarea'", "'input'"]]),
   ...plant('barkbot', 'apps/files/index.js', [['an app lies among the files', '!app.own && ', '']]),
   ...plant('known', 'talk/known.js', [
+    ['it says that it has looked at a decision that is gone', "decision ? ' and the decision' : ''", "' and the decision'"],
+    ['without the decision it turns down its own question', "'What if we move the units', ", ''],
     ['a line says the same country three times', "cite(market, 'stock', true)", "cite(market, 'stock')"],
     ['it answers what nobody asked', 'plain(way) === asked', "asked.startsWith(plain(way).split(' ')[0])"],
     ['it says that the units help when they don’t', 'missing(market) <= decision.units', 'true'],

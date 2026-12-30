@@ -12,7 +12,7 @@ const answers = (docs) => offers(on(docs)).map((words) => read(answerTo(words, o
 
 test('the three answers say what the desk says', () => {
   assert.deepEqual(answers(kelvin()), [
-    'This is what stands in the way.\nThe United Kingdom is short: [United Kingdom: 6,200] in stock for [United Kingdom: 7,815] orders.\nItaly is short: [Italy: 2,400] in stock for [Italy: 2,893] orders.\nSwitzerland waits for customs papers: [Switzerland: 0] in stock for [Switzerland: 2,206] orders.\nWhether to move units to the United Kingdom is not decided: [February batch: Open].',
+    'I look at the markets and the decision. This stands in the way.\nThe United Kingdom is short: [United Kingdom: 6,200] in stock for [United Kingdom: 7,815] orders.\nItaly is short: [Italy: 2,400] in stock for [Italy: 2,893] orders.\nSwitzerland waits for customs papers: [Switzerland: 0] in stock for [Switzerland: 2,206] orders.\nWhether to move units to the United Kingdom is not decided: [February batch: Open].',
     'The United Kingdom gets [February batch: 1,700] more. It has [United Kingdom: 6,200] in stock for [United Kingdom: 7,815] orders. That is enough. It costs four days in Spain and Poland, and no customer is told a new date.\nIt is not decided yet: [February batch: Open].',
     'These tasks are still open.\nScout: [Check stock against orders, all markets: Open]\nYou: [Decide on the 1,700 units: Open]\nMateo: [Swiss customs form, second page: Open]\nAiko: [Approve the still for the front page: Open]\nNora: [Write to the press list: Open]',
   ]);
@@ -55,7 +55,9 @@ test('that no customer is told a new date is said only while the units are enoug
 test('with something missing every question still has an answer that is a sentence', () => {
   for (const gone of ['market', 'decision', 'task', 'person'])
     for (const answer of answers(kelvin().filter(({ type }) => type !== gone))) {
+      assert.doesNotMatch(answer, /isn’t connected/, `without any ${gone} it turns down a question it offered itself`);
       assert.doesNotMatch(answer, /undefined|NaN|null|\[object/, `without any ${gone}`);
+      if (gone === 'decision') assert.doesNotMatch(answer, /the decision\. This/, 'it has looked at none');
       assert.match(answer, /[.\]]$/);
     }
 });

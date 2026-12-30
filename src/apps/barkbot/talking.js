@@ -46,6 +46,7 @@ export class Talking {
     this.asks.addEventListener('input', () => this.write());
     this.asks.addEventListener('keydown', (event) => this.key(event));
     this.log.addEventListener('scroll', () => this.rolled());
+    this.host.watch({ type: 'decision' }, () => this.offer());
     if (!window.ResizeObserver) return;
     const watcher = new window.ResizeObserver(() => this.keepUp()); // the lines break in other places, or it is out of the Dock again
     for (const box of [this.log, this.words]) watcher.observe(box);
@@ -66,6 +67,7 @@ export class Talking {
   /** @param {import('../../talk/contract.js').Conversation} conversation as it is now */
   see(conversation) {
     if (this.id !== conversation.id) this.words.replaceChildren();
+    else if (!this.host.like) this.rolled(); // the browser tells of a roll in the next picture, and never that the end came into sight
     this.id = conversation.id;
     this.all = this.all.map((one) => (one.id === conversation.id ? conversation : one));
     this.title.textContent = conversation.title;
@@ -144,8 +146,15 @@ export class Talking {
   /** What is half written, and what can be asked. @param {string} id */
   furnish(id) {
     this.asks.value = this.kept.drafts.get(id) ?? '';
-    fill(this.offers, html`${this.talk.offers().map((ask) => html`<button class="bt" data-ask="${ask}">${ask}</button>`)}`);
+    this.offer();
     this.dress();
+  }
+
+  /** They are asked in the words of the desk as it is now. The buttons stay, for the keys may be on one. */
+  offer() {
+    const asks = this.talk.offers();
+    if (this.offers.children.length !== asks.length) fill(this.offers, html`${asks.map(() => html`<button class="bt"></button>`)}`);
+    [...this.offers.children].forEach((button, i) => (button.dataset.ask = button.textContent = asks[i]));
   }
 
   write() {

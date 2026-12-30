@@ -26,7 +26,7 @@ function blocks(content) {
   const why = (one) => (standing(one) === 'customs' ? ' waits for customs papers: ' : ' is short: ');
   const isOpen = market && decision.state === 'open';
   if (!markets.length) return ['There are no markets here, so I can’t say.'];
-  const first = late.length ? 'This is what stands in the way.' : 'No market does. Every market has the stock it needs.';
+  const first = late.length ? `I look at the markets${decision ? ' and the decision' : ''}. This stands in the way.` : 'No market does. Every market has the stock it needs.';
   return [
     first,
     ...late.flatMap((one) => [`\n${capital(inText(one))}${why(one)}`, ...covers(one), '.']),
