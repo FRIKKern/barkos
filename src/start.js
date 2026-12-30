@@ -18,6 +18,7 @@ export const TYPES = ['workspace', 'market', 'file', 'person', 'task', 'decision
  * @property {boolean} [others] whether others than you can be here
  * @property {Set<string>} [pending] pages with writing left in this browser
  * @property {(page: string) => import('./store/drafts.js').Drafts} [drafts] keeps in this browser what has been written and not saved
+ * @property {import('./talk/contract.js').Talk} [talk] the door to the conversations with BarkBot. Without one, its window says so
  */
 
 /**
@@ -44,7 +45,7 @@ export async function start({ window, element, open }) {
   const { body } = window.document;
   let isOpen = false;
   sharpen(body, theme, { isOver: () => isOpen }); // whoever signs in sits before that wall for a while
-  const { store, lift, leave, others, drafts, pending } = await opening;
+  const { store, lift, leave, others, drafts, pending, talk } = await opening;
   const types = [...TYPES, 'change'];
   await known(store, types);
 
@@ -52,7 +53,7 @@ export async function start({ window, element, open }) {
     address.searchParams.set('theme', now);
     window.history.replaceState(null, '', address);
   };
-  const desk = new Desk({ window, element, store, types, apps, motion, theme, fields, remember, leave, others, drafts });
+  const desk = new Desk({ window, element, store, types, apps, motion, theme, fields, remember, leave, others, drafts, talk });
   if ('began' in store) new Then(desk, types); // on a Barkpark it is null until the hand comes to the clock
   const laid = layOut(scene, desk.size);
   for (const { file, ...how } of laid) if (desk.content.one('file', file)) desk.windows.open(file, { ...how, instantly: true });

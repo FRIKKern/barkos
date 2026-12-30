@@ -127,8 +127,8 @@ export const mac = (plant) => [
     ['the table takes the keys from what you are writing somewhere else', "this.rearrange('gone');", "(this.rearrange('gone'), focus(this.rows));"],
   ]),
   ...plant('gap', 'styles/desk.css', [
-    ['beside the Dock it lies on the last icon', 'left: calc(50% + 160px)', 'left: calc(50% + 132px)'],
-    ['beside the Dock it lies on the first icon', 'right: calc(50% + 160px)', 'right: calc(50% + 132px)'],
+    ['beside the Dock it lies on the last icon', 'left: calc(50% + 188px)', 'left: calc(50% + 160px)'],
+    ['beside the Dock it lies on the first icon', 'right: calc(50% + 188px)', 'right: calc(50% + 160px)'],
   ]),
   ...plant('fits', 'styles/desk.css', [
     ['the lights stand further in where a table is', '.tb .sub:empty {', '.sheets .tb { padding: 0 24px; }\n.tb .sub:empty {'],

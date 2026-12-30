@@ -134,8 +134,8 @@
 .note > :first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .note:not(:has(button)) { padding-right: 16px; }
 .note[data-at="right"], .note[data-at="left"] { top: calc(100% - 84px); bottom: 4px; height: fit-content; margin: auto 0; }
-.note[data-at="right"] { left: calc(50% + 160px); }
-.note[data-at="left"] { right: calc(50% + 160px); margin-left: auto; }
+.note[data-at="right"] { left: calc(50% + 188px); }
+.note[data-at="left"] { right: calc(50% + 188px); margin-left: auto; }
 /* what waits in the menu bar comes down whole when it is pressed. Until then it is only there to be read aloud */
 .note[data-at="bar"] { top: 36px; bottom: auto; margin-right: 0; max-width: 480px; max-height: calc(100% - 48px); overflow-y: auto; scrollbar-width: none; z-index: 9100; }
 .note[data-at="bar"]:not(.open) { clip-path: inset(50%); pointer-events: none; }

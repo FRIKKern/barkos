@@ -1,0 +1,69 @@
+import { all, become, say } from '../../desk/dom.js';
+import { draw, html, icon } from '../../html.js';
+import { TYPES, valueOf, whereIs } from '../../talk/cite.js';
+
+/**
+ * What the answers rest on. Each is a button that opens it, and says what stands there now, at the pace of the eye. The sentence
+ * around it is never touched: that is what BarkBot said. If something else stood there then, it says that too.
+ *
+ * @typedef {import('../../talk/contract.js').Cite} Cite
+ */
+
+/** What turns when an amount has landed: everything but the amount. @param {HTMLElement} element */
+const wordsOf = (element) => [element.className, ...all(element, 'span:not(.n)').map((one) => one.textContent)].join('|');
+
+export class Cites {
+  /** @param {any} host @param {HTMLElement} box where the answers are @param {() => void} moved they may have got another length */
+  constructor(host, box, moved) {
+    Object.assign(this, { host, box, moved });
+    /** @type {Map<string, import('../../store/pace.js').Seen>} */
+    this.seen = new Map();
+    for (const type of TYPES) host.watch({ type }, (seen) => this.see(type, seen));
+  }
+
+  /** @param {string} type @param {import('../../store/pace.js').Seen} seen */
+  see(type, seen) {
+    const { moves } = this.host;
+    this.seen.set(type, seen);
+    const cites = all(this.box, '.cite').filter(({ dataset }) => dataset.type === type);
+    if (seen.moment === 'clear') return;
+    if (seen.moment === 'count') cites.forEach((element) => this.count(element));
+    else {
+      const fresh = cites.map((element) => this.draw(/** @type {any} */ (element.dataset)));
+      const turning = cites.filter((element, i) => wordsOf(element) !== wordsOf(fresh[i]));
+      if (seen.moment === 'near') return moves.near(turning);
+      cites.forEach((element, i) => become(element, fresh[i]) && element.setAttribute('aria-disabled', fresh[i].getAttribute('aria-disabled')));
+      moves.turned(turning);
+    }
+    this.moved();
+  }
+
+  /** Its amount is on the way. @param {HTMLElement} element */
+  count(element) {
+    const { type, id, field } = element.dataset;
+    const doc = this.seen.get(type).value.find((one) => one.id === id);
+    if (doc) say(element.querySelector('.n'), valueOf(doc, field));
+  }
+
+  /** @param {Cite} cite */
+  draw({ type, id, field, place, said }) {
+    const { value, truth } = this.seen.get(type) ?? {};
+    const [seen, real] = [value, truth].map((docs) => docs?.find((doc) => doc.id === id));
+    const isGone = Boolean(truth) && !real;
+    const now = isGone ? 'gone' : real ? valueOf(field === 'state' ? real : (seen ?? real), field) : said;
+    // in the past the answer may not have been given yet, and then nothing “was”
+    const isOther = !this.host.like && (isGone || (real && valueOf(real, field) !== said));
+    const figure = field === 'state' || isGone ? html`<span class="is">${now}</span>` : html`<span class="is n">${now}</span>`;
+    const mark = this.host.appFor(this.host.content.one('file', whereIs({ type, id }).file)?.kind)?.mark ?? 'document';
+    return draw(
+      this.host.document,
+      html`<button class="cite${isGone && ' off'}" aria-disabled="${String(isGone)}" data-type="${type}" data-id="${id}" data-field="${field}" data-place="${place}" data-said="${said}">${icon(mark, 12)} <span class="at">${place}</span> ${figure}${isOther && html` <span class="was">was ${said}</span>`}</button>`,
+    );
+  }
+
+  /** @param {HTMLElement} element */
+  open({ dataset: { type, id } }) {
+    const { file, at } = whereIs({ type, id });
+    this.host.open(file, at);
+  }
+}

@@ -1,0 +1,47 @@
+/** Faults in the conversations with BarkBot. */
+
+/** @param {(tests: string, file: string, list: [string, string, string][]) => import('./faults.js').Fault[]} plant */
+export const barkbot = (plant) => [
+  ...plant('barkbot', 'talk/cite.js', [
+    ['what is cited opens the table, and not the market in it', 'at: (id) => ({ row: id })', 'at: () => ({})'],
+    ['what is cited opens the list, and not the task in it', 'at: (id) => ({ task: id })', "at: () => ({ task: '' })"],
+  ]),
+  ...plant('barkbot', 'apps/document/page.js', [['what is cited opens the page wherever it was left', 'this.face.hand.caret.inSight({ para, offset: 0 });', '']]),
+  ...plant('barkbot', 'apps/barkbot/cites.js', [
+    ['a number in an answer lags behind the table', "if (seen.moment === 'count') cites.forEach((element) => this.count(element));", "if (seen.moment === 'count') return;"],
+    ['nobody is told that the number was another one', '!this.host.like && (isGone', 'false && (isGone'],
+    ['a number that is taken back still “was”', 'valueOf(real, field) !== said', 'true'],
+    ['something that is deleted looks as if it stood there', 'Boolean(truth) && !real', 'false'],
+    ['something that is deleted can still be pressed', 'aria-disabled="${String(isGone)}"', 'aria-disabled="false"'],
+    ['what was said before it was asked “was” something in the past', '!this.host.like && ', ''],
+  ]),
+  ...plant('barkbot', 'talk/here.js', [
+    ['the answer is given in the conversation at the top', 'one.id === id ? { ...one, messages', 'one === conversations[0] ? { ...one, messages'],
+    ['the answer comes all at once', 'motion.calm ? rest.length : AT_ONCE', 'rest.length'],
+    ['with reduced motion the words still come one by one', 'motion.calm ? rest.length : AT_ONCE', 'AT_ONCE'],
+  ]),
+  ...plant('barkbot', 'apps/barkbot/talking.js', [
+    ['what is half written follows you into another conversation', "this.asks.value = this.kept.drafts.get(id) ?? '';", ''],
+    ['half an answer is shown with reduced motion', 'if (motion.calm && !isDone) return;', ''],
+    ['the answer runs out of sight', 'this.log.scrollTop = this.log.scrollHeight', 'this.log.scrollTop += 0'],
+    ['whoever reads further up is pulled down', 'this.isAtEnd && !this.host.like', '!this.host.like'],
+    ['the past asks the door', 'like ? like.all : talk.all()', "like ? (talk.ask(like.id, 'What was that?'), talk.all()) : talk.all()"],
+    ['the past has a field to ask in', 'like ? this.shut(like) : this.field()', 'this.field()'],
+    ['a letter that is being put together is sent half', '!keys(event).plain', 'false'],
+    ['Shift and Enter asks', ' || event.shiftKey', ''],
+    ['the question is lost when the window is closed', "host.lasting('barkbot', () => ({ drafts: new Map(), id: null, save() {} }))", '{ drafts: new Map(), id: null }'],
+  ]),
+  ...plant('barkbot', 'apps/barkbot/index.js', [
+    ['without a door there is a field that nobody answers', 'if (!host.talk) {', 'if (!host.talk && !(host.talk = { all: () => [{ id: "a", title: "", messages: [] }], follow: (_, tell) => (tell({ id: "a", title: "", messages: [] }), () => {}), offers: () => [], ask() {} })) {'],
+    ['a finger that opens the window brings the keyboard up', "      write: () => talking.focus(), // a finger that opens the window has not asked for the keys\n", ''],
+    ['⌘K opens the window and asks nothing', "enter: () => desk.open('barkbot', { ask })", "enter: () => desk.open('barkbot')"],
+  ]),
+  ...plant('barkbot', 'desk/editing.js', [['⌘Z in the field takes back what was done on the desk', "'input, textarea'", "'input'"]]),
+  ...plant('barkbot', 'apps/files/index.js', [['an app lies among the files', '!app.own && ', '']]),
+  ...plant('known', 'talk/known.js', [
+    ['it answers what nobody asked', 'plain(way) === asked', "asked.startsWith(plain(way).split(' ')[0])"],
+    ['it says that the units help when they don’t', 'decision.units < missing(market)', 'false'],
+    ['it says that something is undecided when it is decided', "decision.state === 'told' ?", 'false ?'],
+    ['it can’t speak of a task whose person is gone', "?.short ?? 'Somebody'", '.short'],
+  ]),
+];

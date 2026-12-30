@@ -70,7 +70,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior-y: none; backgr
   background: linear-gradient(to bottom, var(--tone) 0, var(--tone) 32px, color-mix(in srgb, var(--tone) 72%, transparent) 58px, color-mix(in srgb, var(--tone) 26%, transparent) 90px, color-mix(in srgb, var(--tone) 0%, transparent) 128px);
 }
 
-button, input { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; outline: 0; cursor: default; }
+button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; outline: 0; cursor: default; }
 svg { display: block; flex: none; }
 .n { font-variant-numeric: tabular-nums; }
 .r { text-align: right; }

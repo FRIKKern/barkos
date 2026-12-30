@@ -3,18 +3,20 @@ import { start } from './start.js';
 import { kelvin } from './store/kelvin.js';
 import { shared } from './store/lines.js';
 import { MemoryStore } from './store/memory.js';
+import { talkHere } from './talk/here.js';
 
 /**
  * The desk in a browser. Which content it stands on is decided here and nowhere else.
  *
- * Usually that is the page's own memory, and all the windows of this browser share it. For sign-in, tools/serve.js writes
+ * Usually that is the page's own memory, and all the windows of this browser share it, and BarkBot answers from it. For sign-in, tools/serve.js writes
  * the address of Barkpark in the page, and when the trial ends if there is one.
  */
 
-const inMemory = async ({ window }) => {
+const inMemory = async ({ window, motion }) => {
   const channel = new window.BroadcastChannel('barkos');
   const me = { id: 'you', name: 'You' };
-  return { store: await shared({ locks: window.navigator.locks, channel, start: { docs: kelvin(), changes: [] } }, (line) => Object.assign(new MemoryStore({ line, me }), { began: kelvin() })) };
+  const store = await shared({ locks: window.navigator.locks, channel, start: { docs: kelvin(), changes: [] } }, (line) => Object.assign(new MemoryStore({ line, me }), { began: kelvin() }));
+  return { store, talk: talkHere(store, motion) };
 };
 
 /** @param {Window & typeof globalThis} window */

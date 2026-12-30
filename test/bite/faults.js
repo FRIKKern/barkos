@@ -4,6 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { barkbot } from './barkbot.js';
 import { fields } from './fields.js';
 import { files } from './files.js';
 import { fits } from './fits.js';
@@ -115,7 +116,7 @@ export const faults = [
   ]),
   ...plant('windows', 'desk/windows.js', [['a smaller screen leaves windows out of reach', 'Math.max(80 - w, Math.min(x, size.w - 80))', 'x']]),
 
-  ...fields(plant),
+  ...barkbot(plant), ...fields(plant),
   ...files(plant),
   ...fits(plant),
 
@@ -349,7 +350,6 @@ export const faults = [
     ['a cursor hangs in the air where a line was', 'if (!para || para.gone) this.hide(cursor);', 'if (!para) this.hide(cursor);'],
     ['the name lies over the words for ever', 'cursor.naming = motion.after(moves.T.named,', 'cursor.naming = motion.after(1e9,'],
   ]),
-  ...plant('cursors', 'apps/document/index.js', [['⌘K leads to the page, and not to where they are on it', '      show: ({ row }) => page.face.cursors?.goTo(row),\n', '']]),
 
   // ---------- who did it ----------
   ...plant('together', 'desk/desk.js', [['undo takes away what somebody else has done again', 'if (theirs) return clash({ clash: [theirs] });', '']]),

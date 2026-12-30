@@ -9,7 +9,7 @@
  */
 export function giveCommands(document, window) {
   const past = { back: [], on: [] };
-  const field = () => (document.activeElement.tag === 'input' ? document.activeElement : null);
+  const field = () => (['input', 'textarea'].includes(document.activeElement.tag) ? document.activeElement : null);
   const chosen = (one) => [one.selectionStart ?? one.value.length, one.selectionEnd ?? one.value.length];
   const tell = (one, inputType) => one.isConnected && document.tells(one, 'input', { inputType });
   /** @param {any} box what was written in @param {(isBack: boolean) => void} go */

@@ -79,7 +79,7 @@ export const document = {
       reopen: () => page.reopen(),
       viewed: () => page.showDecision(),
       focus: () => page.face.hand.goOn(),
-      show: ({ row }) => page.face.cursors?.goTo(row),
+      show: ({ row, para }) => (para ? page.goTo(para) : page.face.cursors?.goTo(row)),
       unmount: () => {
         page.paper.leave(page.face);
         page.face.cursors?.stop();

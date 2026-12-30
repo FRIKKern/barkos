@@ -27,7 +27,7 @@ import { discs, followPeople } from './people.js';
 
 const DOCK = 76; // px at the bottom that the Dock wants for itself
 /** What a press can give the keys to: something in an app, or a field. Everything else on the desk leaves them where they are. */
-const TAKES = '.app button, .app [tabindex], input, [contenteditable]';
+const TAKES = '.app button, .app [tabindex], input, textarea, [contenteditable]';
 const EDGES = ['n', 's', 'w', 'e', 'nw', 'ne', 'sw', 'se'].map((edge) => html`<span class="h ${edge}" data-edge="${edge}"></span>`);
 
 export class Windows {

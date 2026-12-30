@@ -29,7 +29,7 @@ function make(b, name) {
 test('Files shows what can be opened and nothing else: one press chooses, two open, and so do the arrows and Enter', async () => {
   const b = await open('#desk', { place: new Place({ docs: kelvin().filter(({ type }) => type !== 'picture') }) });
   b.click(b.button(/^Window$/, '.mi'));
-  assert.match(b.text('.menu'), /Tasks ?Files$/);
+  assert.match(b.text('.menu'), /Tasks ?Files ?BarkBot$/);
   b.key('Escape');
   assert.deepEqual(look(b), ['Launch markets', 'Kelvin Two launch', 'Tasks'], 'the still has only a name now');
   b.click(row(b, 'Tasks'));

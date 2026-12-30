@@ -24,6 +24,8 @@ class Tasks {
     this.tasks = [];
     /** The task that has just been ticked here. @type {string | null} */
     this.ticked = null;
+    /** The task somebody was sent here to see. @type {string | null} */
+    this.shown = null;
     fill(host.element, html`<div class="list" data-scrolls></div>`);
     host.watch({ type: 'task' }, (seen) => this.see(seen));
     host.element.addEventListener('click', (event) => this.click(event));
@@ -76,7 +78,7 @@ class Tasks {
     const done = state === 'done';
     const by = done && tickedBy(this.host, id);
     const mine = (by ? by === 'you' && this.host.who() === this.host.me : this.host.isYours(who)) && ' me';
-    return html`<button class="tk1${done && ' done'}" data-task="${id}" data-name="task"><span class="ic">${icon(done ? 'task' : 'circle')}</span><span class="tx">${title}</span><span class="ow${mine}">${by ? capital(by) : this.host.nameOf(who)}</span></button>`;
+    return html`<button class="tk1${done && ' done'}${id === this.shown && ' on'}" data-task="${id}" data-name="task"><span class="ic">${icon(done ? 'task' : 'circle')}</span><span class="tx">${title}</span><span class="ow${mine}">${by ? capital(by) : this.host.nameOf(who)}</span></button>`;
   }
 
   /** Lines that no longer say what is so, each with what it should look like. */
@@ -102,12 +104,25 @@ class Tasks {
     this.host.moves.rows.shift(list, () => fill(this.list, this.listHtml()), { name: 'task', lead: id });
   }
 
+  /** In sight, and marked until something is ticked here. @param {string} id */
+  show(id) {
+    this.shown = id;
+    this.mark();
+    carrying(this.list, 'task', id)?.scrollIntoView({ block: 'nearest' });
+  }
+
+  mark() {
+    for (const line of all(this.list, '.tk1')) line.classList.toggle('on', line.dataset.task === this.shown);
+  }
+
   click(event) {
     const button = event.target.closest('button');
     if (!button || !this.host.press.counts(event, button)) return;
     const task = this.tasks.find(({ id }) => id === button.dataset.task);
     const done = task.state === 'done';
     this.ticked = task.id;
+    this.shown = null;
+    this.mark();
     this.host.commit({ label: done ? `Open “${task.title}” again` : `Tick “${task.title}”`, edits: [onTopOf(task, { state: done ? 'open' : 'done' })] });
   }
 }
@@ -148,6 +163,7 @@ export const tasks = {
     const list = new Tasks(host);
     return {
       stands: () => list.stands(),
+      show: ({ task }) => list.show(task),
       reopen: () => list.draw(),
       viewed: () => list.follow(),
       unmount: () => host.stop(),
