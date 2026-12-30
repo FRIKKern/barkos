@@ -128,6 +128,8 @@ export const fits = (plant) => [
     ['on a laptop the last column of the table is cut off', '@container (max-width: 721px)', '@container (max-width: 680px)'],
     ['on a phone the status is cut off by the edge of the table', '  .row { margin: 0 4px; grid-template-columns: minmax(98px, 1fr) 46px 60px 70px; }\n', ''],
     ['on a phone the columns on the page stand in each other’s places', '  .cap, .lr { grid-template-columns: 1fr 44px 68px; column-gap: 8px; padding: 0 8px; }\n', ''],
+    ['in a tab on the smallest phone the table on the page is cut off', 'margin-right: min(0px, 100cqw - 332px);', ''],
+    ['in a tab on the smallest phone the table on the page reaches the edge of the window', '100cqw - 332px', '100cqw - 360px'],
     ['a column is hidden, and the others stand in each other’s places', '  .row > :nth-child(6) { display: none; }\n', ''],
     ['the table on the page reaches out over its edge', '@container (max-width: 663px)', '@container (max-width: 620px)'],
     ['in a narrow window what the page says of being saved has no room', ', .document .tb:has(.sub:not(:empty)) .pp, .document .tb:has(.sub:not(:empty)) .bt', ''],

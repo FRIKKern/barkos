@@ -144,6 +144,87 @@ test('the words of the decision are found on the page also when somebody has del
   assert.deepEqual(b.all(`${PANE} .cited [aria-current]`).map(said), ['Move 1,700 units']);
 });
 
+for (const [name, decided, words] of [['moved', move, 'We moved 1,700 units'], ['told', tell, 'We tell customers']])
+  test(`and when it was ${name} before the market was deleted, the page still says what was decided`, async () => {
+    const b = await sit({ address: '#desk' });
+    b.desk.windows.close('launch');
+    await b.rest();
+    const one = (type, id) => b.desk.content.one(type, id);
+    b.desk.commit(decided({ decision: one('decision', 'february'), task: one('task', 'decide') }, b.desk.time.moment()));
+    await b.rest();
+    b.store.said.delete('market GB');
+    b.store.heard();
+    await b.rest();
+    b.click(cites(b, 'decision').find(({ dataset }) => dataset.field === 'state'));
+    await b.rest();
+    assert.deepEqual(b.all(`${PANE} .cited [aria-current]`).map(said), [words]);
+    const page = said(b.one(`${PANE} .col`));
+    assert.ok(page.includes('What we decided') && !/undefined|or tell customers/.test(page), page);
+  });
+
+test('a number that goes to another sentence when it is decided takes the mark with it, and back again', async () => {
+  const b = await sit({ address: '#desk' });
+  b.desk.windows.close('launch');
+  await b.rest();
+  b.click(cites(b, 'decision').find(({ dataset }) => dataset.field === 'units'));
+  const one = (type, id) => b.desk.content.one(type, id);
+  const marked = () => [b.all(`${PANE} .cited`).map(({ dataset }) => dataset.para), b.all(`${PANE} .col [aria-current]`).map(said)];
+  assert.deepEqual(marked(), [['launch-what'], ['1,700']]);
+  b.desk.commit(tell({ decision: one('decision', 'february'), task: one('task', 'decide') }, b.desk.time.moment()));
+  await b.rest();
+  assert.deepEqual(marked(), [['launch-why'], ['1,700']]);
+  b.desk.undo();
+  await b.rest();
+  assert.deepEqual(marked(), [['launch-what'], ['1,700']]);
+  const mine = new Pen(b, `${PANE} .page`);
+  mine.into(b.one(`${PANE} [data-para="launch-stand"]`), 0);
+  mine.type('x');
+  b.desk.commit(tell({ decision: one('decision', 'february'), task: one('task', 'decide') }, b.desk.time.moment()));
+  await b.rest();
+  assert.deepEqual(marked(), [[], []], 'whoever has gone on to write is led nowhere');
+});
+
+test('the mark goes with the number also when the page is opened again before it has turned, and stays when somebody writes the same number above', async () => {
+  const b = await sit({ address: '#desk' });
+  b.desk.windows.close('launch');
+  await b.rest();
+  b.click(cites(b, 'decision').find(({ dataset }) => dataset.field === 'units'));
+  const marked = () => [b.all(`${PANE} .cited`).map(({ dataset }) => dataset.para), b.all(`${PANE} .col [aria-current]`).map(said)];
+  const nora = await sit({ place: b.place });
+  const hers = new Pen(nora);
+  hers.into(nora.one('.page [data-para="launch-stand"]'), 0);
+  hers.type('1,700: ');
+  for (let i = 0; i < 40; i++) b.run(50), nora.run(50), await breath();
+  await b.rest();
+  assert.ok(said(b.one(`${PANE} [data-para="launch-stand"]`)).startsWith('1,700: '));
+  assert.deepEqual(marked(), [['launch-what'], ['1,700']]);
+  const one = (type, id) => b.desk.content.one(type, id);
+  b.desk.commit(tell({ decision: one('decision', 'february'), task: one('task', 'decide') }, b.desk.time.moment()));
+  b.desk.windows.get('barkbot').work.tabs.work.reopen();
+  assert.deepEqual(marked(), [['launch-why'], ['1,700']]);
+});
+
+test('somebody has made the sentence their own, and it still has the number when customers are told: the mark stays there', async () => {
+  const b = await sit({ address: '#desk' });
+  b.desk.windows.close('launch');
+  await b.rest();
+  const nora = await sit({ place: b.place });
+  const hers = new Pen(nora);
+  hers.into(nora.one('.page [data-para="launch-what"]'), 0);
+  hers.type('Now: ');
+  for (let i = 0; i < 40; i++) b.run(50), nora.run(50), await breath();
+  await b.rest();
+  const one = (type, id) => b.desk.content.one(type, id);
+  b.desk.commit(tell({ decision: one('decision', 'february'), task: one('task', 'decide') }, b.desk.time.moment()));
+  await b.rest();
+  b.click(cites(b, 'decision').find(({ dataset }) => dataset.field === 'units'));
+  const marked = () => [b.all(`${PANE} .cited`).map(({ dataset }) => dataset.para), b.all(`${PANE} .col [aria-current]`).map(said)];
+  assert.deepEqual(marked(), [['launch-what'], ['1,700']]);
+  assert.match(b.text(`${PANE} [data-para="launch-why"]`), /1,700/);
+  b.desk.windows.get('barkbot').work.tabs.work.reopen();
+  assert.deepEqual(marked(), [['launch-what'], ['1,700']]);
+});
+
 test('pressed twice, a number at the bottom is written in, though what stands under the table came in between', async () => {
   const b = await sit({ address: '#beside', isOpen: false });
   const box = '.win[data-file="markets"]';

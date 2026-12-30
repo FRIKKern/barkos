@@ -111,8 +111,8 @@ export class Page {
   /** What a sentence says, from what is true for the decision and what is seen of the markets. */
   text(name) {
     if (name === 'stand') return howItStands(this.markets);
-    const { gone, decision, market } = this.deciding;
-    return gone() ? this.written[name] : story(decision(), market(), this.written)[name];
+    const { decision, market } = this.deciding;
+    return decision() ? story(decision(), market(), this.written)[name] : this.written[name];
   }
 
   /** @param {Name} name @param {string} [text] */
@@ -295,6 +295,7 @@ export class Page {
       this.telling = null;
       this.reshape(() => {
         this.say(STORY);
+        this.face.follow();
         old.forEach((element) => (element.style.minHeight = ''));
       });
       old.forEach((element) => this.host.moves.rise(element));
