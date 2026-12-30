@@ -27,7 +27,7 @@ const laneOf = (file) => Object.keys(LANES).find((lane) => LANES[lane].test(file
 const mine = process.argv[2] ?? 'desk';
 if (!['desk', 'all', ...Object.keys(LANES)].includes(mine)) throw new Error(`There is no lane called ${mine}`);
 
-const HOMES = /^(src|styles|media|fonts|test|tools|docs)\/|^(index\.html|package\.json|README\.md|AGENTS\.md|LICENSE|\.gitignore)$/;
+const HOMES = /^(src|styles|media|fonts|test|tools|docs)\/|^\.github\/workflows\/[^/]+\.yml$|^(index\.html|package\.json|README\.md|AGENTS\.md|LICENSE|\.gitignore)$/;
 const KINDS = new Set(['.js', '.css', '.html', '.md', '.json', '.jpg', '.png', '.webp', '.svg', '.woff2', '.txt', '']);
 const CODE = new Set(['.js', '.css', '.html']);
 
@@ -65,7 +65,7 @@ function makesMarkup(file, text) {
 
 for (const file of files) {
   if (!HOMES.test(file)) fault(file, 'has no home');
-  if (!file.startsWith('tools/') && !KINDS.has(extname(file))) fault(file, 'is of a kind we do not keep');
+  if (!/^(tools|\.github)\//.test(file) && !KINDS.has(extname(file))) fault(file, 'is of a kind we do not keep');
   if (statSync(join(root, file)).size > WEIGHT) fault(file, 'weighs more than 1 MB');
   if (!CODE.has(extname(file))) continue;
   const text = readFileSync(join(root, file), 'utf8');
@@ -80,7 +80,7 @@ if (!tests.length) fault('test/', 'has nothing to run');
 if (tests.length) {
   const how = ['--import', './tools/as-committed.js', '--test', '--test-reporter=tap', '--test-timeout=120000'];
   const env = { ...process.env, AS_COMMITTED: JSON.stringify(left.filter((file) => file.endsWith('.js'))) };
-  const { status, stdout, stderr } = spawnSync(process.execPath, [...how, ...tests], { cwd: root, env, encoding: 'utf8', timeout: 150_000, maxBuffer: 1 << 26 });
+  const { status, stdout, stderr } = spawnSync(process.execPath, [...how, ...tests], { cwd: root, env, encoding: 'utf8', timeout: 600_000, maxBuffer: 1 << 26 });
   if (status !== 0) {
     const failed = [...stdout.matchAll(/^\s*not ok \d+ - (.*)\n[^]*?error: (?:\|-\n\s+)?(.*)/gm)].map(([, name, why]) => `  ${name}\n    ${why}`);
     fault('test/', `failed\n${failed.join('\n') || stderr || 'and did not finish'}`);

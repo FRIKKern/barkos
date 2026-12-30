@@ -48,7 +48,7 @@ npm run bite -- gate                 # adds bugs on purpose, in memory only, to 
 
 1. For anything large, open an issue first and describe what a user gets from it.
 2. Open a pull request against `main`, with one change in it.
-3. Say what you ran and what the result was, and add a screenshot if anything looks different. There is no CI yet, so say what you didn’t run, too.
+3. Say what you ran and what the result was, and add a screenshot if anything looks different. GitHub runs `npm run check` on every pull request and on `main`, and nothing else, so say what you didn’t run, too.
 
 Everything here is public. Use fictional names and numbers, and never include keys or passwords. List new pictures and typefaces in [SOURCES.md](SOURCES.md).
 
