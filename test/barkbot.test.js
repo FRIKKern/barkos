@@ -138,7 +138,7 @@ test('a tick turns in the answer too, and a thing that is deleted says so and op
   b.click(stock(b));
   b.press('Enter');
   assert.equal(b.desk.windows.front().id, 'barkbot');
-  assert.equal(b.desk.windows.list.some(({ id }) => id === 'markets'), false);
+  assert.deepEqual([b.desk.windows.list.some(({ id }) => id === 'markets'), b.all(`${WIN} .tab`).length], [false, 0], 'no window, and no tab beside it');
 });
 
 test('an answer comes a few words at a time in the conversation it was asked in, and what is half written stays where it was', async () => {
