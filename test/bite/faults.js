@@ -10,6 +10,7 @@ import { files } from './files.js';
 import { fits } from './fits.js';
 import { mac } from './mac.js';
 import { speed } from './speed.js';
+import { table } from './table.js';
 import { then } from './then.js';
 import { theme } from './theme.js';
 import { trial } from './trial.js';
@@ -60,11 +61,6 @@ export const faults = [
     ['a number you wrote yourself waits for a button', 'back || written ? 0', 'back ? 0'],
     ['what was on its way cuts the next journey short', '    amount.value.show = () => {};\n    amount.value.set(amount.goal);\n', ''],
   ]),
-  ...plant('table', 'store/pace.js', [
-    ['the old number comes back after Enter', 'written ? new Map() : this.goals()', 'this.goals()'],
-    ['Switzerland is a little short on its way out of customs', 'if (from && doc[field] && from', 'if (doc[field] && from'],
-    ['Switzerland is a little short on its way back to customs', 'if (from && doc[field] && from', 'if (from && from'],
-  ]),
   ...plant('deciding', 'apps/document/page.js', [
     ['the words on the page turn a little after the figures', 'if (say(count, notReady(value))) moves.turned([count]);', 'this.host.motion.after(40, () => say(count, notReady(value)));'],
     ['the market leaves the page the moment it is ready', 'if (row) followStock(row, market, moves);', 'if (row && market.stock >= market.orders) row.remove();\n      else if (row) followStock(row, market, moves);'],
@@ -86,17 +82,6 @@ export const faults = [
   ]),
   ...plant('deciding', 'apps/shared/deciding.js', [['anybody can decide', 'isMine: () => desk.who() === desk.me,', 'isMine: () => true,']]),
   ...plant('deciding', 'launch/words.js', [['it says 100 % while something is missing', 'part < 1 ? Math.min(99, whole) : whole', 'whole']]),
-  ...plant('table', 'apps/shared/stock.js', [['Switzerland has no gap', "const ready = standing({ stock, orders }) === 'ready';", "const ready = standing({ stock, orders }) !== 'short';"]]),
-  ...plant('table', 'launch/markets.js', [
-    ['what Germany has over helps the United Kingdom', 'covered: orders - gap', 'covered: Math.min(orders, add((market) => market.stock))'],
-    ['what waits at customs is counted as missing', 'missing: gap - customs', 'missing: gap'],
-    ['the table says two markets where the page says one', "const short = those(markets, 'short').length;", 'const short = waiting(markets).length;'],
-  ]),
-  ...plant('table', 'apps/sheets/sheet.js', [
-    ['a press somewhere else loses the number you wrote', '&& this.finish(true);', '&& this.finish(false);'],
-    ['a number you wrote counts up to itself', ', { written: true });', ');'],
-    ['what waits at customs is never told', "    say(this.sum.querySelector('[data-papers]'), papers);\n", ''],
-  ]),
 
   // ---------- ⌘K ----------
   ...plant('question', 'desk/palette.js', [
@@ -133,7 +118,7 @@ export const faults = [
 
   ...barkbot(plant), ...fields(plant),
   ...files(plant),
-  ...fits(plant),
+  ...fits(plant), ...table(plant),
 
   // ---------- light and dark ----------
   ...theme(plant),
