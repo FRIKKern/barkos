@@ -251,6 +251,15 @@ export class Page {
     return /** @type {HTMLElement} */ (carrying(this.column, 'para', para.id));
   }
 
+  /** Brings one of its sentences into sight, and it comes up as if it had just turned. @param {string} name */
+  goTo(name) {
+    const para = this.paper.paras.get(`${this.paper.page}-${name}`);
+    const element = para && !para.gone && this.elementOf(para);
+    if (!element) return;
+    this.face.hand.caret.inSight({ para, offset: 0 });
+    this.host.moves.turned([element]);
+  }
+
   /** Sentences that no longer say what is true, unless somebody has made them their own. @param {Name[]} names */
   outdated(names) {
     return names.filter((name) => this.ours(name) && this.ours(name).text !== this.text(name));

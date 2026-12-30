@@ -127,10 +127,11 @@ export const mac = (plant) => [
     ['the table takes the keys from what you are writing somewhere else', "this.rearrange('gone');", "(this.rearrange('gone'), focus(this.rows));"],
   ]),
   ...plant('gap', 'styles/desk.css', [
-    ['beside the Dock it lies on the last icon', 'left: calc(50% + 160px)', 'left: calc(50% + 132px)'],
-    ['beside the Dock it lies on the first icon', 'right: calc(50% + 160px)', 'right: calc(50% + 132px)'],
+    ['beside the Dock it lies on the last icon', 'left: calc(50% + 188px)', 'left: calc(50% + 160px)'],
+    ['beside the Dock it lies on the first icon', 'right: calc(50% + 188px)', 'right: calc(50% + 160px)'],
   ]),
   ...plant('fits', 'styles/desk.css', [
+    ['the first and the last icon in the Dock are cut off on a narrow phone', '.dock { scale: .88;', '.dock { scale: 1;'],
     ['the lights stand further in where a table is', '.tb .sub:empty {', '.sheets .tb { padding: 0 24px; }\n.tb .sub:empty {'],
     ['the opened message grows scrollbars', 'overflow-y: auto; scrollbar-width: none; z-index: 9100;', 'overflow-y: auto; z-index: 9100;'],
     ['the trial leaves no room for a second message', '.menubar:has(.told) .lent { min-width: 96px; }', ''],

@@ -160,7 +160,7 @@ test('nobody is there in the past, and a page that wasn’t made yet says so', a
   await save(b, 7000);
   b.click(b.button(/^New Page$/));
   await b.rest();
-  const { id, title } = b.desk.files().at(-2);
+  const { id, title } = b.desk.files().findLast(({ kind }) => kind === 'page');
   b.draw(24);
   for (const file of [id, 'files']) assert.ok(b.was(file).textContent.includes(title));
   assert.equal(b.all('.then .p, .then .who, .then .car, .then .mk').length, 0);

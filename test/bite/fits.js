@@ -15,7 +15,7 @@ export const fits = (plant) => [
     ['on a phone with a wide scroll bar the numbers stand beside their headings', 'max(-1px, var(--out)', 'max(0px, var(--out)'],
     ['the page behind loses the ends of its lines when it comes to the front', '.back .page { container-type: inline-size;', '.back .page {'],
     ['the words of the page behind are cut off by the table', 'padding-left: calc(var(--bm) - 48px);', 'padding-left: 20px;'],
-    ['the words move when the page behind gets a scroll bar', 'scrollbar-gutter: stable;', ''],
+    ['the words move when the page behind gets a scroll bar', 'scrollbar-gutter: stable; padding-left', 'padding-left'],
     ['the table on the page behind reaches out over its edge', 'max-width: calc(100cqw - 96px)', 'max-width: calc(100cqw - 112px)'],
   ]),
   ...plant('scroll-bars', 'desk/dom.js', [

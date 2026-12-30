@@ -18,7 +18,7 @@ import { lastStanding, madeFile } from './done.js';
  */
 
 /** The field the keys belong to, if they belong to one. @param {Element | null} element */
-export const fieldOf = (element) => /** @type {HTMLInputElement | null} */ (element?.closest?.('input') ?? null);
+export const fieldOf = (element) => /** @type {HTMLInputElement | null} */ (element?.closest?.('input, textarea') ?? null);
 
 /** Whether the keys belong to words, and not to the desk. @param {Element | null} element */
 export const isWriting = (element) => Boolean(fieldOf(element)) || element?.closest?.('[contenteditable]')?.getAttribute('contenteditable') === 'true';

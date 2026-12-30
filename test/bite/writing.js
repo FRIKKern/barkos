@@ -224,4 +224,5 @@ export const writing = (plant) => [
   ...plant('other-tools', 'store/barkpark/usable.js', [['one odd paragraph keeps every desk shut', "kind: oneOf('p', 'h2', 'h1'), from", "kind: or(isSaid, 'p'), from"]]),
   ...plant('other-tools', 'apps/document/writing/paras.js', [['a paragraph with the name of the lead hides the lead', '(Object.hasOwn(OWN, id) ? `passage ${id}` : id);', 'id;']]),
   ...plant('letters', 'motion/rows.js', [['new lines are there, and nobody can see them', 'for (const row of all()) this.forget(row);\n    change();', 'for (const row of all()) (this.forget(row), late.delete(row));\n    change();']]),
+  ...plant('cursors', 'apps/document/index.js', [['⌘K leads to the page, and not to where they are on it', ' : page.face.cursors?.goTo(row)', ' : undefined']]),
 ];

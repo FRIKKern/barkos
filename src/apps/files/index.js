@@ -4,7 +4,8 @@ import { draw, fill, html, icon } from '../../html.js';
 import { keys } from '../../keyboard.js';
 
 /**
- * Files: everything that can be opened, by the name it has now. What has only a name, and nothing behind it, isn’t shown.
+ * Files: everything that can be opened, by the name it has now. What has only a name, and nothing behind it, isn’t shown,
+ * and neither is an app’s own window.
  *
  * A tap opens. With a mouse one press chooses and two open, and so do the arrows and Enter. What somebody else makes or names is seen as they do it.
  */
@@ -39,9 +40,9 @@ class Files {
   }
 
   files() {
-    const { appFor, content, file, files } = this.host;
+    const { appFor, content, files } = this.host;
     const all = files().map((one) => ({ ...one, app: appFor(one.kind) }));
-    return all.filter(({ id, app }) => id !== file.id && (!app.holds || content.one(app.holds, id)));
+    return all.filter(({ id, app }) => !app.own && (!app.holds || content.one(app.holds, id)));
   }
 
   /** What is there now. What is new comes in, and nothing else moves. */

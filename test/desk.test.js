@@ -107,7 +107,7 @@ test('the nearest icon grows but stays inside the tray, its neighbours feel it, 
   b.run(400);
   assert.ok(size(2) > 1.14 && size(1) > 1.04 && size(1) < 1.12 && size(0) === 1);
   over(3);
-  assert.deepEqual(b.all('.tip').map((tip) => b.light(tip)), [0, 0, 0, 1, 0], 'one at a time');
+  assert.deepEqual(b.all('.tip').map((tip) => b.light(tip)), [0, 0, 0, 1, 0, 0], 'one at a time');
   b.settle();
   // the tile begins at y 5 of 48, 3 px above its place, and grows from 90 % down
   const lift = Number(/,([-\d.]+)px/.exec(icons[3].querySelector('.ic').style.transform)[1]);

@@ -39,6 +39,7 @@ import { Windows } from './windows.js';
  * @property {() => void} [leave] signs out, where somebody has signed in
  * @property {boolean} [others] whether others than you can be here
  * @property {(page: string) => import('../store/drafts.js').Drafts} [drafts] where words wait that haven't been saved
+ * @property {import('../talk/contract.js').Talk} [talk] the door to the conversations with BarkBot, where there is one
  */
 
 /** In the content, what belongs to whoever is at the keyboard is this person's. */
@@ -55,15 +56,11 @@ function sizeOf(window) {
 
 export class Desk {
   /** @param {Options} options */
-  constructor({ window, element, store, types, apps, motion, theme, fields, remember = () => {}, leave, others = false, drafts = forgetful }) {
+  constructor({ window, element, store, types, apps, motion, theme, fields, remember = () => {}, leave, others = false, drafts = forgetful, talk }) {
     this.window = window;
     this.document = window.document;
     this.element = element;
-    this.store = store;
-    this.fields = fields;
-    this.apps = apps;
-    this.motion = motion;
-    this.drafts = drafts;
+    Object.assign(this, { store, fields, apps, talk, motion, drafts });
     /** What an app has made that goes on when its window is closed, and can be saved. @type {Map<string, { save(): void }>} */
     this.lasting = new Map();
     this.leave = leave && (() => {
@@ -198,6 +195,7 @@ export class Desk {
       content,
       me: this.me,
       time: this.time,
+      talk: this.talk,
       document: this.document,
       who: () => this.viewer,
       person: (id) => this.person(id),

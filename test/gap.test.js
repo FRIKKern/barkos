@@ -109,13 +109,13 @@ for (const [w, h] of [[1000, 600], [1093, 504], [1200, 720], [1280, 800], [1366,
       }
   });
 
-test('a message on either side leaves room for five icons in the Dock', async () => {
-  const b = await open('#beside', { size: { w: 1093, h: 504 } });
+test('a message on either side leaves room for six icons in the Dock', async () => {
+  const b = await open('#beside', { size: { w: 1149, h: 504 } });
   b.desk.notes.say(...NOTE);
   b.desk.notes.ask('long', () => LONG);
   assert.deepEqual([at(said(b)), at(question(b))], ['right', 'left']);
   const middle = b.desk.size.w / 2;
-  for (const width of [232, 288]) {
+  for (const width of [288, 344]) {
     assert.ok(box(said(b)).left >= middle + width / 2 + 16);
     assert.ok(box(question(b)).right <= middle - width / 2 - 16);
   }

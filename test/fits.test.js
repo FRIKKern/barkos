@@ -283,6 +283,14 @@ test('what search asks for can be read whole, also on a phone', async () => {
   }
 });
 
+test('the whole Dock stands on the screen, also on the narrowest phone', async () => {
+  const b = await open('#desk', { size: { w: 320, h: 568 } });
+  const wide = parseFloat(b.one('.dock').style.width);
+  const [, narrow, scale] = /@media \(max-width: (\d+)px\) \{ \.dock \{ scale: ([\d.]+); transform-origin: 50% 100%; \} \}/.exec(css) ?? [0, 0, 1];
+  assert.ok(wide * Number(scale) <= 320 - 16, `${wide} px, and ${scale} of it at 320`);
+  assert.ok(wide <= Number(narrow) + 1 - 16, `${wide} px at ${Number(narrow) + 1}`);
+});
+
 test('one tap on the cross leaves search without opening a result', async () => {
   const b = await open('#desk', { size: { w: 390, h: 844 } });
   b.ask('tasks');

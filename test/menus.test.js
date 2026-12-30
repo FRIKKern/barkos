@@ -70,7 +70,7 @@ test('every line in every menu that can be chosen does something', async () => {
 
 test('every icon in the Dock opens a window, and every button in the menu bar answers', async () => {
   const names = (await open()).all('.di').map((one) => one.dataset.app);
-  assert.deepEqual(names, ['files', 'document', 'sheets', 'pictures', 'tasks']);
+  assert.deepEqual(names, ['files', 'document', 'sheets', 'pictures', 'tasks', 'barkbot']);
   for (const name of names) {
     const b = await open();
     b.click(b.all('.di').find((one) => one.dataset.app === name));

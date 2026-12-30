@@ -53,6 +53,7 @@ export const T = {
   hold: 200, // a button says what it did before anything else moves
   clear: 100, // ms into the closing of ⌘K before the amounts start; a fifth of it is left then
   tick: 120, // the tick is drawn
+  speaks: 40, // the next few words of an answer come
   follow: 50, // the other rows wait for the one that goes first
   closed: 210, // a page has closed up: less than half a px is left, and something new can stand still on it
 

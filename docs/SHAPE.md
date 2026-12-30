@@ -8,7 +8,8 @@ index.html ── src/main.js        chooses the content: this page's memory, or
               src/start.js       reads the address, lays the desk
    src/gate/     │   the way in to a Barkpark: signing in, and a calm wall while it waits
    src/desk/     │   windows, Dock, menu bar, ⌘K, theme, backdrop. Knows no app by name
-   src/apps/     │   files, sheets, document, tasks, pictures. Each knows only its host
+   src/apps/     │   files, sheets, document, tasks, pictures, barkbot. Each knows only its host
+   src/talk/     │   the door to the conversations with BarkBot, and what can be answered from the desk alone
    src/then/     │   looking back: what every window held, after each thing that was done
    src/launch/   │   what a launch is: pure functions from content to words, numbers and changes
    src/store/    │   the door to the content, and the pace at which the eye follows it
@@ -69,6 +70,7 @@ The other apps still know the name of their one file (`markets`, `still`, `tasks
 | `here`, `at(row)` | who is here and what they have in front of them, and where in the file you are yourself |
 | `files()`, `appFor(kind)`, `apps` | what can be opened, which app opens it, and every app |
 | `open(file, at)`, `note(text, button)`, `bar(control)` | ask the desk for something |
+| `talk` | the door to the conversations with BarkBot, where there is one |
 | `lasting(key, make)`, `writing`, `saved(words)` | for what people write: something that outlives the window, the way to the store, and the words beside the title |
 
 Rows change places only when somebody asks for it. When a number has landed, the table takes out those that don't belong there any more and puts new ones where they belong. An order chosen while a number was on its way is put right once.
@@ -97,6 +99,11 @@ An undo is a change that can itself be undone, so the list of changes holds redo
 The Dock's menus are the same ones, over an icon instead of under a title. `keys.js` has the keys that belong to the desk. ⌘O opens search like ⌘K. ⌘S saves the number in front and the pages that are waiting, with the caret where it was. Select All belongs only to words.
 
 `src/keyboard.js` asks each browser which key to take and show. Here ⌘ means Command on a Mac, an iPhone or an iPad, or when the browser says nothing, and Ctrl elsewhere. Ctrl+Y also does Redo there. In a field `fields.js` is asked first, and then the browser does it. Where the letters aren’t Latin, undo and redo are known by the key’s number. AltGr and letters still being put together have the keys to themselves. Undo is kept from the browser until the letter is finished.
+
+## BarkBot
+A conversation belongs to whoever answers it, and not to the content of the desk. So it is in no store and no `TYPES`: `src/talk/contract.js` says what a door to the conversations is, `main.js` gives `start()` one, and the app finds it as `host.talk`. Without a door, as on a Barkpark today, the window says that BarkBot isn’t connected.
+
+`here.js` is the door where there is no server. It knows three questions (`known.js`), works the answers out from the content as they are asked, and says about everything else that it can’t. A figure that can change never stands in the words. It is cited (`cite.js`): a button that opens the file at the right place, and shows what stands there now at the pace of the eye, with what it was when the answer was made beside it. The words around it stay as they were said. In the past the app is handed the conversations with `stands` and never touches the door.
 
 ## How long things take
 Never longer than on a Mac, counted to the last pixel, and what a Mac does at once has no time here: light under the pointer, a menu that opens, a window that comes to the front. Every time stands in `src/motion/tokens.js`.

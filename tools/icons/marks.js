@@ -229,4 +229,25 @@ const bin = mark(({ gap, rim: [y, wide], foot: [low, narrow], sag, swell, inner,
   hinge: [-42, -16], lid: 84, lean: 4.6, end: 15, crown: 21, tip: 3.4, fit: 1,
 });
 
-export const marks = { files, agility, sheets, pictures, tasks, paint, scout, settings, bin };
+/**
+ * A dog's head from the side, with a hanging ear, in one piece. `size` makes it as heavy as the others, and `by` puts it in the middle. `slit` opens
+ * the notch between the ear and the neck, which would close up at 24 px.
+ */
+const dog = mark(({ size, by: [right, down], slit }) => {
+  const outline = [
+    [-27.1, 5.1], [-27.1, -14.1], [-21, -27.4], [-5.6, -27.4], [2.6, -27.4], [7.6, -22.9], [10.9, -15.2], [12, -12.5], [17, -12.5], [20.8, -12.5],
+    [21.9, -13.6], [24.7, -13.6], [26.3, -13], [27.4, -12.7], [27.6, -11.4], [26.9, -9.2], [26.3, -7.7], [25.8, -6.3], [25.2, -4.8], [24.1, 3.5],
+    [21.4, 6.8], [14.8, 7.3], [12.4, 7.5], [10, 7.7], [7.6, 7.9], [-0.1, 8.4], [0.4, 17.2], [2.6, 23.3], [-4.5, 27.7], [-15.5, 25.5],
+    [-22.1, 19.4], [-10 + slit, 13.9], [-1.2 + slit, -5.3], [-8.4, -16.9], [-6.7, -3.1], [-12.8, 7.9], [-17.7, 11.2], [-23.2, 14.5], [-27.1, 11.7], [-27.1, 5.1],
+  ];
+  return [ink(side(...outline.map(([x, y]) => [x * size + right, y * size + down])))];
+}, {
+  size: 1.54, by: [-0.2, 0.6], slit: 0,
+}, {
+  size: 1.56, by: [-0.2, 1.4], slit: 2.4,
+});
+
+/** Which mark BarkBot wears in the Dock. Another is chosen here, on this line. */
+const barkbot = dog;
+
+export const marks = { files, agility, sheets, pictures, tasks, barkbot, paint, scout, settings, bin };

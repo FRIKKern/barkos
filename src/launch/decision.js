@@ -37,6 +37,9 @@ export const tell = (seen, at) => ({ label: 'Tell customers', edits: decide(seen
 /** @param {Seen} seen @param {string} at @returns {Change} */
 export const untell = (seen, at) => ({ label: 'Open the decision again', edits: decide(seen, 'open', at) });
 
+/** What it costs to move the units, also where the customers are told something else. */
+export const COST = 'It costs four days in Spain and Poland';
+
 /**
  * The sentences on the page that speak about the decision.
  * @param {Decision} decision @param {Market} market
@@ -54,7 +57,7 @@ export function story(decision, market, { heading, what, why }) {
     return {
       heading: 'What we decided',
       what: `We moved ${number(decision.units)} units from the February batch to ${where}.`,
-      why: 'It costs four days in Spain and Poland, and no customer is told a new date.',
+      why: `${COST}, and no customer is told a new date.`,
     };
   return { heading, what, why };
 }
