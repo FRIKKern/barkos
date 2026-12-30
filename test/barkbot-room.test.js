@@ -119,6 +119,33 @@ test('beside a file the conversation has 440 px and the file 520, at every width
     }
 });
 
+test('under a finger every button over a file is 44 px each way, looks as large as for a mouse, and none lies over another', () => {
+  const [, touch] = /@media \(pointer: coarse\) \{((?=\s*\.bot \{)(?:[^{}]*\{[^{}]*\})*)\s*\}/.exec(css) ?? [];
+  const finger = (selector, name) => {
+    const found = [...touch.matchAll(/([^{}]+)\{([^{}]*)\}/g)].findLast(([, who, body]) => who.split(',').some((one) => one.trim() === selector) && new RegExp(`(?:^|[;\\s])${name}:`).test(body));
+    return found && new RegExp(`(?:^|[;\\s])${name}:\\s*([^;]+)`).exec(found[2])[1].trim();
+  };
+  const round = (selector) => numbers(finger(selector, 'border-width') ?? finger(selector, 'border'))[0];
+  const least = 320 - 16; // the window on the narrowest phone
+  const SMALL = '.tab button[data-act]';
+  for (const one of [SMALL, '.strip .add']) assert.deepEqual([finger(one, 'width'), finger(one, 'height')], ['44px', '44px'], one);
+  for (const [one, seen] of [[SMALL, px(SMALL, 'height')[0]], ['.strip .add', px('.strip .add', 'height')[0]], ['.tab', px('.tab', 'height')[0]], ['.tab button', px('.tab button', 'height')[0]], ['.strip .back', px('.bt', 'height')[0]]]) {
+    assert.equal(finger(one, 'height'), '44px', one);
+    assert.equal(44 - 2 * round(one), seen, `${one} looks as large as it did`);
+  }
+  assert.equal(finger('.tab', 'background-clip'), 'padding-box');
+  assert.doesNotMatch(touch, /margin|inset|position|transform/, 'nothing is laid over what stands beside it');
+  assert.ok(numbers(finger('.bot', '--strip'))[0] >= 44 + 1, 'and they have room in the strip');
+  assert.equal(says('.strip', 'height', least), 'var(--strip, 40px)');
+  assert.match(css, /@container bot \(min-width: 960px\) \{[^@]*\.bot\.with \.head \{ height: var\(--strip, 40px\); \}/, 'side by side, the line under it and the one over the conversation are one');
+  // there the tab in front, with its pin and its cross, is seen whole
+  const [, side] = px('.strip', 'padding');
+  const [, inside] = numbers(finger('.tabs', 'padding'));
+  const room = least - 2 * side - 2 * 44 - 3 * px('.strip', 'gap')[0] - px('.strip .sub', 'padding-left')[0] - 2 * inside;
+  const tab = comesTo(finger('.tab', 'max-width'), least);
+  assert.ok(tab <= room && tab - 2 * 44 >= 80, `the tab has ${tab} px of ${room}`);
+});
+
 test('the line between them goes with the hand and with the arrows, never too far, and a double-click puts it back', async () => {
   const b = await sit({ address: '#desk' });
   b.desk.windows.close('markets');

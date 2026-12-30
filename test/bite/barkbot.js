@@ -126,5 +126,9 @@ export const barkbot = (plant) => [
     ['the file can be drawn over the conversation', 'wide() + talk.offsetWidth - LEAST.talk', 'Infinity'],
     ['the line goes on with the hand after it is let go', "for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'])", 'for (const name of [])'],
   ]),
-  ...plant('barkbot-room', 'styles/apps.css', [['with the list there, the conversation beside a file is squeezed', '100cqw - 664px', '100cqw - 440px']]),
+  ...plant('barkbot-room', 'styles/apps.css', [
+    ['with the list there, the conversation beside a file is squeezed', '100cqw - 664px', '100cqw - 440px'],
+    ['the pin and the cross are too small for a finger', 'width: 44px; height: 44px; border: 12px solid transparent;', ''],
+    ['on a small phone the cross of the tab is out of sight', 'min(240px, 100cqw - 132px)', '240px'],
+  ]),
 ];
