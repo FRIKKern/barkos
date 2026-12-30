@@ -53,13 +53,19 @@ export class Cites {
     const now = isGone ? 'gone' : real ? valueOf(field === 'state' ? real : (seen ?? real), field) : said;
     // in the past the answer may not have been given yet, and then nothing “was”
     const isOther = !this.host.like && (isGone || (real && valueOf(real, field) !== said));
-    const figure = field === 'state' || isGone ? html`<span class="is">${now}</span>` : html`<span class="is n">${now}</span>`;
+    // the eye is shown the words that stand in the file, and whoever hears the page is told the rest too
+    const isNamed = type === 'task' && !isGone;
+    const isAside = isBare || (type === 'decision' && !isGone);
+    const figure = field === 'state' || isGone ? 'is' : 'is n';
+    const words = isNamed
+      ? html`<span class="is">${place}</span> <span class="unseen">${now}${isOther && ` was ${said}`}</span>`
+      : html`<span class="at${isAside && ' unseen'}">${place}</span> <span class="${figure}">${now}</span>${isOther && html` <span class="was">was ${said}</span>`}`;
     // a task has the ring it has in the list, where a check says only that it is done, and nothing else
     const ring = type === 'task' && (now === 'Done' ? 'task' : 'circle');
     const mark = ring || (this.host.appFor(this.host.content.one('file', whereIs({ type, id }).file)?.kind)?.mark ?? 'document');
     return draw(
       this.host.document,
-      html`<button class="cite${isBare && ' bare'}${isGone && ' off'}" aria-disabled="${String(isGone)}" data-type="${type}" data-id="${id}" data-field="${field}" data-place="${place}" data-said="${said}" data-is-bare="${isBare && 'yes'}" title="${isBare && place}">${!isBare && icon(mark, 12)} <span class="at">${place}</span> ${figure}${isOther && html` <span class="was">was ${said}</span>`}</button>`,
+      html`<button class="cite${isGone && ' off'}" aria-disabled="${String(isGone)}" data-type="${type}" data-id="${id}" data-field="${field}" data-place="${place}" data-said="${said}" data-is-bare="${isBare && 'yes'}" title="${isAside && place}">${!isBare && icon(mark, 12)} ${words}</button>`,
     );
   }
 

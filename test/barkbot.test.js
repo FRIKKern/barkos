@@ -45,7 +45,7 @@ test('something cited comes to the front in the window its file has, at the righ
   assert.deepEqual(b.all('.tk1.on').map(({ dataset }) => dataset.task), ['press']);
 });
 
-test('all of the paragraph that is cited is seen, and where it begins if there isn’t room for it', async () => {
+test('the paragraph that is cited stands in the middle of the page, and from where it begins if there isn’t room for it', async () => {
   const b = await sit();
   const part = (name) => b.one(`.win[data-file="launch"] ${name}`);
   const lead = (h) => {
@@ -56,12 +56,11 @@ test('all of the paragraph that is cited is seen, and where it begins if there i
     const [words, page] = [part('[data-para="launch-what"]'), part('.page')].map((one) => one.getBoundingClientRect());
     return { above: words.top - page.top, under: page.bottom - words.bottom, words };
   };
-  const { top } = lead(2000).words; // where it stands with the page at its top
-  const { height } = lead(2000).words;
+  const { height } = lead(500).words;
   assert.ok(height >= 48, 'it has more than one line');
-  for (let line = 24; line <= height; line += 24) {
-    const seen = lead(top - b.win('launch').getBoundingClientRect().top + line); // so much of it is over the lower edge
-    assert.ok(seen.above >= 0 && seen.under >= 0, `with ${line} px of it in sight it is left with ${seen.under} under it`);
+  for (const h of [300, 400, 500]) {
+    const { above, under } = lead(h);
+    assert.ok(above > 24 && Math.abs(above - under) <= 1, `in a window of ${h} px it has ${above} px over it and ${under} under it`);
   }
   const low = lead(height); // lower than the paragraph, with room for the edges
   assert.ok(low.above >= 0 && low.under < 0, `it begins ${low.above} px down`);
@@ -125,7 +124,7 @@ test('each line of an answer is a paragraph of its own, also while it comes, and
     seen.push(lines(box));
   }
   const whole = lines(box);
-  assert.deepEqual(whole.map((line) => line.split(' ').slice(0, 3).join(' ')), ['I look at', 'The United Kingdom', 'Italy is short:', 'Switzerland waits for', 'Moving units to']);
+  assert.deepEqual(whole.map((line) => line.split(' ').slice(0, 3).join(' ')), ['I look at', 'The United Kingdom', 'Italy is short:', 'Switzerland waits for', 'Not decided for']);
   assert.ok(new Set(seen.map(({ length }) => length)).size > 3, 'they come one after the other');
   for (const some of seen) some.forEach((line, i) => assert.ok(whole[i].startsWith(line) && (i === some.length - 1 || line === whole[i]), `“${line}” is the beginning of “${whole[i]}”`));
   ask(b, 'What blocks\n\nthe launch?');
@@ -136,13 +135,11 @@ test('each line of an answer is a paragraph of its own, also while it comes, and
 
 test('a figure whose country the sentence has said stands alone, for the eye, also after it has changed', async () => {
   const b = await sit();
-  const isAlone = () => [stock(b).classList.contains('bare'), stock(b).querySelectorAll('svg').length, stock(b).getAttribute('title'), stock(b).querySelector('.at').textContent];
-  assert.deepEqual(isAlone(), [true, 0, 'United Kingdom', 'United Kingdom'], 'whoever hears the page is still told which country');
+  const isAlone = () => [stock(b).querySelectorAll('svg').length, stock(b).getAttribute('title'), stock(b).querySelector('.unseen').textContent];
+  assert.deepEqual(isAlone(), [0, 'United Kingdom', 'United Kingdom'], 'whoever hears the page is still told which country');
   restock(b, 7000);
   await b.rest();
-  assert.deepEqual(isAlone(), [true, 0, 'United Kingdom', 'United Kingdom']);
-  const state = cites(b, 'decision').find(({ dataset }) => dataset.field === 'state');
-  assert.deepEqual([state.classList.contains('bare'), state.querySelectorAll('svg').length], [false, 1], 'and what the sentence hasn’t named says what it is');
+  assert.deepEqual(isAlone(), [0, 'United Kingdom', 'United Kingdom']);
 });
 
 test('a tick turns in the answer too, and a thing that is deleted says so and opens nothing', async () => {

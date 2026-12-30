@@ -7,11 +7,13 @@ export const barkbot = (plant) => [
     ['what is cited opens the list, and not the task in it', 'at: (id) => ({ task: id })', "at: () => ({ task: '' })"],
   ]),
   ...plant('barkbot', 'apps/document/page.js', [
-    ['what is cited opens the page wherever it was left', 'for (const offset of [para.text.length, 0])', 'for (const offset of [])'],
-    ['only the first line of what is cited is seen', '[para.text.length, 0]', '[0]'],
-    ['of a long paragraph that is cited the end is seen, and not where it begins', '[para.text.length, 0]', '[0, para.text.length]'],
+    ['what is cited opens the page wherever it was left', 'this.face.hand.caret.inMiddle(element);', ''],
     ['nothing says which paragraph it was', 'this.face.cite(para.id, figure);', ''],
     ['the paragraph stays marked when you have pressed somewhere else', 'click(event) {\n    this.face.cite(null);', 'click(event) {'],
+  ]),
+  ...plant('barkbot', 'apps/document/writing/caret.js', [
+    ['what is cited stands at the edge of the page', '(page.height - words.height) / 2', '0'],
+    ['of a long paragraph that is cited the middle is seen, and not where it begins', 'Math.max(EDGE, (page.height - words.height) / 2)', '(page.height - words.height) / 2'],
   ]),
   ...plant('barkbot', 'apps/document/writing/face.js', [
     ['the paragraph stays marked while you write', 'explain(why) {\n    this.cite(null);', 'explain(why) {'],
@@ -75,7 +77,7 @@ export const barkbot = (plant) => [
     ['a line says the same country three times', "cite(market, 'stock', true)", "cite(market, 'stock')"],
     ['it answers what nobody asked', 'plain(way) === asked', "asked.startsWith(plain(way).split(' ')[0])"],
     ['it says that the units help when they don’t', 'missing(market) <= decision.units', 'true'],
-    ['it says that something is undecided when it is decided', "The decision: ', decided(content, decision, 'state')", "The decision: ', 'Not decided'"],
+    ['it says that something is undecided when it is decided', "isTold ? 'Decided' : 'Not decided'", "'Not decided'"],
     ['it says that no customer is told when they are told', 'isEnough && !isTold', 'isEnough'],
     ['once the units are moved it promises whatever the stock is', "isMoved ? standing(market) === 'ready'", 'isMoved ? true'],
     ['it can’t be asked in the words it used itself', "'What happens if we move the units', ", ''],
@@ -198,12 +200,18 @@ export const barkbot = (plant) => [
     ['what Follow chat shows in a conversation you have left is not marked', '    this.shelf.side(id).cited = key;\n    if (!isHere)', '    if (isHere) this.side.cited = key;\n    if (!isHere)'],
   ]),
   ...plant('barkbot-figures', 'talk/cite.js', [['how many units is cited, and only the paragraph is marked', "({ para: 'what', field })", "({ para: 'what' })"]]),
+  ...plant('barkbot-figures', 'apps/barkbot/cites.js', [['in the answer how a task stands is marked, and in the list its name', '<span class="is">${place}</span> <span class="unseen">${now}', '<span class="at">${place}</span> <span class="is">${now}']]),
+  ...plant('barkbot-figures', 'apps/document/page.js', [['what is decided while its words are marked loses the mark', 'valueOf(decision(), field)', 'valueOf(this.decision, field)'], ['when the market is gone, the words of the decision are not found', "decision() ? valueOf(decision(), field) : ''", "this.deciding.gone() ? '' : valueOf(decision(), field)"]]),
+  ...plant('barkbot-figures', 'launch/decision.js', [
+    ['the page has other words for what is decided than the answer', '`${decisionWords(decision)} from the', '`${number(decision.units)} units were moved from the'],
+  ]),
   ...plant('barkbot-figures', 'launch/decision.js', [['once customers are told, the page says nothing of how many units', 'The ${number(decision.units)} units of the February batch', 'The units of the February batch']]),
-  ...plant('barkbot-figures', 'apps/document/page.js', [['once it is decided, an answer leads to a sentence without the number', "STORY.find((one) => !called(one)?.gone && called(one)?.text.includes(figure()))", "'what'"]]),
+  ...plant('barkbot-figures', 'apps/document/page.js', [['once it is decided, an answer leads to a sentence without the number', "STORY.find((one) => !called(one)?.gone && called(one)?.text.includes(words))", "'what'"]]),
   ...plant('barkbot-figures', 'apps/document/writing/face.js', [
     ['the number loses its mark when somebody else writes beside it', '      if (para.id === this.cited) this.point(element);\n    };', '    };'],
     ['two things cited are marked on the page at once', "    for (const one of all(this.column, '[data-para] [aria-current]')) one.removeAttribute('aria-current');\n", ''],
     ['the words after the number are gone', ', ...around[1]);', ');'],
+    ['once a number has been marked, the words around it can’t be', '    if (!holding()) put(element, textOf(element)); // an earlier mark has parted them\n', '    if (!holding()) return;\n'],
   ]),
   ...plant('barkbot-figures', 'apps/tasks/index.js', [['the task an answer led to is only shaded', '      point(line, line.dataset.task === this.shown);\n', '']]),
   ...plant('barkbot-figures', 'apps/sheets/sheet.js', [
@@ -218,7 +226,6 @@ export const barkbot = (plant) => [
     ['a press on the name of a market counts as one on its number', "event.target.closest('[data-stock]') ? row.dataset.market : undefined]", 'row?.dataset.market]'],
   ]),
   ...plant('barkbot-figures', 'styles/apps.css', [
-    ['the line beside the paragraph is a thick bar against the words', 'inset: -8px auto -8px -10px; width: 2px;', 'inset: -8px auto -8px -10px; width: 10px;'],
     ['on a phone some of the columns are only gone', '  .rest:not(:empty) { display: block; }\n', ''],
     ['on a phone on its side when they ship is only gone', '  .rest [data-rest="week"] { display: inline; }\n', ''],
     ['on a phone the orders you pressed stand in a column nobody sees', '  .th.r { justify-self: end; }\n', '  .th.r { justify-self: end; }\n  .row > :nth-child(3) { display: none; }\n'],
@@ -243,6 +250,7 @@ export const barkbot = (plant) => [
     ['the mark comes and goes a tab too late', '      this.marks();\n    }', '    }'],
     ['the button to the file always has the sign of a page', 'turnTo(this.turns, markOf(host, front))', "turnTo(this.turns, 'document')"],
   ]),
+  ...plant('barkbot-same', 'apps/barkbot/strip.js', [['the way back to the conversation looks like the way out of it', 'aria-label="Conversation">${icon(\'comment\')}', 'aria-label="Conversation">${icon(\'chevron-right\')}']]),
   ...plant('barkbot-same', 'apps/barkbot/strip.js', [['the sign goes from under the finger that is down on it', '  if (button.dataset.mark === mark) return;\n', '']]),
   ...plant('barkbot-same', 'apps/sheets/table.js', [['under a narrow table every market is short', '${standingWord(standing(market))}', 'Short']]),
   ...plant('barkbot-same', 'styles/apps.css', [

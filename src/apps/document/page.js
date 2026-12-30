@@ -3,7 +3,7 @@ import { hue } from '../../desk/people.js';
 import { draw, fill, html, icon } from '../../html.js';
 import { moveWords, story } from '../../launch/decision.js';
 import { howItStands, missingText, notReady, waiting } from '../../launch/markets.js';
-import { number } from '../../launch/words.js';
+import { valueOf } from '../../talk/cite.js';
 import { deciding } from '../shared/deciding.js';
 import { cover, followStock, status, turning, wordsOf } from '../shared/stock.js';
 import { writing } from './writing/begin.js';
@@ -254,18 +254,20 @@ export class Page {
   }
 
   /**
-   * Brings one of its sentences into sight and marks it, and it comes up as if it had just turned. An answer that cites how many
-   * units it is about leads to the sentence that says so, and that is not the same one before and after it is decided.
+   * Brings one of its sentences into sight and marks it, and it comes up as if it had just turned. The words an answer cites
+   * are the ones that are marked, and they are not in the same sentence before and after it is decided.
    * @param {string} name @param {string} [field]
    */
   goTo(name, field) {
-    const figure = field === 'units' ? () => number(this.decision?.units ?? 0) : null;
+    const { decision } = this.deciding;
+    const figure = field ? () => (decision() ? valueOf(decision(), field) : '') : null; // from where the sentence has it
+    const words = figure?.();
     const called = (one) => this.paper.paras.get(`${this.paper.page}-${one}`);
-    const para = called((figure && STORY.find((one) => !called(one)?.gone && called(one)?.text.includes(figure()))) ?? name);
+    const para = called((words && STORY.find((one) => !called(one)?.gone && called(one)?.text.includes(words))) || name);
     const element = para && !para.gone && this.elementOf(para);
     if (!element) return;
     this.face.cite(para.id, figure);
-    for (const offset of [para.text.length, 0]) this.face.hand.caret.inSight({ para, offset }); // all of it, and where it begins if there isn’t room
+    this.face.hand.caret.inMiddle(element);
     this.host.moves.turned([element]);
   }
 

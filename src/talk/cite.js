@@ -1,3 +1,4 @@
+import { decisionWords } from '../launch/decision.js';
 import { number } from '../launch/words.js';
 
 /**
@@ -13,7 +14,8 @@ const PLACES = {
   task: { file: 'tasks', at: (id) => ({ task: id }) },
   decision: { file: 'launch', at: (id, field) => ({ para: 'what', field }) },
 };
-const STATES = { task: { open: 'Open', done: 'Done' }, decision: { open: 'Not decided', moved: 'Moved', told: 'Customers told' } };
+/** How a task stands. A decision is said in the words of its page, so that they can be found there. */
+const STATES = { task: (doc) => (doc.state === 'done' ? 'Done' : 'Open'), decision: decisionWords };
 
 /** Everything that can be cited. */
 export const TYPES = Object.keys(PLACES);
@@ -22,7 +24,7 @@ export const TYPES = Object.keys(PLACES);
 export const whereIs = ({ type, id, field }) => ({ file: PLACES[type].file, at: PLACES[type].at(id, field) });
 
 /** @param {Doc} doc @param {string} field */
-export const valueOf = (doc, field) => (field === 'state' ? (STATES[doc.type][doc.state] ?? STATES[doc.type].open) : number(doc[field]));
+export const valueOf = (doc, field) => (field === 'state' ? STATES[doc.type](doc) : number(doc[field]));
 
 /** `place`: a decision has no name of its own, and is called what the file is called that it opens. @param {Doc} doc @param {string} field @param {boolean} [isBare] @param {string} [place] @returns {Cite} */
 export const cite = (doc, field, isBare = false, place = doc.title) => ({ type: doc.type, id: doc.id, field, place, said: valueOf(doc, field), isBare });

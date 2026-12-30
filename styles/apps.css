@@ -94,6 +94,7 @@
 @container (max-width: 967px) {
   .row { grid-template-columns: minmax(136px, 1fr) 76px 72px 232px 56px 78px; }
   .row > :nth-child(2), .row > :nth-child(7), .tot { display: none; }
+  .say::after { content: attr(data-more); font-size: 13px; color: var(--fg2); }
   .rest:not(:empty) { display: var(--rest, none); }
 }
 @container (max-width: 797px) {
@@ -108,6 +109,7 @@
 }
 /* what the page says of being saved needs the room. Share is in the File menu too, and who is here in the menu bar */
 @container (max-width: 560px) {
+  .sum .say { white-space: normal; line-height: 20px; text-wrap: balance; }
   .tb .seg, .document .tb:has(.sub:not(:empty)) .pp, .document .tb:has(.sub:not(:empty)) .bt { display: none; }
 }
 /* every number that can be cited is here at every width. The headings over them may reach out to the left, where there is room */
@@ -116,10 +118,11 @@
   .th.r { justify-self: end; }
   .rest:not(:empty) { display: block; }
 }
+/* two lines would not hold it (test/fits.test.js) */
+@container (max-width: 356px) { .say::after { content: none; } }
 /* narrower than a window can be made, but not than the scene on a phone (scenes.js) */
 @container (max-width: 419px) {
   .sum { padding: var(--sumt) 16px 0; }
-  .sum .say { white-space: normal; line-height: 20px; text-wrap: balance; }
   .row { margin: 0 4px; grid-template-columns: minmax(98px, 1fr) 46px 60px 70px; }
   .rows .row { --out: 4px; }
   .tr .code { display: none; }
@@ -156,8 +159,7 @@
 .col h1, .col h2, .col p { white-space: pre-wrap; } /* every space somebody writes is one */
 .col .theirs { color: var(--fg2); }
 /* where an answer led you. It takes no room, so no word moves */
-.col .cited { position: relative; border-radius: 2px; background: var(--on); box-shadow: 0 0 0 8px var(--on); }
-.col .cited::before { content: ""; position: absolute; inset: -8px auto -8px -10px; width: 2px; background: var(--fg2); pointer-events: none; }
+.col .cited { border-radius: 2px; background: var(--on); box-shadow: 0 0 0 8px var(--on); }
 .choice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; line-height: 18px; letter-spacing: -.003em; color: var(--fg2); user-select: none; -webkit-user-select: none; cursor: default; }
 .choice span { margin-right: 4px; }
 
@@ -238,7 +240,7 @@
 .head { display: flex; height: 40px; flex: none; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid var(--line); }
 .head [data-act] { flex: none; }
 .head .bt { display: none; align-items: center; gap: 4px; padding: 0 9px 0 6px; }
-.head [data-act="list"] svg, .strip .back svg { transform: scaleX(-1); }
+.head [data-act="list"] svg { transform: scaleX(-1); }
 .head b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* it follows the answer itself (talking.js), so the browser must not */
 /* words that go on under its edge fade out there, and don't look like the end of the answer. The last of them stands higher up */
@@ -249,14 +251,13 @@
 .said-here .you { align-self: flex-end; max-width: 84%; margin-bottom: 20px; padding: 7px 13px; border-radius: 14px; background: var(--on); }
 .said-here .barkbot { margin-bottom: 28px; }
 .said-here .barkbot p + p:not(:empty) { margin-top: 8px; }
-.cite { --ring-x: 1.04; --ring-y: 1.12; display: inline-block; max-width: 100%; padding: 0 6px; border-radius: 5px; background: var(--on); font-size: 13px; line-height: 20px; text-align: left; white-space: normal; vertical-align: baseline; }
+.cite { --ring-x: 1.04; --ring-y: 1.12; position: relative; display: inline-block; max-width: 100%; padding: 0 6px; border-radius: 5px; background: var(--on); font-size: 13px; line-height: 20px; text-align: left; white-space: normal; vertical-align: baseline; }
 .cite svg { display: inline-block; vertical-align: -1.5px; color: var(--fg3); }
 .cite .at, .cite .was { color: var(--fg2); }
-.cite .is { font-weight: 600; }
-/* the sentence has said the place: the eye is spared it, and whoever hears the page is not */
-.cite.bare { position: relative; }
-.cite.bare .at { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.cite.off .is { font-weight: 400; color: var(--fg2); }
+.cite .n { font-weight: 600; }
+/* what the sentence, the sign or the tab says already: the eye is spared it, and whoever hears the page is not */
+.cite .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.cite.off .is { color: var(--fg2); }
 /* it keeps the room of a scroll bar free, as the conversation does; the 4 px are for the ring round a button */
 .field { flex: none; margin-top: -4px; padding: 4px 32px 20px; overflow: hidden; scrollbar-gutter: stable; }
 .field > * { max-width: 580px; margin: 0 auto; }

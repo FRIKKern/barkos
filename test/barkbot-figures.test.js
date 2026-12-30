@@ -25,9 +25,8 @@ const isMarked = (one) => one.getAttribute('aria-current') === 'true';
 /** The marked one where a thing cited led to, and what it says. @param {any} b @param {{ type: string, id: string, field: string }} cite */
 function found(b, { type, id, field }) {
   if (type === 'market') return b.all(`${PANE} .tr [data-field]`).filter(isMarked).map((one) => [one.closest('.tr').dataset.market === id && one.dataset.field === field, said(one)]);
-  if (type === 'task') return b.all(`${PANE} .tk1`).filter(isMarked).map((one) => [one.dataset.task === id && one.classList.contains('on')]);
-  if (field === 'units') return b.all(`${PANE} .cited span`).filter(isMarked).map((one) => [true, said(one)]);
-  return b.all(`${PANE} .cited`).map((one) => [one.dataset.para === 'launch-what']);
+  if (type === 'task') return b.all(`${PANE} .tk1`).filter(isMarked).map((one) => [one.dataset.task === id && one.classList.contains('on'), said(one.querySelector('.tx'))]);
+  return b.all(`${PANE} .cited span`).filter(isMarked).map((one) => [true, said(one)]);
 }
 
 for (const [state, { decided, cited }] of Object.entries(STATES))
@@ -51,7 +50,7 @@ for (const [state, { decided, cited }] of Object.entries(STATES))
           const what = `${type} ${id} ${field}`;
           const marks = found(b, cite.dataset);
           assert.deepEqual(marks.map(([is]) => is), [true], what);
-          if (marks[0].length > 1) assert.equal(marks[0][1], said(cite.querySelector('.is')), what);
+          assert.equal(marks[0][1], said(cite.querySelector('.is')), `${what}: the same words are marked in both`);
           if (type === 'market') {
             const row = b.one(`${PANE} .tr[data-market="${id}"]`);
             const nth = [...row.children].findIndex((cell) => cell.dataset.field === field || cell.querySelector(`[data-field="${field}"]`)) + 1;
@@ -72,12 +71,12 @@ test('the number on the page is marked until you write, also when somebody else 
   const words = () => b.text(`${PANE} [data-para="launch-what"]`);
   b.click(state);
   const before = words();
-  assert.deepEqual([marked(), b.all(`${PANE} .cited`).length], [[], 1]);
+  assert.deepEqual([marked(), b.all(`${PANE} .cited`).length], [['Move 1,700 units'], 1]);
   b.click(units);
   b.click(units);
   assert.deepEqual([marked(), words()], [['1,700'], before]);
   b.click(state);
-  assert.deepEqual([marked(), words()], [[], before], 'one at a time');
+  assert.deepEqual([marked(), words()], [['Move 1,700 units'], before], 'one at a time');
   b.click(units);
   const nora = await sit({ place: b.place });
   const pen = new Pen(nora);
@@ -119,10 +118,30 @@ test('you write beside the marked number while somebody else writes there too, a
   assert.equal(words(), `Now: ${before}`);
 });
 
-test('the line beside the paragraph is thin, and stands clear of the words', () => {
-  const [line, shade] = ['.col .cited::before', '.col .cited'];
-  assert.deepEqual([says(line, 'width', 520), says(line, 'inset', 520), says(shade, 'position', 520)], ['2px', '-8px auto -8px -10px', 'relative']);
-  assert.equal(says(shade, 'box-shadow', 520), '0 0 0 8px var(--on)');
+test('what is decided while its words are marked is marked in its new words, in the answer and on the page', async () => {
+  const b = await sit({ address: '#desk' });
+  b.desk.windows.close('launch');
+  await b.rest();
+  const state = cites(b, 'decision').find(({ dataset }) => dataset.field === 'state');
+  b.click(state);
+  const one = (type, id) => b.desk.content.one(type, id);
+  b.desk.commit(move({ decision: one('decision', 'february'), task: one('task', 'decide') }, b.desk.time.moment()));
+  await b.rest();
+  assert.deepEqual(b.all(`${PANE} .cited [aria-current]`).map(said), ['We moved 1,700 units']);
+  assert.equal(said(state), 'Kelvin Two launch We moved 1,700 units was Move 1,700 units');
+});
+
+test('the words of the decision are found on the page also when somebody has deleted the market it is about', async () => {
+  const b = await sit({ address: '#desk' });
+  b.desk.windows.close('launch');
+  await b.rest();
+  b.store.said.delete('market GB'); // nothing on the desk deletes a market, but it can be gone from the store
+  b.store.heard();
+  await b.rest();
+  assert.equal(b.desk.content.one('market', 'GB'), undefined);
+  b.click(cites(b, 'decision').find(({ dataset }) => dataset.field === 'state'));
+  await b.rest();
+  assert.deepEqual(b.all(`${PANE} .cited [aria-current]`).map(said), ['Move 1,700 units']);
 });
 
 test('pressed twice, a number at the bottom is written in, though what stands under the table came in between', async () => {

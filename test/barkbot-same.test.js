@@ -31,7 +31,8 @@ test('a task has the same sign in the answer as in the list: a check when it is 
   const seen = [];
   for (const word of ['Open', 'Done', 'Open']) {
     await b.rest();
-    assert.equal(says(cited().querySelector('.is')), word);
+    assert.equal(says(cited().querySelector('.unseen')).split(' ')[0], word, 'whoever hears the page is told how it stands');
+    assert.equal(says(cited().querySelector('.is')), says(line().querySelector('.tx')), 'and the eye is shown its name');
     assert.equal(drawn(cited()), drawn(line()), `${word} is drawn as in the list`);
     seen.push(drawn(cited()));
     b.click(line());
@@ -67,7 +68,7 @@ test('what is cited is called what it is called where it opens, whatever it is',
     const { type, id } = one.dataset;
     b.click(one);
     await b.rest();
-    assert.equal(says(one.querySelector('.at')), says({ textContent: names[type](id) }), `${type} ${id}`);
+    assert.equal(says(one.querySelector(type === 'task' ? '.is' : '.at')), says({ textContent: names[type](id) }), `${type} ${id}`);
     seen.add(type);
   }
   assert.deepEqual([...seen], Object.keys(names));
@@ -118,6 +119,8 @@ test('the button that turns to the file has the sign of the file it turns to', a
     seen.add(drawn(button));
   }
   assert.equal(seen.size, 2);
+  const [back, list] = [`${PANE} [data-act="back"]`, `${WIN} .head [data-act="list"]`].map((one) => drawn(b.one(one)));
+  assert.ok(back !== list, 'one goes to the conversation and the other away from it, and on a phone they stand in the same place');
   const sign = button.querySelector('svg');
   b.desk.commit({ label: 'Rename', edits: [onTopOf(b.desk.content.one('page', 'launch'), { title: 'Kelvin Two, week by week' })] });
   await b.rest();

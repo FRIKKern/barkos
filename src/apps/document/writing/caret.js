@@ -138,4 +138,10 @@ export class Caret {
     if (line.bottom > bottom - EDGE) this.box.scrollTop += line.bottom - bottom + EDGE;
     else if (line.top < top + EDGE) this.box.scrollTop += line.top - top - EDGE;
   }
+
+  /** With as much of the page over it as under it, or from where it begins if there isn’t room for all of it. @param {HTMLElement} element */
+  inMiddle(element) {
+    const [page, words] = [this.box, element].map((one) => one.getBoundingClientRect());
+    this.box.scrollTop += words.top - page.top - Math.max(EDGE, (page.height - words.height) / 2);
+  }
 }

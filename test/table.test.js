@@ -11,6 +11,7 @@ test('fourteen markets, and one figure that says what is missing', async () => {
   const b = await open();
   assert.equal(b.all('.tr').length, 14);
   assert.equal(b.text('.sum'), '2,108units missing in two markets2,206 wait for customs · 45,646 of 49,960 orders covered · 91%');
+  assert.equal(b.one('.say').dataset.more, ', one more at customs', 'two are short and three are not ready');
   assert.equal(b.all('.tr.hot').map((one) => one.dataset.market).join(), 'GB,IT,CH');
   assert.equal(b.all('.tr .gap').length, 3, 'a gap only where something is missing');
   assert.equal(row(b, 'CH').querySelector('.gap').style.transform, 'scaleX(1)');
