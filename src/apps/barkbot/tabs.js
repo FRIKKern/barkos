@@ -19,9 +19,9 @@ import { tabAt, tabHtml, takeHands } from './strip.js';
 const ROOM = { under: 960, to: 1120 }; // px. In a narrower window only one of the two has room (apps.css), and then it wants this much
 
 export class Tabs {
-  /** @param {any} host @param {HTMLElement} root @param {() => void} leave gives the keys to the conversation */
-  constructor(host, root, leave) {
-    Object.assign(this, { host, root, leave });
+  /** @param {any} host @param {HTMLElement} root @param {() => void} leave gives the keys to the conversation @param {() => void} marks what led here */
+  constructor(host, root, leave, marks) {
+    Object.assign(this, { host, root, leave, marks });
     const { like } = host;
     /** @type {Shelf} */
     this.shelf = like ? likeThen(like) : host.lasting('barkbot tabs', () => new Shelf());
@@ -141,7 +141,7 @@ export class Tabs {
   putAway() {
     const { seen } = this;
     if (!seen) return;
-    this.work?.save?.();
+    this.quietly(() => this.work?.save?.());
     this.remember();
     this.seen = null;
     this.panel.replaceChildren();
@@ -366,18 +366,19 @@ export class Tabs {
   /**
    * An answer is whole, and the first thing it cites is shown, in the conversation it was given in. It takes no keys. The file
    * you are in stays, and so does one with a number half written. Where only one has room, you go on seeing the conversation.
-   * @param {string} id @param {{ file: string, at: any }} place
-   */
-  show(id, { file, at }) {
+   * @param {string} id @param {{ file: string, at: any }} place @param {string} key what led there */
+  show(id, { file, at }, key) {
     const { view } = this.shelf;
-    if (this.isClosed && view !== this) return view.show(id, { file, at }); // the window has been opened again since
+    if (this.isClosed && view !== this) return view.show(id, { file, at }, key); // the window has been opened again since
     if (!this.shelf.side(id).follows || this.hasWindow(file) || this.shelf.tabs(id).some((tab) => tab.file === file && !tab.isPreview)) return;
-    if (id !== this.id || this.isClosed) return void (this.shelf.open(id, file, true).at = at);
-    if (this.isInside || this.panel.contains(this.host.document.activeElement) || this.panel.querySelector('input')) return;
+    const isHere = id === this.id && !this.isClosed;
+    if (isHere && (this.isInside || this.panel.contains(this.host.document.activeElement) || this.panel.querySelector('input'))) return;
+    this.shelf.side(id).cited = key;
+    if (!isHere) return void (this.shelf.open(id, file, true).at = at);
+    this.marks();
     this.quietly(() => {
       this.put(file, true);
-      this.seen.at = at;
-      this.waits = true;
+      [this.seen.at, this.waits] = [at, true];
       this.arrive();
     });
   }

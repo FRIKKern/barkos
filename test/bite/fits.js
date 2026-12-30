@@ -59,6 +59,13 @@ export const fits = (plant) => [
     ['a turn forgets where green should take the window', 'if (turn && !window.before) {', 'if (turn) { window.before = null;'],
   ]),
   ...plant('fits', 'styles/apps.css', [['in the narrowest window the summary is cut off', '  .sum .say { white-space: normal; line-height: 20px; text-wrap: balance; }\n', '']]),
+  ...plant('fits', 'styles/apps.css', [
+    ['in a narrow table the orders are gone', '  .th.r { justify-self: end; }\n', '  .th.r { justify-self: end; }\n  .row > :nth-child(3) { display: none; }\n'],
+    ['in a narrow table the code leaves no room for the name', '  .tr .code { display: none; }\n', ''],
+    ['on the smallest phone the status is cut off', 'minmax(98px, 1fr) 46px 64px 24px', 'minmax(98px, 1fr) 46px 60px 70px'],
+    ['on the smallest phone what is ready has no sign', '  .tr .st.ready u { width: 4px;', '  .tr .st.late u { width: 4px;'],
+    ['the frame of somebody who is there lies on the orders', 'minmax(98px, 1fr) 46px 60px 70px', 'minmax(98px, 1fr) 46px 52px 70px'],
+  ]),
   ...plant('fits', 'styles/base.css', [
     ['a sign-in field asks the phone to zoom', '.pair input, .cell input, .page { font-size: 16px;', '.pair input, .cell input, .page { font-size: 13px;'],
     ['a pull can reload the desk', ' overscroll-behavior-y: none;', ''],
@@ -118,7 +125,7 @@ export const fits = (plant) => [
   ]),
   ...plant('fits', 'styles/apps.css', [
     ['on a laptop the last column of the table is cut off', '@container (max-width: 721px)', '@container (max-width: 680px)'],
-    ['on a phone the status is cut off by the edge of the table', '  .row { --cg: 12px; margin: 0 4px; }\n', ''],
+    ['on a phone the status is cut off by the edge of the table', '  .row { margin: 0 4px; grid-template-columns: minmax(98px, 1fr) 46px 60px 70px; }\n', ''],
     ['on a phone the columns on the page stand in each other’s places', '  .cap, .lr { grid-template-columns: 1fr 44px 68px; column-gap: 8px; padding: 0 8px; }\n', ''],
     ['a column is hidden, and the others stand in each other’s places', '  .row > :nth-child(6) { display: none; }\n', ''],
     ['the table on the page reaches out over its edge', '@container (max-width: 663px)', '@container (max-width: 620px)'],

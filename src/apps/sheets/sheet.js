@@ -1,4 +1,4 @@
-import { all, carrying, focus, onBar, onPress, say } from '../../desk/dom.js';
+import { all, carrying, focus, onBar, onPress, point, say } from '../../desk/dom.js';
 import { isWriting } from '../../desk/editing.js';
 import { draw, fill, html } from '../../html.js';
 import { keys } from '../../keyboard.js';
@@ -7,6 +7,8 @@ import { number } from '../../launch/words.js';
 import { onTopOf, sameContent } from '../../store/edits.js';
 import { followStock, turning, wordsOf } from '../shared/stock.js';
 import { emptyHtml, FIRST, headHtml, inOrder, rowHtml, sortBy, summary, summaryHtml, visitorHtml } from './table.js';
+
+const AIR = 6; // px under a row that is seen whole
 
 /** Those that belong here, each where it stands already, and new ones where they belong. @param {string[]} ids @param {string[]} right */
 function standing(ids, right) {
@@ -33,7 +35,9 @@ export class Sheet {
     this.chosen = 'GB';
     this.only = 'all';
     this.sort = FIRST;
-    if (host.like) ({ sort: this.sort, only: this.only, chosen: this.chosen } = host.like); // the past has the order you have now
+    /** The number an answer led you to, until you choose another market. @type {{ id: string, field: string } | null} */
+    this.cited = null;
+    if (host.like) ({ sort: this.sort, only: this.only, chosen: this.chosen, cited: this.cited } = host.like); // the past has the order you have now
     /** The markets that are shown, in their order. They stand still until somebody asks for another order. @type {string[]} */
     this.ids = [];
     /** They were picked while a number was on its way, and it may change which they are, or their order. */
@@ -65,7 +69,11 @@ export class Sheet {
     });
     this.elsewhere = (event) => !onBar(event) && !event.target.closest('.cell input') && !host.keepsField(event) && this.finish(true);
     host.watch({ type: 'market' }, (seen) => this.see(seen));
-    this.deaf = host.here.listen(() => this.showVisitors());
+    const deaf = host.here.listen(() => this.showVisitors());
+    const { ResizeObserver } = host.like ? {} : host.writing.window;
+    const watcher = ResizeObserver && new ResizeObserver(() => this.fit());
+    watcher?.observe(this.rows);
+    this.stop = () => (deaf(), watcher?.disconnect());
   }
 
   // ---------- drawing ----------
@@ -130,6 +138,7 @@ export class Sheet {
     const shown = this.ids.map((id) => this.markets.find((market) => market.id === id)).filter(Boolean);
     const half = this.field();
     fill(this.rows, shown.length ? html`${shown.map(row)}` : emptyHtml(this.markets));
+    this.point();
     const field = this.field();
     if (!half || !field) return;
     field.value = half.value; // somebody else has changed the table, and what is half written stays as it is
@@ -171,6 +180,7 @@ export class Sheet {
   choose(id, stepped = false) {
     const to = this.row(id);
     this.chosen = id;
+    if (this.cited?.id !== id) this.point(null);
     this.host.at(id);
     this.rows.classList.toggle('quiet', !stepped);
     for (const row of all(this.rows, '.tr')) {
@@ -180,6 +190,27 @@ export class Sheet {
     }
     focus(this.rows);
     to?.scrollIntoView({ block: 'nearest' });
+  }
+
+  /** @param {{ id: string, field: string } | null} [cited] */
+  point(cited = this.cited) {
+    this.cited = cited;
+    for (const row of all(this.rows, '.tr')) for (const one of all(row, '[data-field]')) point(one, row.dataset.market === cited?.id && one.dataset.field === cited.field);
+  }
+
+  /**
+   * The row an answer led you to is seen whole, also when the window has been made lower. Whoever has rolled away from it is left
+   * in peace. @param {number} [was] px, how high the rows were when it was seen
+   */
+  fit(was = this.high) {
+    const { rows } = this;
+    const { clientHeight: high, scrollTop } = rows;
+    if (!high) return; // nobody sees them
+    this.high = high;
+    const row = this.cited && this.row(this.cited.id);
+    if (!row) return;
+    const [top, end] = [row.offsetTop - scrollTop, row.offsetTop + row.offsetHeight - scrollTop];
+    if (top >= 0 && end <= was && end + AIR > high) rows.scrollTop += end + AIR - high;
   }
 
   /** By the numbers that can be seen. The past has each row where it stands now. */
@@ -237,11 +268,14 @@ export class Sheet {
     this.arrange('filter');
   }
 
-  /** Every market in sight, and this one chosen. @param {string} id */
-  goTo(id) {
+  /** Every market in sight, and this one chosen. @param {string} id @param {string} [field] the number an answer led to */
+  goTo(id, field) {
     this.finish(true);
     if (this.only !== 'all') this.show('all');
     this.choose(id);
+    if (!field) return;
+    this.point({ id, field });
+    this.fit(Infinity);
   }
 
   click(event) {

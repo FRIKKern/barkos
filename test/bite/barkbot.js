@@ -3,7 +3,7 @@
 /** @param {(tests: string, file: string, list: [string, string, string][]) => import('./faults.js').Fault[]} plant */
 export const barkbot = (plant) => [
   ...plant('barkbot', 'talk/cite.js', [
-    ['what is cited opens the table, and not the market in it', 'at: (id) => ({ row: id })', 'at: () => ({})'],
+    ['what is cited opens the table, and not the market in it', 'at: (id, field) => ({ row: id, field })', 'at: () => ({})'],
     ['what is cited opens the list, and not the task in it', 'at: (id) => ({ task: id })', "at: () => ({ task: '' })"],
   ]),
   ...plant('barkbot', 'apps/document/page.js', [
@@ -98,10 +98,10 @@ export const barkbot = (plant) => [
     ['a tab that is closed goes on following', 'work?.unmount?.();', ''],
     ['nobody stops asking whether the file has a window', 'spot.stop?.();', ''],
     ['the keys go along when the chat shows something', 'this.panel.inert = true;', ''],
-    ['Follow chat takes a number half written away', " || this.panel.querySelector('input')) return;", ') return;'],
-    ['Follow chat takes the file you have left for ⌘K away', 'if (this.isInside || this.panel', 'if (this.panel'],
+    ['Follow chat takes a number half written away', " || this.panel.querySelector('input'))) return;", ')) return;'],
+    ['Follow chat takes the file you have left for ⌘K away', '(this.isInside || this.panel', '(this.panel'],
     ['letters go to a file the conversation is in front of', '(this.isIn && this.isSeen)', 'this.isIn'],
-    ['an answer shows its file in the conversation you have turned to', 'if (id !== this.id || this.isClosed) return', 'if (this.isClosed) return'],
+    ['an answer shows its file in the conversation you have turned to', 'const isHere = id === this.id && !this.isClosed;', 'const isHere = !this.isClosed;'],
     ['closing what the chat showed doesn’t stop it', 'if (tab.isPreview) this.side.follows = false;', ''],
     ['the window never gets its size back', 'this.host.narrow();', '{}'],
     ['the keys are lost when a tab is closed', 'if (this.front) focus(this.button(this.front));\n    else this.leave();', ''],
@@ -176,5 +176,28 @@ export const barkbot = (plant) => [
     ['the buttons over the conversation are too small for a finger', '.head .bt, .strip .back { min-width: 44px; height: 44px;', '.strip .back { min-width: 44px; height: 44px;'],
     ['Follow chat is too small for a finger', '  .head .follow { height: 44px; }\n', ''],
     ['in a low window a finger has a line less to read', '.field { padding-bottom: 8px; }', '.field { padding-bottom: 16px; }'],
+  ]),
+  ...plant('barkbot-marks', 'talk/cite.js', [['the number you pressed is not marked where it stands', '({ row: id, field })', '({ row: id })']]),
+  ...plant('barkbot-marks', 'apps/sheets/sheet.js', [
+    ['the mark on a number is gone when the rows are drawn again', '    this.point();\n', ''],
+    ['the mark on a number stays when you go to another market', '    if (this.cited?.id !== id) this.point(null);\n', ''],
+    ['every number in the row is marked', ' && one.dataset.field === cited.field', ''],
+    ['looking back, the number you pressed is not marked', ', cited: this.cited }', ' }'],
+  ]),
+  ...plant('barkbot-marks', 'apps/barkbot/cites.js', [['the same figure is marked in every answer', 'this.keyOf(element) === key', "key && this.keyOf(element).split('/')[1] === key.split('/')[1]"]]),
+  ...plant('barkbot-marks', 'apps/barkbot/talking.js', [
+    ['the mark in the answer is gone when you have been in another conversation', '    this.tabs.marks();\n    this.keepUp();', '    this.keepUp();'],
+    ['what you press is not marked in the answer', '    this.tabs.side.cited = key;\n    this.tabs.marks();\n', ''],
+  ]),
+  ...plant('barkbot-marks', 'apps/barkbot/tabs.js', [
+    ['what Follow chat shows is not marked in the answer', '    this.marks();\n    this.quietly', '    this.quietly'],
+    ['what Follow chat shows in a conversation you have left is not marked', '    this.shelf.side(id).cited = key;\n    if (!isHere)', '    if (isHere) this.side.cited = key;\n    if (!isHere)'],
+  ]),
+  ...plant('barkbot-keys', 'apps/barkbot/tabs.js', [['the keys go to nobody when you leave a number half written for another tab', 'this.quietly(() => this.work?.save?.());', 'this.work?.save?.();']]),
+  ...plant('barkbot-keys', 'apps/sheets/sheet.js', [
+    ['a lower window cuts the row an answer led you to', '    watcher?.observe(this.rows);\n', ''],
+    ['the row an answer led you to stands behind the edge', '    this.fit(Infinity);\n', ''],
+    ['the table rolls back to the row you have rolled away from', 'top >= 0 && end <= was && ', ''],
+    ['a table that is closed goes on asking how high it is', ', watcher?.disconnect()', ''],
   ]),
 ];

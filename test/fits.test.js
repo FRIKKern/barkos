@@ -12,6 +12,7 @@ import { open } from './stand-in/browser.js';
 
 const LEAST = 420; // px, the narrowest a window can be made: see windows.js
 const PHONE = 343; // px, and the narrowest one is opened, on a phone: see scenes.js
+const TAB = 304; // px, and the narrowest a table is seen in: beside a conversation on the smallest phone
 
 const css = readStyles();
 
@@ -20,15 +21,29 @@ test('the table shows whole columns at every width its window can have', async (
   const row = b.win('markets').querySelector('.tr');
   assert.equal(row.children.length, 8);
   const steps = new Set();
-  for (let wide = PHONE; wide <= 1920; wide++) {
+  for (let wide = TAB; wide <= 1920; wide++) {
     const { needs, columns, shown } = columnsOf('.row', row.children.length, wide);
     const [, margin] = numbers(says('.row', 'margin', wide));
     assert.ok(needs + 2 * margin <= wide, `at ${wide} px the columns need ${needs + 2 * margin}`);
     assert.equal(shown.length, columns, `at ${wide} px ${shown.length} things stand in ${columns} columns`);
-    for (const always of [1, 4, 8]) assert.ok(shown.includes(always), `at ${wide} px the market, its stock or its status is gone`);
+    for (const always of [1, 3, 4, 8]) assert.ok(shown.includes(always), `at ${wide} px the market, a number that can be cited or its status is gone`);
     steps.add(columns);
   }
-  assert.deepEqual([...steps], [3, 4, 5, 6, 8]);
+  assert.deepEqual([...steps], [4, 5, 6, 8]);
+});
+
+test('in the narrowest tables the longest name, the frame of somebody who is there and how it stands each have their room', () => {
+  const [NAME, CODE, WORD] = [98, 32, 70]; // px, as Chrome drew “United Kingdom”, and “Customs” with its dot
+  for (let wide = TAB; wide <= 560; wide++) {
+    const widths = says('.row', 'grid-template-columns', wide).match(/minmax\([^)]*\)|\S+/g).map((one) => numbers(one)[0]);
+    const [[first], [stock, status]] = [widths, widths.slice(-2)];
+    assert.ok(first >= NAME + (says('.tr .code', 'display', wide) === 'none' ? 0 : CODE), `at ${wide} px the name has ${first}`);
+    const [frame, out] = [numbers(says('.who', 'width', wide))[0], numbers(says('.who', 'right', wide))[0]];
+    assert.ok(frame - out + 4 <= stock + numbers(says('.row', '--cg', wide))[0], `at ${wide} px the frame lies on the orders`);
+    const isSign = says('.tr .st', 'font-size', wide) === '0';
+    assert.equal(isSign, status < WORD, `at ${wide} px how it stands has ${status}`);
+    if (isSign) assert.ok(says('.tr .st.ready u', 'border', wide), 'what is ready has a sign too, and not only what is not');
+  }
 });
 
 test('so does the table on the page', async () => {

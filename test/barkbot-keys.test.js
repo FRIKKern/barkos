@@ -338,3 +338,54 @@ test('⌘W closes the tab you are in when nobody has the keys, and the window wh
   b.settle();
   assert.equal(b.has(WIN), false);
 });
+
+test('from a number half written you can go to another tab with the keys, and they are still there', async () => {
+  const b = await places();
+  b.desk.windows.get('barkbot').work.tabs.open('launch', undefined, { isPreview: false });
+  b.click(stock(b));
+  b.double(`${PANE} .tr[data-market="GB"] [data-stock]`);
+  b.write(`${PANE} .cell input`, '7000');
+  const button = (file) => b.one(`${PANE} .tab[data-tab="${file}"]`).firstElementChild;
+  button('markets').focus(); // Shift + Tab
+  b.key('ArrowLeft');
+  assert.ok(b.document.activeElement === button('launch'));
+  b.key('Enter');
+  assert.deepEqual([front(b), b.desk.content.one('market', 'GB').stock], ['launch', 7000]);
+  assert.ok(b.document.activeElement === button('launch'), 'and the next arrow goes on from there');
+});
+
+test('the row an answer led you to is seen whole, also when the window is made lower, and whoever has rolled away is left in peace', async () => {
+  const { b, isLaid } = await measured();
+  const table = (high) => {
+    const rows = b.one(`${PANE} .rows`);
+    Object.defineProperty(rows, 'clientHeight', { configurable: true, get: () => high });
+    return rows;
+  };
+  lead(b, 'market', 'GB');
+  const row = b.one(`${PANE} .tr[data-market="GB"]`);
+  const end = () => row.offsetTop + row.offsetHeight - table(high).scrollTop;
+  let high = 400;
+  table(high);
+  isLaid();
+  assert.equal(table(high).scrollTop, 0, 'nothing moves while there is room');
+  high = row.offsetTop + row.offsetHeight - 10;
+  table(high);
+  isLaid();
+  assert.ok(end() < high && row.offsetTop >= table(high).scrollTop, `it ends at ${end()} of ${high}`);
+  table(0); // in the Dock
+  isLaid();
+  high = 400;
+  table(high).scrollTop = row.offsetTop + row.offsetHeight + 40;
+  isLaid();
+  const away = b.one(`${PANE} .rows`).scrollTop;
+  table((high = 60));
+  isLaid();
+  assert.equal(b.one(`${PANE} .rows`).scrollTop, away);
+  table(high).scrollTop = 0;
+  assert.ok(end() > high);
+  table((high = 50));
+  isLaid();
+  assert.equal(table(high).scrollTop, 0, 'whichever way');
+  b.click(stock(b));
+  assert.ok(end() <= high, 'pressed again, it is whole at once');
+});

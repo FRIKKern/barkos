@@ -335,7 +335,7 @@ export const faults = [
     ['she signs out, and the others go on seeing her', 'await within(GOODBYE, store.goodbye());', ''],
   ]),
   ...plant('faces', 'desk/desk.js', [['a window that lies behind says where you are', 'if (this.windows.front() === window) this.here.turnTo', 'this.here.turnTo']]),
-  ...plant('windows', 'apps/sheets/index.js', [['a table that is closed goes on listening', '        sheet.deaf();\n', '']]),
+  ...plant('windows', 'apps/sheets/index.js', [['a table that is closed goes on listening', '        sheet.stop();\n', '']]),
   ...plant('faces', 'apps/document/page.js', [['two people who aren’t here have their cursors on the page', 'const isScenery = !this.host.here.areOthers;', 'const isScenery = true;']]),
 
   ...plant('cursors', 'apps/document/writing/cursors.js', [

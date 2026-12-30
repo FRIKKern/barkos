@@ -10,8 +10,8 @@
  * @property {any} [at] what is to be shown in it the next time it is seen
  * @property {number[]} [scrolled] how far down each part of it was
  *
- * @typedef {{ tabs: Tab[], front: string | null, follows: boolean, isReading: boolean }} Side what one conversation has beside it.
- *   `isReading`: where there is room for only one of the two, it is the file you see
+ * @typedef {{ tabs: Tab[], front: string | null, follows: boolean, isReading: boolean, cited?: string }} Side what one conversation has beside it.
+ *   `isReading`: where there is room for only one of the two, it is the file you see. `cited`: which figure in the conversation led there (cites.js)
  */
 
 export class Shelf {

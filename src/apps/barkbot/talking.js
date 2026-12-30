@@ -37,8 +37,8 @@ export class Talking {
     const part = (name) => /** @type {HTMLElement} */ (host.element.querySelector(name));
     [this.root, this.list, this.title, this.log, this.words, this.offers, this.sends] = ['.bot', '.talks', '.head b', '.log', '.said-here', '.offers', '.send'].map(part);
     this.asks = /** @type {HTMLTextAreaElement | null} */ (part('textarea'));
-    this.cites = new Cites(host, this.words, () => this.keepUp(), (file, at) => this.lead(file, at));
-    this.tabs = new Tabs(host, this.root, () => this.comeBack());
+    this.cites = new Cites(host, this.words, () => this.keepUp(), (file, at, key) => this.lead(file, at, key));
+    this.tabs = new Tabs(host, this.root, () => this.comeBack(), () => this.cites.mark(this.tabs.side.cited));
     if (like) this.tabs.turnTo(like.id);
     if (like) return this.see(this.all.find(({ id }) => id === like.id));
     this.listen();
@@ -78,6 +78,7 @@ export class Talking {
     this.title.textContent = conversation.title;
     this.drawList();
     for (const message of conversation.messages) this.put(message);
+    this.tabs.marks();
     this.keepUp();
   }
 
@@ -198,14 +199,16 @@ export class Talking {
       isWhole = true;
       stop?.();
       const cited = now.parts.find((part) => typeof part !== 'string');
-      if (cited) this.tabs.show(id, whereIs(/** @type {any} */ (cited)));
+      if (cited) this.tabs.show(id, whereIs(/** @type {any} */ (cited)), `${answer}/0`);
     });
     if (isWhole) stop();
   }
 
-  /** What an answer rests on, beside it. From the keyboard you go on from where you are, as long as that can be seen. @param {string} file @param {any} at */
-  lead(file, at) {
+  /** What an answer rests on, beside it. From the keyboard you go on from where you are, as long as that can be seen. @param {string} file @param {any} at @param {string} key */
+  lead(file, at, key) {
     const { byFinger } = this.host.press;
+    this.tabs.side.cited = key;
+    this.tabs.marks();
     const isHere = this.tabs.open(file, at, { isQuiet: this.isByKeys || byFinger });
     if (isHere && this.isByKeys && !this.log.offsetWidth) this.tabs.focus();
   }

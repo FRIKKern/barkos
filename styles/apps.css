@@ -72,6 +72,8 @@
 .tr.hot .n.q { color: var(--fg2); }
 .tr.hot .sp i.z { background: var(--fg); }
 .tr:first-child .m { top: -6px; }
+/* the number you pressed in an answer, there and where it stands: a line under it, for a shade alone is too faint to find */
+.cite[aria-current] .is, .tr [aria-current] { color: var(--fg); text-decoration: underline 2px; text-underline-offset: 3px; text-decoration-skip-ink: none; }
 .cell { position: relative; align-self: stretch; display: flex; align-items: center; justify-content: flex-end; }
 .who { position: absolute; right: -8px; top: calc(50% - var(--ch) / 2); width: 72px; height: var(--ch); border-radius: 5px; box-shadow: inset 0 0 0 1.5px var(--c); pointer-events: none; }
 .who b { position: absolute; left: 0; top: 0; width: 20px; height: var(--ch); border-radius: 5px 0 0 5px; background: var(--c); color: var(--ink); font-size: 12px; line-height: var(--ch); font-weight: 600; text-align: center; letter-spacing: 0; }
@@ -96,16 +98,26 @@
 @container (max-width: 560px) {
   .tb .seg, .document .tb:has(.sub:not(:empty)) .pp, .document .tb:has(.sub:not(:empty)) .bt { display: none; }
 }
+/* every number that can be cited is here at every width. The headings over them may reach out to the left, where there is room */
 @container (max-width: 469px) {
-  .row { grid-template-columns: minmax(136px, 1fr) 72px 78px; }
-  .row > :nth-child(3) { display: none; }
+  .row { --cg: 12px; grid-template-columns: minmax(136px, 1fr) 48px 72px 78px; }
+  .th.r { justify-self: end; }
 }
 /* narrower than a window can be made, but not than the scene on a phone (scenes.js) */
 @container (max-width: 419px) {
   .sum { padding: var(--sumt) 16px 0; }
   .sum .say { white-space: normal; line-height: 20px; text-wrap: balance; }
-  .row { --cg: 12px; margin: 0 4px; }
+  .row { margin: 0 4px; grid-template-columns: minmax(98px, 1fr) 46px 60px 70px; }
   .rows .row { --out: 4px; }
+  .tr .code { display: none; }
+}
+/* the smallest phone, and the smallest window. The word has no room, and its sign says it: a tick, a full dot or an open one */
+@container (max-width: 341px) {
+  .row { grid-template-columns: minmax(98px, 1fr) 46px 64px 24px; }
+  .th:last-child { padding-left: 0; }
+  .th:last-child svg { display: none; }
+  .tr .st { justify-content: center; gap: 0; font-size: 0; }
+  .tr .st.ready u { width: 4px; height: 8px; margin-top: -3px; border: solid var(--fg3); border-width: 0 1.5px 1.5px 0; border-radius: 0; transform: rotate(45deg); }
 }
 
 /* ---------- Agility: a page ---------- */

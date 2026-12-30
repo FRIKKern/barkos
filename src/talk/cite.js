@@ -9,7 +9,7 @@ import { number } from '../launch/words.js';
 
 /** `file` and `at` are what the desk opens. A decision has no name of its own, and is written in a paragraph of the launch. */
 const PLACES = {
-  market: { file: 'markets', at: (id) => ({ row: id }), name: ({ title }) => title },
+  market: { file: 'markets', at: (id, field) => ({ row: id, field }), name: ({ title }) => title },
   task: { file: 'tasks', at: (id) => ({ task: id }), name: ({ title }) => title },
   decision: { file: 'launch', at: () => ({ para: 'what' }), name: () => 'February batch' },
 };
@@ -18,8 +18,8 @@ const STATES = { open: 'Open', done: 'Done', moved: 'Moved', told: 'Customers to
 /** Everything that can be cited. */
 export const TYPES = Object.keys(PLACES);
 
-/** @param {{ type: string, id: string }} cite */
-export const whereIs = ({ type, id }) => ({ file: PLACES[type].file, at: PLACES[type].at(id) });
+/** @param {{ type: string, id: string, field?: string }} cite */
+export const whereIs = ({ type, id, field }) => ({ file: PLACES[type].file, at: PLACES[type].at(id, field) });
 
 /** @param {Doc} doc @param {string} field */
 export const valueOf = (doc, field) => (field === 'state' ? (STATES[doc.state] ?? 'Open') : number(doc[field]));

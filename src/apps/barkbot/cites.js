@@ -1,4 +1,4 @@
-import { all, become, say } from '../../desk/dom.js';
+import { all, become, point, say } from '../../desk/dom.js';
 import { draw, html, icon } from '../../html.js';
 import { TYPES, valueOf, whereIs } from '../../talk/cite.js';
 
@@ -13,7 +13,7 @@ import { TYPES, valueOf, whereIs } from '../../talk/cite.js';
 const wordsOf = (element) => [element.className, ...all(element, 'span:not(.n)').map((one) => one.textContent)].join('|');
 
 export class Cites {
-  /** @param {any} host @param {HTMLElement} box where the answers are @param {() => void} moved they may have got another length @param {(file: string, at: any) => void} show */
+  /** @param {any} host @param {HTMLElement} box where the answers are @param {() => void} moved they may have got another length @param {(file: string, at: any, key: string) => void} show `key`: which of them was pressed */
   constructor(host, box, moved, show) {
     Object.assign(this, { host, box, moved, show });
     /** @type {Map<string, import('../../store/pace.js').Seen>} */
@@ -61,9 +61,21 @@ export class Cites {
     );
   }
 
+  /** Which one in which answer. The same figure can stand in many. @param {HTMLElement} element */
+  keyOf(element) {
+    const message = /** @type {HTMLElement} */ (element.closest('[data-message]'));
+    return `${message.dataset.message}/${all(message, '.cite').indexOf(element)}`;
+  }
+
+  /** The one that led to what stands beside it. @param {string | undefined} key */
+  mark(key) {
+    for (const element of all(this.box, '.cite')) point(element, this.keyOf(element) === key);
+  }
+
   /** @param {HTMLElement} element */
-  open({ dataset: { type, id } }) {
-    const { file, at } = whereIs({ type, id });
-    this.show(file, at);
+  open(element) {
+    const { type, id, field } = element.dataset;
+    const { file, at } = whereIs({ type, id, field });
+    this.show(file, at, this.keyOf(element));
   }
 }

@@ -60,9 +60,9 @@ export function rowHtml(market, { chosen, editing, owner, here }) {
   const hot = standing(market) !== 'ready' && ' hot';
   const stock = editing
     ? html`<input inputmode="numeric" value="${market.stock}" aria-label="In stock, ${market.title}">`
-    : html`<span data-stock-now>${number(market.stock)}</span>`;
+    : html`<span data-stock-now data-field="stock">${number(market.stock)}</span>`;
   return html`<div class="row tr${hot}${chosen && ' on'}" role="row" data-market="${market.id}"${chosen && html` aria-selected="true"`}>
-    <span class="co"><span class="code">${market.id}</span>${market.title}</span>${fortnight(market, 16)}<span class="n r">${number(market.orders)}</span>
+    <span class="co"><span class="code">${market.id}</span>${market.title}</span>${fortnight(market, 16)}<span class="n r" data-field="orders">${number(market.orders)}</span>
     <span class="n r cell" data-stock>${visitorHtml(here)}${stock}</span>${cover(market, LINE)}
     <span class="n q">Week ${market.week}</span><span class="q">${owner}</span>${status(market)}</div>`;
 }
