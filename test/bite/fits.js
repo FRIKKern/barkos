@@ -58,7 +58,8 @@ export const fits = (plant) => [
     ['green forgets the place a window had before the turn', '(window.turned ?? window.frame.place)', 'window.frame.place'],
     ['a turn forgets where green should take the window', 'if (turn && !window.before) {', 'if (turn) { window.before = null;'],
   ]),
-  ...plant('fits', 'styles/apps.css', [['in the narrowest window the summary is cut off', '  .sum .say { white-space: normal; line-height: 20px; text-wrap: balance; }\n', '']]),
+  ...plant('fits', 'styles/apps.css', [['in the narrowest window the summary is cut off', '  .sum .say { white-space: normal; line-height: 20px; text-wrap: balance; }\n', ''], ['in the narrowest window the summary runs to a third line', '{ .say::after { content: none; } }', '{}'], ['where the totals have no room, nothing says that more is at customs', 'content: attr(data-more); ', '']]),
+  ...plant('table', 'apps/sheets/table.js', [['the markets that wait for customs are left out of the count', ' more at customs`', '`']]),
   ...plant('fits', 'styles/apps.css', [
     ['in a narrow table the orders are gone', '  .th.r { justify-self: end; }\n', '  .th.r { justify-self: end; }\n  .row > :nth-child(3) { display: none; }\n'],
     ['in a narrow table the code leaves no room for the name', '  .tr .code { display: none; }\n', ''],

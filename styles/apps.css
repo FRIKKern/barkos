@@ -94,6 +94,7 @@
 @container (max-width: 967px) {
   .row { grid-template-columns: minmax(136px, 1fr) 76px 72px 232px 56px 78px; }
   .row > :nth-child(2), .row > :nth-child(7), .tot { display: none; }
+  .say::after { content: attr(data-more); font-size: 13px; color: var(--fg2); }
   .rest:not(:empty) { display: var(--rest, none); }
 }
 @container (max-width: 797px) {
@@ -108,6 +109,7 @@
 }
 /* what the page says of being saved needs the room. Share is in the File menu too, and who is here in the menu bar */
 @container (max-width: 560px) {
+  .sum .say { white-space: normal; line-height: 20px; text-wrap: balance; }
   .tb .seg, .document .tb:has(.sub:not(:empty)) .pp, .document .tb:has(.sub:not(:empty)) .bt { display: none; }
 }
 /* every number that can be cited is here at every width. The headings over them may reach out to the left, where there is room */
@@ -116,10 +118,11 @@
   .th.r { justify-self: end; }
   .rest:not(:empty) { display: block; }
 }
+/* two lines would not hold it (test/fits.test.js) */
+@container (max-width: 356px) { .say::after { content: none; } }
 /* narrower than a window can be made, but not than the scene on a phone (scenes.js) */
 @container (max-width: 419px) {
   .sum { padding: var(--sumt) 16px 0; }
-  .sum .say { white-space: normal; line-height: 20px; text-wrap: balance; }
   .row { margin: 0 4px; grid-template-columns: minmax(98px, 1fr) 46px 60px 70px; }
   .rows .row { --out: 4px; }
   .tr .code { display: none; }
@@ -237,7 +240,7 @@
 .head { display: flex; height: 40px; flex: none; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid var(--line); }
 .head [data-act] { flex: none; }
 .head .bt { display: none; align-items: center; gap: 4px; padding: 0 9px 0 6px; }
-.head [data-act="list"] svg, .strip .back svg { transform: scaleX(-1); }
+.head [data-act="list"] svg { transform: scaleX(-1); }
 .head b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* it follows the answer itself (talking.js), so the browser must not */
 /* words that go on under its edge fade out there, and don't look like the end of the answer. The last of them stands higher up */

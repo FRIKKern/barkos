@@ -119,6 +119,8 @@ test('the button that turns to the file has the sign of the file it turns to', a
     seen.add(drawn(button));
   }
   assert.equal(seen.size, 2);
+  const [back, list] = [`${PANE} [data-act="back"]`, `${WIN} .head [data-act="list"]`].map((one) => drawn(b.one(one)));
+  assert.ok(back !== list, 'one goes to the conversation and the other away from it, and on a phone they stand in the same place');
   const sign = button.querySelector('svg');
   b.desk.commit({ label: 'Rename', edits: [onTopOf(b.desk.content.one('page', 'launch'), { title: 'Kelvin Two, week by week' })] });
   await b.rest();

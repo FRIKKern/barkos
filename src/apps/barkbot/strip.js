@@ -6,7 +6,7 @@ import { keys } from '../../keyboard.js';
 
 export function besideHtml() {
   return html`<div class="split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the file"></div>
-      <section class="pane" aria-label="Files beside the conversation"><div class="strip"><button class="bt back" data-act="back" aria-label="Conversation">${icon('chevron-right')}<span>Conversation</span></button><div class="seg tabs" role="tablist" aria-label="Files"></div><button class="add" data-act="add" aria-haspopup="menu" aria-expanded="false" aria-label="Open a file">${icon('plus', 14)}</button><span class="sub"></span></div>
+      <section class="pane" aria-label="Files beside the conversation"><div class="strip"><button class="bt back" data-act="back" aria-label="Conversation">${icon('comment')}<span>Conversation</span></button><div class="seg tabs" role="tablist" aria-label="Files"></div><button class="add" data-act="add" aria-haspopup="menu" aria-expanded="false" aria-label="Open a file">${icon('plus', 14)}</button><span class="sub"></span></div>
         <div class="spot" role="tabpanel" id="beside"></div></section>`;
 }
 

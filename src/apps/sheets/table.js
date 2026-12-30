@@ -1,7 +1,7 @@
 import { hue } from '../../desk/people.js';
 import { html, icon } from '../../html.js';
 import { headline, standing, standingWord, sums, waiting } from '../../launch/markets.js';
-import { number, percent } from '../../launch/words.js';
+import { count, number, percent } from '../../launch/words.js';
 import { cover, fortnight, status } from '../shared/stock.js';
 
 /** The markup of the table, and the order of its rows. */
@@ -79,8 +79,10 @@ export function summary(markets) {
   const { orders, covered, missing, customs, spare } = sums(markets);
   const figure = missing || (waiting(markets).length ? customs : spare);
   const papers = missing && customs ? `${number(customs)} wait for customs · ` : '';
-  return { figure: number(figure), words: headline(markets), papers, covered: number(covered), orders: number(orders), share: percent(orders ? covered / orders : 0) };
+  const late = markets.filter((market) => standing(market) === 'customs').length;
+  const more = papers && `, ${count(late)} more at customs`; // where there is no room for how many they wait for (apps.css)
+  return { figure: number(figure), words: headline(markets), more, papers, covered: number(covered), orders: number(orders), share: percent(orders ? covered / orders : 0) };
 }
 
-export const summaryHtml = ({ figure, words, papers, covered, orders, share }) =>
-  html`<span class="fig" data-figure>${figure}</span><span class="say">${words}</span><span class="grow"></span><span class="tot"><span data-papers>${papers}</span><b data-covered>${covered}</b> of ${orders} orders covered · <b data-share>${share}</b></span>`;
+export const summaryHtml = ({ figure, words, more, papers, covered, orders, share }) =>
+  html`<span class="fig" data-figure>${figure}</span><span class="say" data-more="${more}">${words}</span><span class="grow"></span><span class="tot"><span data-papers>${papers}</span><b data-covered>${covered}</b> of ${orders} orders covered · <b data-share>${share}</b></span>`;

@@ -112,9 +112,10 @@ export class Sheet {
   }
 
   drawSums() {
-    const { figure, words, papers, covered, share } = summary(this.markets);
+    const { figure, words, more, papers, covered, share } = summary(this.markets);
     say(this.sum.querySelector('[data-figure]'), figure);
     const sentence = /** @type {HTMLElement} */ (this.sum.querySelector('.say'));
+    sentence.dataset.more = more;
     if (say(sentence, words)) this.host.moves.turned([sentence]);
     say(this.sum.querySelector('[data-papers]'), papers);
     say(this.sum.querySelector('[data-covered]'), covered);

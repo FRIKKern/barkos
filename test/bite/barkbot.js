@@ -250,6 +250,7 @@ export const barkbot = (plant) => [
     ['the mark comes and goes a tab too late', '      this.marks();\n    }', '    }'],
     ['the button to the file always has the sign of a page', 'turnTo(this.turns, markOf(host, front))', "turnTo(this.turns, 'document')"],
   ]),
+  ...plant('barkbot-same', 'apps/barkbot/strip.js', [['the way back to the conversation looks like the way out of it', 'aria-label="Conversation">${icon(\'comment\')}', 'aria-label="Conversation">${icon(\'chevron-right\')}']]),
   ...plant('barkbot-same', 'apps/barkbot/strip.js', [['the sign goes from under the finger that is down on it', '  if (button.dataset.mark === mark) return;\n', '']]),
   ...plant('barkbot-same', 'apps/sheets/table.js', [['under a narrow table every market is short', '${standingWord(standing(market))}', 'Short']]),
   ...plant('barkbot-same', 'styles/apps.css', [

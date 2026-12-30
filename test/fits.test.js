@@ -282,8 +282,11 @@ test('in the narrowest window the summary over the table is read whole, on the l
     assert.deepEqual([says('.sum .say', 'white-space', wide), says('.sum .say', 'line-height', wide)], ['normal', '20px'], `at ${wide} px`);
     const [side] = numbers(says('.sum', 'padding', wide).replace('var(--sumt)', ''));
     const room = wide - 2 * side - figure - numbers(says('.say', 'margin-left', wide))[0];
-    assert.ok(Math.ceil(longest / (room * 0.85)) <= 2, `at ${wide} px it has ${room} px, and room for two lines`);
+    const more = says('.say::after', 'content', wide) !== 'none' ? ', two more at customs'.length * 6.2 : 0; // in letters of 13
+    assert.equal(more > 0, wide >= 357, `at ${wide} px`);
+    assert.ok(Math.ceil((longest + more) / (room * 0.85)) <= 2, `at ${wide} px it has ${room} px, and room for two lines`);
   }
+  for (let wide = LEAST; wide <= 1200; wide++) assert.notEqual(Boolean(says('.say::after', 'content', wide)), says('.tot', 'display', wide) !== 'none', `at ${wide} px what waits at customs is said once`);
 });
 
 test('in a narrow search the results and the answer stand one above the other, inside both edges', () => {
