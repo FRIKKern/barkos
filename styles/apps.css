@@ -153,7 +153,8 @@
 .col h1, .col h2, .col p { white-space: pre-wrap; } /* every space somebody writes is one */
 .col .theirs { color: var(--fg2); }
 /* where an answer led you. It takes no room, so no word moves */
-.col .cited { border-radius: 2px; background: var(--on); box-shadow: 0 0 0 8px var(--on), -10px 0 0 0 var(--fg2); }
+.col .cited { position: relative; border-radius: 2px; background: var(--on); box-shadow: 0 0 0 8px var(--on); }
+.col .cited::before { content: ""; position: absolute; inset: -8px auto -8px -10px; width: 2px; background: var(--fg2); pointer-events: none; }
 .choice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; line-height: 18px; letter-spacing: -.003em; color: var(--fg2); user-select: none; -webkit-user-select: none; cursor: default; }
 .choice span { margin-right: 4px; }
 

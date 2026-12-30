@@ -39,6 +39,8 @@ export class Sheet {
     this.sort = FIRST;
     /** The number an answer led you to, until you choose another market. @type {{ id: string, field: string } | null} */
     this.cited = null;
+    /** @type {(string | undefined)[]} of the last two presses, the market whose number was pressed */
+    this.presses = [];
     if (host.like) ({ sort: this.sort, only: this.only, chosen: this.chosen, isMet: this.isMet, cited: this.cited } = host.like); // the past has the order you have now
     /** The markets that are shown, in their order. They stand still until somebody asks for another order. @type {string[]} */
     this.ids = [];
@@ -59,7 +61,7 @@ export class Sheet {
     this.filter.addEventListener('click', (event) => this.click(event));
     element.addEventListener('click', (event) => this.click(event));
     onPress(element, (event) => this.touch(event));
-    element.addEventListener('dblclick', (event) => event.target.closest('[data-stock]') && this.edit(event.target.closest('.tr').dataset.market));
+    element.addEventListener('dblclick', (event) => this.twice(event.target));
     element.addEventListener('keydown', (event) => this.key(event));
     // Done on a phone leaves the keys with nobody. Let a new field or a redrawn row take them first.
     element.addEventListener('focusout', ({ target, relatedTarget }) => {
@@ -302,8 +304,15 @@ export class Sheet {
     }
   }
 
+  /** The first of the two may have brought what stands under the table, and then the second lands there. @param {HTMLElement} target */
+  twice(target) {
+    const id = target.closest('[data-stock]') ? target.closest('.tr').dataset.market : target.closest('.rest') && this.presses[0];
+    if (id) this.edit(id);
+  }
+
   touch(event) {
     const row = event.target.closest('.tr');
+    this.presses = [this.presses.at(-1), event.target.closest('[data-stock]') ? row.dataset.market : undefined];
     if (event.button || !this.ids.includes(row?.dataset.market) || event.target.closest('input')) return; // a row on its way out isn't there
     this.host.motion.pressed(`row ${row.dataset.market}`);
     this.choose(row.dataset.market);

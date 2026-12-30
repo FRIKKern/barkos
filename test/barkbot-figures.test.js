@@ -92,6 +92,57 @@ test('the number on the page is marked until you write, also when somebody else 
   assert.deepEqual([marked(), words()], [[], `Now: ${before}`]);
 });
 
+test('you write beside the marked number while somebody else writes there too, and take it back: every word is where it was', async () => {
+  const b = await sit({ address: '#desk' });
+  b.desk.windows.close('launch');
+  await b.rest();
+  b.click(cites(b, 'decision').find(({ dataset }) => dataset.field === 'units'));
+  const what = () => b.one(`${PANE} [data-para="launch-what"]`);
+  const words = () => said(what());
+  const before = words();
+  const at = before.indexOf('1,700') + '1,700'.length;
+  const mine = new Pen(b, `${PANE} .page`);
+  const nora = await sit({ place: b.place });
+  const hers = new Pen(nora);
+  const hears = async () => { for (let i = 0; i < 40; i++) b.run(50), nora.run(50), await breath(); await b.rest(); };
+  mine.into(what(), at);
+  hers.into(nora.one('.page [data-para="launch-what"]'), 0);
+  hers.type('Now: ');
+  await hears();
+  assert.equal(words(), `Now: ${before}`);
+  mine.type(' new');
+  await hears();
+  const both = `Now: ${before.slice(0, at)} new${before.slice(at)}`;
+  assert.deepEqual([words(), said(nora.one('.page [data-para="launch-what"]'))], [both, both], 'the cursor stood where it was put');
+  mine.undo();
+  await hears();
+  assert.equal(words(), `Now: ${before}`);
+});
+
+test('the line beside the paragraph is thin, and stands clear of the words', () => {
+  const [line, shade] = ['.col .cited::before', '.col .cited'];
+  assert.deepEqual([says(line, 'width', 520), says(line, 'inset', 520), says(shade, 'position', 520)], ['2px', '-8px auto -8px -10px', 'relative']);
+  assert.equal(says(shade, 'box-shadow', 520), '0 0 0 8px var(--on)');
+});
+
+test('pressed twice, a number at the bottom is written in, though what stands under the table came in between', async () => {
+  const b = await sit({ address: '#beside', isOpen: false });
+  const box = '.win[data-file="markets"]';
+  const field = () => b.all(`${box} .cell input`).map((one) => one.closest('.tr').dataset.market);
+  b.tap(`${box} .tr[data-market="GB"] [data-stock]`);
+  b.tap(`${box} .rest b`);
+  b.fire(b.one(`${box} .rest b`), 'dblclick');
+  assert.deepEqual(field(), ['GB']);
+  b.press('Escape');
+  for (let i = 0; i < 2; i++) b.tap(`${box} .rest b`);
+  b.fire(b.one(`${box} .rest b`), 'dblclick');
+  assert.deepEqual(field(), [], 'twice under the table is nobody’s number');
+  b.tap(`${box} .tr[data-market="DE"] .co`);
+  b.tap(`${box} .rest b`);
+  b.fire(b.one(`${box} .rest b`), 'dblclick');
+  assert.deepEqual(field(), [], 'and it was no number that was pressed first');
+});
+
 test('what a narrow table has no columns for, stands under it about the market you go to, and not before you go', async () => {
   const b = await sit({ address: '#beside', isOpen: false });
   const { sheet } = b.desk.windows.get('markets').work;

@@ -207,8 +207,12 @@ export const barkbot = (plant) => [
     ['what stands under the table says what was', '    this.drawRest();\n    this.drawSums();', '    this.drawSums();'],
     ['a phone has less room for the markets before anybody has gone to one', 'this.isMet = false;', 'this.isMet = true;'],
     ['looking back, a phone has lost some of the columns', 'isMet: this.isMet, ', ''],
+    ['on a phone the first two presses on a number at the bottom do nothing', " : target.closest('.rest') && this.presses[0];", ' : null;'],
+    ['twice under the table opens a number you pressed long ago', '[this.presses.at(-1), ', '[this.presses.findLast(Boolean), '],
+    ['a press on the name of a market counts as one on its number', "event.target.closest('[data-stock]') ? row.dataset.market : undefined]", 'row?.dataset.market]'],
   ]),
   ...plant('barkbot-figures', 'styles/apps.css', [
+    ['the line beside the paragraph is a thick bar against the words', 'inset: -8px auto -8px -10px; width: 2px;', 'inset: -8px auto -8px -10px; width: 10px;'],
     ['on a phone some of the columns are only gone', '  .rest:not(:empty) { display: block; }\n', ''],
     ['on a phone on its side when they ship is only gone', '  .rest [data-rest="week"] { display: inline; }\n', ''],
     ['on a phone the orders you pressed stand in a column nobody sees', '  .th.r { justify-self: end; }\n', '  .th.r { justify-self: end; }\n  .row > :nth-child(3) { display: none; }\n'],
