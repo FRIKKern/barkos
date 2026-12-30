@@ -258,7 +258,7 @@ export class Page {
     const element = para && !para.gone && this.elementOf(para);
     if (!element) return;
     this.face.cite(para.id);
-    this.face.hand.caret.inSight({ para, offset: 0 });
+    for (const offset of [para.text.length, 0]) this.face.hand.caret.inSight({ para, offset }); // all of it, and where it begins if there isn’t room
     this.host.moves.turned([element]);
   }
 

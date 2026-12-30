@@ -1,9 +1,9 @@
 import { all, carrying, focus } from '../../desk/dom.js';
 import { isWriting } from '../../desk/editing.js';
-import { draw, fill, html, icon } from '../../html.js';
-import { keys } from '../../keyboard.js';
+import { draw, fill, html } from '../../html.js';
 import { divide } from './divide.js';
 import { Shelf, likeThen } from './shelf.js';
+import { tabHtml, takeHands } from './strip.js';
 
 /**
  * The files beside the conversation. What stands in a tab is the app itself: it only has another host (`host.within`). A file that
@@ -29,26 +29,24 @@ export class Tabs {
     this.spots = new Map();
     /** @type {Tab | null} the one that is on the page */
     this.seen = null;
-    /** Whether the last press was in the file, and the keys belong there. */
+    /** Whether the last press was in the file, or the keys were there last, and they belong there. */
     this.isIn = false;
+    /** Whether the file in front has still to be rolled to where you were in it. */
+    this.waits = false;
     const part = (name) => /** @type {HTMLElement} */ (root.querySelector(name));
-    [this.pane, this.strip, this.panel, this.words, this.switch] = ['.pane', '.tabs', '.spot', '.strip .sub', '.follow'].map(part);
+    [this.pane, this.strip, this.panel, this.words, this.switch, this.talk, this.list] = ['.pane', '.tabs', '.spot', '.strip .sub', '.follow', '.talk', '.talks'].map(part);
     for (const type of ['file', 'page']) host.watch({ type }, () => this.id && this.drawStrip());
     this.lay(this.shelf.width);
     if (like) return;
     this.shelf.view = this;
-    this.pane.addEventListener('click', (event) => this.click(event));
-    this.strip.addEventListener('dblclick', (event) => this.keep(this.tabAt(event.target)));
-    this.strip.addEventListener('keydown', (event) => this.key(event));
+    takeHands(this);
     this.panel.addEventListener('input', () => this.keep(this.seen));
-    root.addEventListener('pointerdown', ({ target }) => (this.isIn = this.panel.contains(target)));
-    divide({ split: part('.split'), talk: part('.talk'), pane: this.pane, set: (width) => this.lay(width) });
-  }
-
-  static html() {
-    return html`<div class="split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the file"></div>
-      <section class="pane" aria-label="Files beside the conversation"><div class="strip"><button class="bt back" data-act="back" aria-label="Conversation">${icon('chevron-right')}<span>Conversation</span></button><div class="seg tabs" role="tablist" aria-label="Files"></div><button class="add" data-act="add" aria-haspopup="menu" aria-expanded="false" aria-label="Open a file">${icon('plus', 14)}</button><span class="sub"></span></div>
-        <div class="spot" role="tabpanel" id="beside"></div></section>`;
+    this.panel.addEventListener('scroll', () => this.remember(), true);
+    for (const type of ['pointerdown', 'focusin']) root.addEventListener(type, ({ target }) => (this.isIn = this.panel.contains(target)));
+    divide({ split: part('.split'), talk: this.talk, pane: this.pane, set: (width) => this.lay(width) });
+    const { ResizeObserver } = host.writing.window;
+    this.watcher = ResizeObserver && new ResizeObserver(() => this.arrive()); // the window has been made wider, or is out of the Dock again
+    this.watcher?.observe(this.pane);
   }
 
   get side() {
@@ -73,16 +71,25 @@ export class Tabs {
     return this.pane.contains(this.host.document.activeElement);
   }
 
-  /** Whether you are in the file. Where the conversation is in front of it, you are there. */
+  get isSeen() {
+    return this.pane.offsetWidth > 0;
+  }
+
+  /** Whether the file is all there is to see. */
+  get isAlone() {
+    return this.isSeen && !this.talk.offsetWidth && !this.list.offsetWidth;
+  }
+
+  /** Whether you are in the file. Where only one of the two is seen, you are in that one. */
   get isInside() {
-    return this.isIn && this.pane.offsetWidth > 0;
+    return this.isAlone || (this.isIn && this.isSeen);
   }
 
   /** @param {number | null} width */
   lay(width) {
     this.shelf.width = width;
     this.root.style.setProperty('--file', width ? `${width}px` : '56%');
-    const share = width && (100 * width) / (width + this.root.querySelector('.talk').offsetWidth);
+    const share = width && (100 * width) / (width + this.talk.offsetWidth);
     this.root.querySelector('.split').setAttribute('aria-valuenow', String(Math.round(share || 56)));
   }
 
@@ -111,8 +118,7 @@ export class Tabs {
     const { front, host, strip } = this;
     const tabs = this.shelf.tabs(this.id).map((tab) => {
       const { kind, title = host.like ? 'Not made yet' : 'Gone' } = host.content.one('file', tab.file) ?? {};
-      const isOn = tab === front;
-      return html`<div class="tab${isOn && ' on'}${tab.isPreview && ' preview'}${tab.isPinned && ' pinned'}" role="presentation" data-tab="${tab.file}"><button role="tab" aria-selected="${String(isOn)}" aria-controls="beside" tabindex="${isOn ? 0 : -1}" title="${title}">${icon(host.appFor(kind)?.mark ?? 'document', 14)}<span>${title}</span></button><button class="nail" data-act="pin" tabindex="-1" aria-pressed="${String(tab.isPinned)}" aria-label="${tab.isPinned ? 'Unpin' : 'Pin'} ${title}">${icon('pin', 12)}</button><button data-act="shut" tabindex="-1" aria-label="Close ${title}">${icon('cross', 12)}</button></div>`;
+      return tabHtml(tab, { isOn: tab === front, title, mark: host.appFor(kind)?.mark });
     });
     const inside = html`${tabs}`;
     if (front) this.words.textContent = this.spots.get(front.file)?.words ?? '';
@@ -142,7 +148,7 @@ export class Tabs {
     const { seen } = this;
     if (!seen) return;
     this.work?.save?.();
-    seen.scrolled = all(this.panel, '[data-scrolls]').map((box) => box.scrollTop);
+    this.remember();
     this.seen = null;
     this.panel.replaceChildren();
   }
@@ -158,10 +164,25 @@ export class Tabs {
     if (!spot.stop) spot.stop = this.host.ownWindow(file, (isOwn) => this.isOwn(spot, isOwn));
     else if (isNew) this.fill(spot);
     else spot.work.reopen?.();
-    const at = tab.at ?? (tab.row && tab.row !== spot.row && { row: tab.row });
-    if (at) this.quietly(() => spot.work?.show?.(at));
-    if (tab.at) return void (tab.at = undefined);
-    all(this.panel, '[data-scrolls]').forEach((box, i) => tab.scrolled?.[i] && (box.scrollTop = tab.scrolled[i]));
+    this.waits = true;
+    this.arrive();
+  }
+
+  /** Where you were in the file, or what is to be shown there. A browser rolls nothing that isn’t seen, so until then it waits. */
+  arrive() {
+    const { seen, waits } = this;
+    if (!seen || !waits || !(this.isSeen || this.host.like)) return;
+    this.waits = false;
+    const { row, work } = this.spots.get(seen.file);
+    const at = seen.at ?? (seen.row && seen.row !== row && { row: seen.row });
+    if (at) this.quietly(() => work?.show?.(at));
+    if (seen.at) return void (seen.at = undefined);
+    all(this.panel, '[data-scrolls]').forEach((box, i) => seen.scrolled?.[i] && (box.scrollTop = seen.scrolled[i]));
+  }
+
+  /** What isn’t seen stands at the top, whatever the browser is asked. */
+  remember() {
+    if (this.seen && this.isSeen && !this.waits) this.seen.scrolled = all(this.panel, '[data-scrolls]').map((box) => box.scrollTop);
   }
 
   /** @param {Spot} spot @param {boolean} isOwn */
@@ -230,9 +251,10 @@ export class Tabs {
   /** Whatever happens in there, the keys stay where they are. @param {() => void} run */
   quietly(run) {
     const { activeElement } = this.host.document;
+    const was = this.panel.inert;
     this.panel.inert = true;
     run();
-    this.panel.inert = false;
+    this.panel.inert = was;
     if (activeElement.isConnected) focus(activeElement); // it may have been in there
   }
 
@@ -246,8 +268,10 @@ export class Tabs {
       return false;
     }
     this.side.isReading = true;
-    this.put(file, isPreview);
-    const show = () => at && this.work?.show?.(at);
+    const show = () => {
+      this.put(file, isPreview);
+      if (at) this.work?.show?.(at);
+    };
     if (isQuiet) this.quietly(show);
     else show();
     this.isIn = !isQuiet;
@@ -301,33 +325,16 @@ export class Tabs {
     else this.leave();
   }
 
-  /** What `+` offers: the same as Files. */
-  files() {
-    const { appFor, content, files } = this.host;
-    const isThere = ({ id, kind }) => !appFor(kind).own && (!appFor(kind).holds || content.one(appFor(kind).holds, id));
-    return files().filter(isThere).map(({ id, title, kind }) => ({ text: title, icon: appFor(kind).mark, run: () => this.open(id, undefined, { isPreview: false }) && this.focus() }));
-  }
-
-  /** The keys go to the file, as when a window of its own comes to the front. */
+  /** The keys go to the file, as when a window of its own comes to the front. What you see of it stays where it is. */
   focus() {
-    this.isIn = true;
     const { work } = this;
-    if (work?.write) work.write();
-    else if (work?.focus) work.focus();
+    this.arrive();
+    const boxes = all(this.panel, '[data-scrolls]').map((box) => ({ box, top: box.scrollTop }));
+    if (work?.focus) work.focus();
     else if (this.front) focus(this.button(this.front));
-  }
-
-  click(event) {
-    const button = event.target.closest('button');
-    if (!button || !(this.strip.parentElement.contains(button) || button.dataset.act === 'window') || !this.host.press.counts(event, button)) return;
-    const { act } = button.dataset;
-    const tab = this.tabAt(button);
-    if (act === 'back') this.toTalk();
-    else if (act === 'add') this.host.menu(button, this.files());
-    else if (act === 'window') this.host.open(this.front.file);
-    else if (act === 'pin') this.pin(tab);
-    else if (act === 'shut') this.close(tab);
-    else if (tab) this.choose(tab);
+    work?.write?.();
+    for (const { box, top } of boxes) box.scrollTop = top;
+    this.isIn = true;
   }
 
   /** Where there is room for only one of the two. */
@@ -349,17 +356,6 @@ export class Tabs {
     if (!this.host.press.byFinger) this.focus();
   }
 
-  key(event) {
-    const tab = this.tabAt(event.target);
-    if (!tab || !keys(event).plain) return;
-    const tabs = this.shelf.tabs(this.id);
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-    if (step) focus(this.button(tabs.at((tabs.indexOf(tab) + step) % tabs.length)));
-    else if (event.key === 'Backspace') this.close(tab);
-    else return;
-    event.preventDefault();
-  }
-
   // ---------- Follow chat ----------
 
   turnFollowing() {
@@ -379,14 +375,19 @@ export class Tabs {
     if (!this.shelf.side(id).follows || this.hasWindow(file) || this.shelf.tabs(id).some((tab) => tab.file === file && !tab.isPreview)) return;
     if (id !== this.id || this.isClosed) return void (this.shelf.open(id, file, true).at = at);
     if (this.isInside || this.panel.contains(this.host.document.activeElement) || this.panel.querySelector('input')) return;
-    this.put(file, true);
-    this.quietly(() => this.work?.show?.(at));
+    this.quietly(() => {
+      this.put(file, true);
+      this.seen.at = at;
+      this.waits = true;
+      this.arrive();
+    });
   }
 
   // ---------- the window ----------
 
   /** The window is closed. What stands beside each conversation is there when it is opened again. */
   stop() {
+    this.watcher?.disconnect();
     this.putAway();
     this.isClosed = true;
     for (const spot of [...this.spots.values()]) this.drop(spot);

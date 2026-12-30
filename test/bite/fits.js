@@ -58,6 +58,7 @@ export const fits = (plant) => [
     ['green forgets the place a window had before the turn', '(window.turned ?? window.frame.place)', 'window.frame.place'],
     ['a turn forgets where green should take the window', 'if (turn && !window.before) {', 'if (turn) { window.before = null;'],
   ]),
+  ...plant('fits', 'styles/apps.css', [['in the narrowest window the summary is cut off', '  .sum .say { white-space: normal; line-height: 20px; text-wrap: balance; }\n', '']]),
   ...plant('fits', 'styles/base.css', [
     ['a sign-in field asks the phone to zoom', '.pair input, .cell input, .page { font-size: 16px;', '.pair input, .cell input, .page { font-size: 13px;'],
     ['a pull can reload the desk', ' overscroll-behavior-y: none;', ''],
@@ -123,7 +124,7 @@ export const fits = (plant) => [
     ['the table on the page reaches out over its edge', '@container (max-width: 663px)', '@container (max-width: 620px)'],
     ['in a narrow window what the page says of being saved has no room', ', .document .tb:has(.sub:not(:empty)) .pp, .document .tb:has(.sub:not(:empty)) .bt', ''],
     ['Share and the faces go even when the title stands alone', '.document .tb:has(.sub:not(:empty)) .pp, .document .tb:has(.sub:not(:empty)) .bt', '.document .tb .pp, .document .tb .bt'],
-    ['the table cuts its summary', '.sum .say { white-space: normal;', '.sum .say { white-space: nowrap;'],
+    ['the table cuts its summary', '.sum .say { white-space: normal; line-height: 20px; }', '.sum .say { white-space: nowrap; line-height: 20px; }'],
     ['the still cuts the reminder', '.under { white-space: normal; }', ''],
     ['on a narrow page a name lies over the words after it', 'display: inline; padding-right: 18px;', 'display: inline;'],
     ['on a narrow page the letter stands alone on the next line', 'display: inline; padding-right: 18px;', 'padding-right: 18px;'],

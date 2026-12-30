@@ -54,8 +54,8 @@ export const barkbot = {
     }
     const talking = new Talking(host);
     const { tabs } = talking;
-    /** Whoever was in the file last has the keys there. */
-    const focus = () => (tabs.isInside && tabs.work ? tabs.focus() : talking.focus());
+    /** Whoever was in the file last has the keys there, and so has everybody where it is all there is to see. */
+    const focus = () => (tabs.isAlone || (tabs.isInside && tabs.work) ? tabs.focus() : talking.focus());
     return {
       tabs,
       /** What the Edit menu and ⌘Z can do where the keys are. */
@@ -64,9 +64,10 @@ export const barkbot = {
       },
       save: (how) => tabs.work?.save?.(how),
       viewed: () => tabs.viewed(),
-      /** ⌘W goes to the tab first, if the keys are in it. */
+      /** ⌘W goes to the tab first, if the keys are in it, or nobody has them and you are. */
       closeInside() {
-        if (!tabs.hasKeys || !tabs.front) return false;
+        const { activeElement, body } = host.document;
+        if (!tabs.front || !(tabs.hasKeys || (tabs.isInside && activeElement === body))) return false;
         tabs.close(tabs.front);
         return true;
       },
@@ -77,7 +78,10 @@ export const barkbot = {
       },
       focus,
       write: focus, // a finger that opens the window has not asked for the keys
-      letter: (...pressed) => (tabs.isInside && tabs.work?.letter ? tabs.work.letter(...pressed) : talking.focus()), // the browser writes it where the keys are then
+      letter(event, isAsked) {
+        if (tabs.isInside && tabs.work?.letter) tabs.work.letter(event, isAsked || tabs.isAlone);
+        else focus(); // the browser writes it where the keys are then
+      },
       reopen() {
         talking.keepUp();
         tabs.work?.reopen?.();

@@ -36,13 +36,35 @@ test('something cited comes to the front in the window its file has, at the righ
   b.settle();
   const [line, box] = [what, page].map((one) => one.getBoundingClientRect());
   assert.equal(b.desk.windows.front().id, 'launch');
-  assert.ok(line.top >= box.top && line.top < box.bottom, `the paragraph stands at ${line.top}, and the page from ${box.top} to ${box.bottom}`);
+  assert.ok(line.top >= box.top && line.bottom <= box.bottom, `the paragraph stands from ${line.top} to ${line.bottom}, and the page from ${box.top} to ${box.bottom}`);
 
   b.desk.open('barkbot');
   go(b, 'left');
   b.click(cites(b, 'task').find(({ dataset }) => dataset.id === 'press'));
   assert.equal(b.desk.windows.front().id, 'tasks');
   assert.deepEqual(b.all('.tk1.on').map(({ dataset }) => dataset.task), ['press']);
+});
+
+test('all of the paragraph that is cited is seen, and where it begins if there isn’t room for it', async () => {
+  const b = await sit();
+  const part = (name) => b.one(`.win[data-file="launch"] ${name}`);
+  const lead = (h) => {
+    b.win('launch').style.height = `${h}px`;
+    part('.page').scrollTop = 0;
+    b.desk.open('barkbot');
+    b.click(cites(b, 'decision').at(-1));
+    const [words, page] = [part('[data-para="launch-what"]'), part('.page')].map((one) => one.getBoundingClientRect());
+    return { above: words.top - page.top, under: page.bottom - words.bottom, words };
+  };
+  const { top } = lead(2000).words; // where it stands with the page at its top
+  const { height } = lead(2000).words;
+  assert.ok(height >= 48, 'it has more than one line');
+  for (let line = 24; line <= height; line += 24) {
+    const seen = lead(top - b.win('launch').getBoundingClientRect().top + line); // so much of it is over the lower edge
+    assert.ok(seen.above >= 0 && seen.under >= 0, `with ${line} px of it in sight it is left with ${seen.under} under it`);
+  }
+  const low = lead(height); // lower than the paragraph, with room for the edges
+  assert.ok(low.above >= 0 && low.under < 0, `it begins ${low.above} px down`);
 });
 
 test('the paragraph an answer led to is marked until you press or write on the page, whatever others write in it', async () => {

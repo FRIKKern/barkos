@@ -260,6 +260,17 @@ test('the summary, the reminder and long words on a page can run to another line
   for (const part of ['h1', 'h2', 'p']) assert.match(rule(`.col ${part}`), /overflow-wrap: anywhere;/);
 });
 
+test('in the narrowest window the summary over the table is read whole, on the lines there is room for', () => {
+  const longest = 'units missing in three markets'.length * 7.6; // px, in letters of 16
+  const figure = '1,700'.length * 21; // and of 40
+  for (let wide = PHONE - 39; wide < LEAST; wide++) { // beside a conversation it is 304 px on the narrowest phone
+    assert.deepEqual([says('.sum .say', 'white-space', wide), says('.sum .say', 'line-height', wide)], ['normal', '20px'], `at ${wide} px`);
+    const [side] = numbers(says('.sum', 'padding', wide).replace('var(--sumt)', ''));
+    const room = wide - 2 * side - figure - numbers(says('.say', 'margin-left', wide))[0];
+    assert.ok(Math.ceil(longest / (room * 0.85)) <= 2, `at ${wide} px it has ${room} px, and room for two lines`);
+  }
+});
+
 test('in a narrow search the results and the answer stand one above the other, inside both edges', () => {
   const narrow = /@media \(max-width: 735px\) \{((?:[^{}]*\{[^{}]*\})*)\s*\}/.exec(css)?.[1] ?? '';
   assert.match(narrow, /\.cmd \{ left: 8px; right: 8px; width: auto; margin-left: 0; \}/);

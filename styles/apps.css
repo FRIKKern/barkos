@@ -103,6 +103,7 @@
 /* narrower than a window can be made, but not than the scene on a phone (scenes.js) */
 @container (max-width: 419px) {
   .sum { padding: var(--sumt) 16px 0; }
+  .sum .say { white-space: normal; line-height: 20px; text-wrap: balance; }
   .row { --cg: 12px; margin: 0 4px; }
   .rows .row { --out: 4px; }
 }
@@ -264,7 +265,7 @@
 .strip .add { --ground: var(--on); width: 26px; height: 26px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--fg2); }
 .tabs { height: 34px; margin: 0; padding: 4px; min-width: 60px; flex: 0 1 auto; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .tab { display: flex; flex: none; align-items: center; height: 26px; max-width: 240px; border-radius: 6px; padding-right: 3px; color: var(--fg2); }
-.tab.on { background: var(--on); color: var(--fg); }
+.tab.on { background-color: var(--on); color: var(--fg); }
 .tab button { height: 26px; padding: 0 4px 0 8px; min-width: 0; color: inherit; }
 .tab button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tab.preview button span { font-style: italic; }
@@ -299,15 +300,22 @@
 }
 @container bot (min-width: 1184px) { .bot.with .pane { width: clamp(520px, var(--file), 100cqw - 664px); } }
 /* in a low window the conversation keeps its room, and what can be asked is in ⌘K */
-@container bot (max-height: 384px) { .offers { display: none; } }
+@container bot (max-height: 392px) { .offers { display: none; } .field { padding-bottom: 8px; } }
 @media (pointer: coarse) { .field textarea { font-size: 16px; } }
+/* where the words of the buttons would push the last one out of sight, their signs say it */
+@container bot (max-width: 439px) {
+  .head { gap: 6px; }
+  .head .bt, .strip .back { width: 28px; padding: 0; justify-content: center; }
+  .head .bt span, .strip .back span { display: none; }
+  .tab { max-width: min(240px, 100cqw - 98px); }
+}
 /* a finger needs 44 px. What is added round a button is a border nobody sees, so all of it looks as it does for a mouse */
-@container bot (max-width: 439px) { .strip .back { --word: none; } }
 @media (pointer: coarse) {
   .bot { --strip: 48px; }
-  .strip .back { min-width: 44px; height: 44px; justify-content: center; border: solid transparent; border-width: 8px 0; border-radius: 6px / 14px; }
-  .strip .back::before { border-radius: 6px; }
-  .strip .back span { display: var(--word, inline); }
+  .head { height: var(--strip); }
+  .head .bt, .strip .back { min-width: 44px; height: 44px; justify-content: center; border: solid transparent; border-width: 8px 0; border-radius: 6px / 14px; }
+  .head .bt::before, .strip .back::before { border-radius: 6px; }
+  .head .follow { height: 44px; }
   .strip .add { width: 44px; height: 44px; border: 9px solid transparent; }
   .tabs { height: 44px; padding: 0 4px; }
   .tab { height: 44px; max-width: min(240px, 100cqw - 132px); padding-right: 0; border: solid transparent; border-width: 9px 0; border-radius: 6px / 15px; background-clip: padding-box; }

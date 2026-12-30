@@ -19,15 +19,27 @@ const css = readStyles();
 const wide = barkbot.least.w;
 const px = (selector, name) => numbers(says(selector, name, wide));
 
+/** What one block of rules says of something. @param {string} rules */
+const saidIn = (rules) => (selector, name) => {
+  const found = [...rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)].findLast(([, who, body]) => who.split(',').some((one) => one.trim() === selector) && new RegExp(`(?:^|[;\\s])${name}:`).test(body));
+  return found && new RegExp(`(?:^|[;\\s])${name}:\\s*([^;]+)`).exec(found[2])[1].trim();
+};
+const [, touch] = /@media \(pointer: coarse\) \{((?=\s*\.bot \{)(?:[^{}]*\{[^{}]*\})*)\s*\}/.exec(css) ?? [];
+const [, slim, signs] = /@container bot \(max-width: (\d+)px\) \{((?=\s*\.head \{)(?:[^{}]*\{[^{}]*\})*)\s*\}/.exec(css) ?? [];
+const finger = saidIn(touch);
+const narrow = saidIn(signs);
+
 test('however low the window is, there is room for a question and four lines of the answer', () => {
   assert.equal(says('.bot', 'container', wide), 'bot / size', 'BarkBot knows how high it is');
-  const [, low] = /@container bot \(max-height: (\d+)px\) \{ \.offers \{ display: none; \} \}/.exec(css) ?? [0, 0];
+  const [, low, lowFoot] = /@container bot \(max-height: (\d+)px\) \{ \.offers \{ display: none; \} \.field \{ padding-bottom: (\d+)px; \} \}/.exec(css) ?? [0, 0, 0];
   const docs = kelvin();
   const one = (type, id) => docs.find((doc) => doc.type === type && doc.id === id);
   const count = offers({ one, all: (type) => docs.filter((doc) => doc.type === type) }).length;
   assert.ok(count > 1, 'there are questions to offer');
-  const [bar, head, button] = [['.tb', 'height'], ['.head', 'height'], ['.bt', 'height']].map(([part, name]) => px(part, name)[0]);
-  const [, , foot] = px('.field', 'padding');
+  const [bar, button] = [['.tb', 'height'], ['.bt', 'height']].map(([part, name]) => px(part, name)[0]);
+  assert.equal(finger('.head', 'height'), 'var(--strip)');
+  const head = Math.max(px('.head', 'height')[0], numbers(finger('.bot', '--strip'))[0]); // it is higher under a finger
+  const [, , wideFoot] = px('.field', 'padding');
   const [above, , below] = px('.field .box', 'padding');
   const box = above + px('.field textarea', 'min-height')[0] + below;
   const asked = count * button + (count - 1) * px('.offers', 'gap')[0] + px('.offers', 'padding-bottom')[0];
@@ -37,6 +49,7 @@ test('however low the window is, there is room for a question and four lines of 
   const shown = new Set();
   for (let high = barkbot.least.h; high <= 1200; high++) {
     const isOffered = high - bar > Number(low);
+    const foot = isOffered ? wideFoot : Number(lowFoot);
     const room = high - bar - head - foot - box - (isOffered ? asked : 0);
     assert.ok(room >= needs, `in a window ${high} px high the conversation has ${room} px, and needs ${needs}`);
     shown.add(isOffered);
@@ -120,20 +133,18 @@ test('beside a file the conversation has 440 px and the file 520, at every width
 });
 
 test('under a finger every button over a file is 44 px each way, looks as large as for a mouse, and none lies over another', () => {
-  const [, touch] = /@media \(pointer: coarse\) \{((?=\s*\.bot \{)(?:[^{}]*\{[^{}]*\})*)\s*\}/.exec(css) ?? [];
-  const finger = (selector, name) => {
-    const found = [...touch.matchAll(/([^{}]+)\{([^{}]*)\}/g)].findLast(([, who, body]) => who.split(',').some((one) => one.trim() === selector) && new RegExp(`(?:^|[;\\s])${name}:`).test(body));
-    return found && new RegExp(`(?:^|[;\\s])${name}:\\s*([^;]+)`).exec(found[2])[1].trim();
-  };
   const round = (selector) => numbers(finger(selector, 'border-width') ?? finger(selector, 'border'))[0];
   const least = 320 - 16; // the window on the narrowest phone
   const SMALL = '.tab button[data-act]';
   for (const one of [SMALL, '.strip .add']) assert.deepEqual([finger(one, 'width'), finger(one, 'height')], ['44px', '44px'], one);
-  for (const [one, seen] of [[SMALL, px(SMALL, 'height')[0]], ['.strip .add', px('.strip .add', 'height')[0]], ['.tab', px('.tab', 'height')[0]], ['.tab button', px('.tab button', 'height')[0]], ['.strip .back', px('.bt', 'height')[0]]]) {
+  for (const [one, seen] of [[SMALL, px(SMALL, 'height')[0]], ['.strip .add', px('.strip .add', 'height')[0]], ['.tab', px('.tab', 'height')[0]], ['.tab button', px('.tab button', 'height')[0]], ['.strip .back', px('.bt', 'height')[0]], ['.head .bt', px('.bt', 'height')[0]]]) {
     assert.equal(finger(one, 'height'), '44px', one);
     assert.equal(44 - 2 * round(one), seen, `${one} looks as large as it did`);
   }
   assert.equal(finger('.tab', 'background-clip'), 'padding-box');
+  assert.deepEqual([says('.tab.on', 'background', least), says('.tab.on', 'background-color', least)], [undefined, 'var(--on)'], 'and the colour of the one in front leaves that as it is');
+  for (const one of ['.head .bt', '.strip .back']) assert.equal(finger(one, 'min-width'), '44px', one);
+  assert.equal(finger('.head .follow', 'height'), '44px');
   assert.doesNotMatch(touch, /margin|inset|position|transform/, 'nothing is laid over what stands beside it');
   assert.ok(numbers(finger('.bot', '--strip'))[0] >= 44 + 1, 'and they have room in the strip');
   assert.equal(says('.strip', 'height', least), 'var(--strip, 40px)');
@@ -144,6 +155,26 @@ test('under a finger every button over a file is 44 px each way, looks as large 
   const room = least - 2 * side - 2 * 44 - 3 * px('.strip', 'gap')[0] - px('.strip .sub', 'padding-left')[0] - 2 * inside;
   const tab = comesTo(finger('.tab', 'max-width'), least);
   assert.ok(tab <= room && tab - 2 * 44 >= 80, `the tab has ${tab} px of ${room}`);
+});
+
+test('in the narrowest window the conversation says what it is called, and the whole tab in front is seen, also with a mouse', () => {
+  const LETTER = 7; // px, a wide one of 13
+  const words = (text) => text.length * LETTER;
+  const [, side] = px('.head', 'padding');
+  const [sign] = numbers(narrow('.head .bt', 'width'));
+  assert.deepEqual([narrow('.head .bt span', 'display'), narrow('.strip .back span', 'display'), narrow('.head .bt', 'padding'), narrow('.strip .back', 'width')], ['none', 'none', '0', `${sign}px`]);
+  const follow = 2 * px('.follow', 'padding')[1] + px('.follow i', 'width')[0] + px('.follow', 'gap')[0] + words('Follow chat');
+  const title = (window, button) => window - 2 * side - 2 * button - follow - 4 * numbers(narrow('.head', 'gap'))[0];
+  assert.ok(title(wide, sign) >= words('Unblock t'), `with a mouse it has ${title(wide, sign)} px`);
+  assert.ok(title(wide - 16, 44) >= words('Unblo'), `under a finger it has ${title(wide - 16, 44)} px`);
+  // where the words of the buttons come back, there is room for them
+  const full = Number(slim) + 1 - 2 * side - 2 * (px('.head .bt', 'padding')[1] + numbers(says('.head .bt', 'padding', wide))[2] + 16 + 4) - words('ConversationsFile') - follow - 4 * px('.head', 'gap')[0];
+  assert.ok(full >= words('Unblock t'), `at ${Number(slim) + 1} px it has ${full} px`);
+  for (let window = wide; window <= Number(slim); window++) {
+    const room = window - 2 * px('.strip', 'padding')[1] - sign - px('.strip .add', 'width')[0] - 3 * px('.strip', 'gap')[0] - px('.strip .sub', 'padding-left')[0] - 2 * px('.tabs', 'padding')[0];
+    const tab = comesTo(narrow('.tab', 'max-width'), window);
+    assert.ok(tab <= room && tab >= Math.min(room, 240), `at ${window} px the tab has ${tab} px of ${room}`);
+  }
 });
 
 test('the line between them goes with the hand and with the arrows, never too far, and a double-click puts it back', async () => {
