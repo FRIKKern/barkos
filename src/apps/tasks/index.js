@@ -1,4 +1,4 @@
-import { all, become, carrying, looksLike } from '../../desk/dom.js';
+import { all, become, carrying, looksLike, point } from '../../desk/dom.js';
 import { big, go, top } from '../../desk/answer.js';
 import { draw, fill, html, icon } from '../../html.js';
 import { capital } from '../../launch/words.js';
@@ -78,7 +78,7 @@ class Tasks {
     const done = state === 'done';
     const by = done && tickedBy(this.host, id);
     const mine = (by ? by === 'you' && this.host.who() === this.host.me : this.host.isYours(who)) && ' me';
-    return html`<button class="tk1${done && ' done'}${id === this.shown && ' on'}" data-task="${id}" data-name="task"><span class="ic">${icon(done ? 'task' : 'circle')}</span><span class="tx">${title}</span><span class="ow${mine}">${by ? capital(by) : this.host.nameOf(who)}</span></button>`;
+    return html`<button class="tk1${done && ' done'}${id === this.shown && ' on'}" data-task="${id}" data-name="task"${id === this.shown && html` aria-current="true"`}><span class="ic">${icon(done ? 'task' : 'circle')}</span><span class="tx">${title}</span><span class="ow${mine}">${by ? capital(by) : this.host.nameOf(who)}</span></button>`;
   }
 
   /** Lines that no longer say what is so, each with what it should look like. */
@@ -112,7 +112,10 @@ class Tasks {
   }
 
   mark() {
-    for (const line of all(this.list, '.tk1')) line.classList.toggle('on', line.dataset.task === this.shown);
+    for (const line of all(this.list, '.tk1')) {
+      line.classList.toggle('on', line.dataset.task === this.shown);
+      point(line, line.dataset.task === this.shown);
+    }
   }
 
   click(event) {

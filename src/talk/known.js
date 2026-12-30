@@ -1,7 +1,7 @@
-import { COST, story } from '../launch/decision.js';
+import { costs } from '../launch/decision.js';
 import { inText, missing, standing, waiting } from '../launch/markets.js';
 import { capital, number } from '../launch/words.js';
-import { cite } from './cite.js';
+import { cite, whereIs } from './cite.js';
 
 /**
  * The questions that can be answered without BarkBot, from what stands on the desk. Pure functions of the content: an answer is
@@ -14,8 +14,11 @@ import { cite } from './cite.js';
 
 const decisionIn = (content) => content.one('decision', 'february');
 
-/** @returns {Part[]} */
-const covers = (market) => [cite(market, 'stock'), ' in stock for ', cite(market, 'orders'), ' orders'];
+/** @param {Content} content @param {any} decision @param {string} field @param {boolean} [isBare] */
+const decided = (content, decision, field, isBare) => cite(decision, field, isBare, content.one('file', whereIs(decision).file)?.title ?? 'The page');
+
+/** In a line that has said which market. @returns {Part[]} */
+const covers = (market) => [cite(market, 'stock', true), ' in stock for ', cite(market, 'orders', true), ' orders'];
 
 /** @param {Content} content @returns {Part[]} */
 function blocks(content) {
@@ -26,11 +29,11 @@ function blocks(content) {
   const why = (one) => (standing(one) === 'customs' ? ' waits for customs papers: ' : ' is short: ');
   const isOpen = market && decision.state === 'open';
   if (!markets.length) return ['There are no markets here, so I can’t say.'];
-  const first = late.length ? 'This is what stands in the way.' : 'No market does. Every market has the stock it needs.';
+  const first = late.length ? `I look at the markets${decision ? ' and the decision' : ''}. This stands in the way.` : 'No market does. Every market has the stock it needs.';
   return [
     first,
     ...late.flatMap((one) => [`\n${capital(inText(one))}${why(one)}`, ...covers(one), '.']),
-    ...(isOpen ? [`\nWhether to move units to ${inText(market)} is not decided: `, cite(decision, 'state'), '.'] : []),
+    ...(isOpen ? [`\nMoving units to ${inText(market)}: `, decided(content, decision, 'state'), '.'] : []),
   ];
 }
 
@@ -41,11 +44,12 @@ function moving(content) {
   if (!market) return ['I can’t work that out: the decision is gone, or the market it is about.'];
   const where = capital(inText(market));
   const isTold = decision.state === 'told';
-  const why = isTold ? `${COST}.` : story({ ...decision, state: 'moved' }, market, { heading: '', what: '', why: '' }).why;
-  if (decision.state === 'moved') return [`They are moved already. ${where} has `, ...covers(market), `. ${why}`];
-  const enough = standing(market) === 'ready' ? 'It has enough without them' : decision.units < missing(market) ? 'That is not enough' : 'That is enough';
-  const now = isTold ? '\nSomething else is decided: ' : '\nIt is not decided yet: ';
-  return [`${where} gets `, cite(decision, 'units'), ' more. It has ', ...covers(market), `. ${enough}. ${why}`, now, cite(decision, 'state'), '.'];
+  const isMoved = decision.state === 'moved';
+  const isEnough = isMoved ? standing(market) === 'ready' : missing(market) <= decision.units;
+  const why = costs(isEnough && !isTold);
+  if (isMoved) return [`They are moved already. ${where} has `, ...covers(market), `. ${why}`];
+  const enough = standing(market) === 'ready' ? 'It has enough without them' : isEnough ? 'That is enough' : 'That is not enough';
+  return [`${where} has `, ...covers(market), ', and would get ', decided(content, decision, 'units', true), ` more. ${enough}. ${why}`, '\nThe decision: ', decided(content, decision, 'state'), '.'];
 }
 
 /** @param {Content} content @returns {Part[]} */

@@ -123,7 +123,7 @@ test('its edges change its size, down to the least it can be', async () => {
   near(box(b.win('markets')).width, width - 100);
   b.fire(edge, 'pointerup', { clientX: 0, clientY: 0 });
   const now = box(b.win('markets'));
-  assert.deepEqual([now.left, now.top, now.width, now.height], [left, top, 420, 240]);
+  assert.deepEqual([now.left, now.top, now.width, now.height], [left, top, 420, 276]);
 });
 
 test('a press brings it to the front at once: surface, shadow, title and the mark in the Dock', async () => {

@@ -1,6 +1,6 @@
 import { hue } from '../../desk/people.js';
 import { html, icon } from '../../html.js';
-import { headline, standing, sums, waiting } from '../../launch/markets.js';
+import { headline, standing, standingWord, sums, waiting } from '../../launch/markets.js';
 import { number, percent } from '../../launch/words.js';
 import { cover, fortnight, status } from '../shared/stock.js';
 
@@ -60,22 +60,27 @@ export function rowHtml(market, { chosen, editing, owner, here }) {
   const hot = standing(market) !== 'ready' && ' hot';
   const stock = editing
     ? html`<input inputmode="numeric" value="${market.stock}" aria-label="In stock, ${market.title}">`
-    : html`<span data-stock-now>${number(market.stock)}</span>`;
+    : html`<span data-stock-now data-field="stock">${number(market.stock)}</span>`;
   return html`<div class="row tr${hot}${chosen && ' on'}" role="row" data-market="${market.id}"${chosen && html` aria-selected="true"`}>
-    <span class="co"><span class="code">${market.id}</span>${market.title}</span>${fortnight(market, 16)}<span class="n r">${number(market.orders)}</span>
+    <span class="co"><span class="code">${market.id}</span>${market.title}</span>${fortnight(market, 16)}<span class="n r" data-field="orders">${number(market.orders)}</span>
     <span class="n r cell" data-stock>${visitorHtml(here)}${stock}</span>${cover(market, LINE)}
     <span class="n q">Week ${market.week}</span><span class="q">${owner}</span>${status(market)}</div>`;
 }
 
+/** What a narrow table has no columns for, said about one market. Each stands here from the width where its column goes (apps.css). @param {Market} market @param {string} owner */
+export const restHtml = (market, owner) => html`<p><b>${market.title}</b><span data-rest="status">${standingWord(standing(market))}</span><span>14 days</span>${fortnight(market, 16)}</p>
+  <p><span data-rest="cover">Cover <b class="n">${percent(market.orders ? market.stock / market.orders : 0)}</b></span><span data-rest="week">Ships <b class="n">Week ${market.week}</b></span><span>Owner <b>${owner}</b></span></p>`;
+
 /** @param {Market[]} markets none of which is shown */
 export const emptyHtml = (markets) => html`<div class="empty">${markets.length ? 'Every market has the stock it needs' : 'There are no markets here'}</div>`;
 
-/** The one thing the eye meets first: the sum of the gaps you see at the line. @param {Market[]} markets */
+/** The one thing the eye meets first: what is missing where a market is short. What stands at customs is said for itself. @param {Market[]} markets */
 export function summary(markets) {
-  const { orders, covered, missing, spare } = sums(markets);
-  const figure = waiting(markets).length ? missing : spare;
-  return { figure: number(figure), words: headline(markets), covered: number(covered), orders: number(orders), share: percent(orders ? covered / orders : 0) };
+  const { orders, covered, missing, customs, spare } = sums(markets);
+  const figure = missing || (waiting(markets).length ? customs : spare);
+  const papers = missing && customs ? `${number(customs)} wait for customs · ` : '';
+  return { figure: number(figure), words: headline(markets), papers, covered: number(covered), orders: number(orders), share: percent(orders ? covered / orders : 0) };
 }
 
-export const summaryHtml = ({ figure, words, covered, orders, share }) =>
-  html`<span class="fig" data-figure>${figure}</span><span class="say">${words}</span><span class="grow"></span><span class="tot"><b data-covered>${covered}</b> of ${orders} orders covered · <b data-share>${share}</b></span>`;
+export const summaryHtml = ({ figure, words, papers, covered, orders, share }) =>
+  html`<span class="fig" data-figure>${figure}</span><span class="say">${words}</span><span class="grow"></span><span class="tot"><span data-papers>${papers}</span><b data-covered>${covered}</b> of ${orders} orders covered · <b data-share>${share}</b></span>`;

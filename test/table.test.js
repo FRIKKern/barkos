@@ -1,37 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { onTopOf } from '../src/store/edits.js';
+import { cell, change, chosen, codes, comes, press, row, starts, stocks, writes } from './help/table.js';
 import { open } from './stand-in/browser.js';
 import { Pen } from './stand-in/pen.js';
 import { until } from './store/looking.js';
 
 /** Launch markets: choosing, sorting, filtering, and writing a number. */
 
-const codes = (b) => b.all('.tr').map((row) => row.dataset.market).join(' ');
-const row = (b, id) => b.one(`.tr[data-market="${id}"]`);
-const cell = (b, id = 'GB') => row(b, id).querySelector('[data-stock]');
-const chosen = (b) => b.all('.tr.on').map((one) => one.dataset.market).join();
-const writes = (b, id, number) => {
-  b.double(cell(b, id));
-  b.write('.rows input', number);
-};
-const change = (b, id, number, key = 'Enter') => {
-  writes(b, id, number);
-  b.key(key);
-};
-/** From the keyboard, and nothing has moved yet. */
-const press = (b, words) => b.fire(b.button(words, '.seg button, .th'), 'click', { detail: 0 });
-/** Somebody else changes a number, and it lands here. */
-const comes = (b, id, stock) => {
-  b.store.commit({ label: 'Theirs', edits: [onTopOf(b.desk.content.one('market', id), { stock })] });
-  b.settle();
-};
-const stocks = (b) => codes(b).split(' ').map((id) => b.desk.content.one('market', id).stock);
-
 test('fourteen markets, and one figure that says what is missing', async () => {
   const b = await open();
   assert.equal(b.all('.tr').length, 14);
-  assert.equal(b.text('.sum'), '4,314units missing in three markets45,646 of 49,960 orders covered · 91%');
+  assert.equal(b.text('.sum'), '2,108units missing in two markets2,206 wait for customs · 45,646 of 49,960 orders covered · 91%');
   assert.equal(b.all('.tr.hot').map((one) => one.dataset.market).join(), 'GB,IT,CH');
   assert.equal(b.all('.tr .gap').length, 3, 'a gap only where something is missing');
   assert.equal(row(b, 'CH').querySelector('.gap').style.transform, 'scaleX(1)');
@@ -109,7 +88,7 @@ test('a number can be written, and everything follows it', async () => {
   const b = await open();
   change(b, 'GB', '7,900');
   assert.match(row(b, 'GB').textContent, /7,900.*101%.*Ready/s);
-  assert.match(b.text('.sum'), /two markets47,261 of 49,960 orders covered · 95%$/);
+  assert.match(b.text('.sum'), /^493units missing in one market2,206 wait for customs · 47,261 of 49,960 orders covered · 95%$/);
   assert.match(b.text('.live'), /2 not readyGBUnited Kingdom101%Ready/);
   assert.match(b.text('[data-sentence="stand"]'), /^Twelve of fourteen markets have the stock they need\. ItalyAiko is short/);
   assert.match(b.text('.note'), /United Kingdom changed from 6,200 to 7,900/);
@@ -153,6 +132,10 @@ test('when every market is ready it is said everywhere, and an empty filter spea
 
 const lateWays = {
   'the filter': (b) => press(b, /^Not ready/),
+  'the filter, with a number from somebody else on its way,': (b) => {
+    starts(b, 'IT', 2600);
+    press(b, /^Not ready/);
+  },
   'the View menu': (b) => {
     b.tap(b.button(/^View$/, '.mi'));
     b.tap(b.button(/^Markets Not Ready/, '.menu button'));
@@ -193,8 +176,9 @@ test('those that aren’t ready come and go as others change them, each to its p
 
 test('sorted by a number that is on its way, the column is put right once it has landed, and only then', async () => {
   const b = await open();
-  writes(b, 'GB', '1');
+  starts(b, 'GB', 1);
   press(b, /^In stock/);
+  assert.notDeepEqual(stocks(b), stocks(b).toSorted((one, other) => other - one));
   b.settle();
   const sorted = codes(b);
   assert.deepEqual(stocks(b), stocks(b).toSorted((one, other) => other - one));
@@ -208,7 +192,7 @@ test('sorted by a number that is on its way, the column is put right once it has
 
 test('while a number is being written no row moves, and what waited comes afterwards', async () => {
   const b = await open();
-  writes(b, 'GB', '1');
+  starts(b, 'GB', 1);
   press(b, /^In stock/);
   b.fire(cell(b, 'IT'), 'dblclick');
   const early = codes(b);

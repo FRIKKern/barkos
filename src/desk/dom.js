@@ -28,6 +28,9 @@ export function become(element, other) {
   return true;
 }
 
+/** Whether this is the one among many that is pointed at, for the eye and for whoever hears the page. @param {HTMLElement} element @param {boolean} is */
+export const point = (element, is) => (is ? element.setAttribute('aria-current', 'true') : element.removeAttribute('aria-current'));
+
 /** Focus without scrolling anything into view. @param {HTMLElement | null | undefined} element */
 export const focus = (element) => element?.focus?.({ preventScroll: true });
 

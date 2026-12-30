@@ -148,12 +148,12 @@ test('taken as soon as it leaves the Dock, it is never left smaller than a windo
   const { down, move, up } = hand(b, 'e');
   down(800, 900);
   move(801, 900);
-  assert.ok(lies(b).height < 240);
+  assert.ok(lies(b).height < 276);
   b.frame();
   up(801, 900);
   b.settle();
   const { width, height, top } = lies(b);
-  assert.ok(width >= 420 && height >= 240 && top <= 952, `${width} by ${height} at ${top}`);
+  assert.ok(width >= 420 && height >= 276 && top <= 952, `${width} by ${height} at ${top}`);
   isWhole(b);
 });
 

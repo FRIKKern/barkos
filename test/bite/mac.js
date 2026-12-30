@@ -185,7 +185,8 @@ export const mac = (plant) => [
   ]),
   ...plant('hand-and-keys', 'apps/document/writing/hand.js', [['anybody who opens the page is put among its words', 'if (this.caret.left) focus', 'focus']]),
   ...plant('hand-and-keys', 'desk/dock.js', [['names come up under a window that is dragged over the Dock', ' && (!event?.buttons || this.isOurs)', '']]),
-  ...plant('hand-and-keys', 'desk/desk.js', [
+  ...plant('menus', 'desk/hosts.js', [['the field closes when a menu is opened', "'.mi, .menu, .dock", "'.dock"]]),
+  ...plant('hand-and-keys', 'desk/hosts.js', [
     ['a press beside the menu saves the number', 'defaultPrevented || ', ''],
     ['moving a window behind saves the number', 'bar || target.closest', 'target.closest'],
     ['a light behind saves the number', ', .ctl', ''],

@@ -10,6 +10,7 @@ import { files } from './files.js';
 import { fits } from './fits.js';
 import { mac } from './mac.js';
 import { speed } from './speed.js';
+import { table } from './table.js';
 import { then } from './then.js';
 import { theme } from './theme.js';
 import { trial } from './trial.js';
@@ -56,7 +57,9 @@ export const faults = [
     ['a window opened in the middle shows another figure', 'if (this.amounts.size) this.behind.add(watcher);', ''],
     ['the place’s answer starts the figures too early', '    if (same) return;\n', ''],
     ['the figure runs past what is true', 'amount.seen = Math.min(high, Math.max(low, x));', 'amount.seen = x * 1.02;'],
-    ['the figures don’t wait for the button', 'const wait = back ? 0 : Math.max(0, this.clearAt - now());', 'const wait = 0;'],
+    ['the figures don’t wait for the button', 'const wait = back || written ? 0 : Math.max(0, this.clearAt - now());', 'const wait = 0;'],
+    ['a number you wrote yourself waits for a button', 'back || written ? 0', 'back ? 0'],
+    ['what was on its way cuts the next journey short', '    amount.value.show = () => {};\n    amount.value.set(amount.goal);\n', ''],
   ]),
   ...plant('deciding', 'apps/document/page.js', [
     ['the words on the page turn a little after the figures', 'if (say(count, notReady(value))) moves.turned([count]);', 'this.host.motion.after(40, () => say(count, notReady(value)));'],
@@ -79,9 +82,6 @@ export const faults = [
   ]),
   ...plant('deciding', 'apps/shared/deciding.js', [['anybody can decide', 'isMine: () => desk.who() === desk.me,', 'isMine: () => true,']]),
   ...plant('deciding', 'launch/words.js', [['it says 100 % while something is missing', 'part < 1 ? Math.min(99, whole) : whole', 'whole']]),
-  ...plant('table', 'apps/shared/stock.js', [['Switzerland has no gap', "const ready = standing({ stock, orders }) === 'ready';", "const ready = standing({ stock, orders }) !== 'short';"]]),
-  ...plant('table', 'launch/markets.js', [['what Germany has over helps the United Kingdom', 'covered: orders - gap', 'covered: Math.min(orders, add((market) => market.stock))']]),
-  ...plant('table', 'apps/sheets/sheet.js', [['a press somewhere else loses the number you wrote', '&& this.finish(true);', '&& this.finish(false);']]),
 
   // ---------- ⌘K ----------
   ...plant('question', 'desk/palette.js', [
@@ -118,7 +118,7 @@ export const faults = [
 
   ...barkbot(plant), ...fields(plant),
   ...files(plant),
-  ...fits(plant),
+  ...fits(plant), ...table(plant),
 
   // ---------- light and dark ----------
   ...theme(plant),
@@ -244,7 +244,6 @@ export const faults = [
   ]),
   ...plant('menus', 'desk/desk.js', [
     ['a name with nothing behind it is shown', '!file.empty && this.appFor(file.kind)', 'true'],
-    ['the field closes when a menu is opened', "'.mi, .menu, .dock", "'.dock"],
     ['somebody signed in is offered to be somebody else', 'this.here.areOthers ? [] : this.others', 'false ? [] : this.others'],
   ]),
   ...plant('menus', 'desk/keys.js', [['⇧⌘Z takes back one more', 'if (redo) hand.redo();', 'if (redo) hand.undo();']]),
@@ -336,7 +335,7 @@ export const faults = [
     ['she signs out, and the others go on seeing her', 'await within(GOODBYE, store.goodbye());', ''],
   ]),
   ...plant('faces', 'desk/desk.js', [['a window that lies behind says where you are', 'if (this.windows.front() === window) this.here.turnTo', 'this.here.turnTo']]),
-  ...plant('windows', 'apps/sheets/index.js', [['a table that is closed goes on listening', '        sheet.deaf();\n', '']]),
+  ...plant('windows', 'apps/sheets/index.js', [['a table that is closed goes on listening', '        sheet.stop();\n', '']]),
   ...plant('faces', 'apps/document/page.js', [['two people who aren’t here have their cursors on the page', 'const isScenery = !this.host.here.areOthers;', 'const isScenery = true;']]),
 
   ...plant('cursors', 'apps/document/writing/cursors.js', [

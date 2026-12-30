@@ -32,7 +32,7 @@ test('somebody decides just as a page is closed and opened again: the new one sa
     nora.pen = new Pen(nora);
     mateo.tap(mateo.button(/^Tell customers/, '.decide button'));
     await run(700);
-    for (const says of ['We tell customers in the United Kingdom', 'The February batch stays where it is']) assert.ok(page(nora).some((text) => text.startsWith(says)), `opened after ${ms} ms: ${page(nora).join('\n')}`);
+    for (const says of ['We tell customers in the United Kingdom', 'The 1,700 units of the February batch stay where they are']) assert.ok(page(nora).some((text) => text.startsWith(says)), `opened after ${ms} ms: ${page(nora).join('\n')}`);
   }
 });
 

@@ -72,10 +72,21 @@
 .tr.hot .n.q { color: var(--fg2); }
 .tr.hot .sp i.z { background: var(--fg); }
 .tr:first-child .m { top: -6px; }
+/* what you pressed in an answer, there and where it stands: a line under it, for a shade alone is too faint to find */
+.cite[aria-current] .is, .tr [aria-current], .col .cited [aria-current], .tk1[aria-current] .tx { color: var(--fg); text-decoration: underline 2px; text-underline-offset: 3px; text-decoration-skip-ink: none; }
 .cell { position: relative; align-self: stretch; display: flex; align-items: center; justify-content: flex-end; }
 .who { position: absolute; right: -8px; top: calc(50% - var(--ch) / 2); width: 72px; height: var(--ch); border-radius: 5px; box-shadow: inset 0 0 0 1.5px var(--c); pointer-events: none; }
 .who b { position: absolute; left: 0; top: 0; width: 20px; height: var(--ch); border-radius: 5px 0 0 5px; background: var(--c); color: var(--ink); font-size: 12px; line-height: var(--ch); font-weight: 600; text-align: center; letter-spacing: 0; }
 .cell input { position: absolute; right: -8px; top: calc(50% - var(--ch) / 2); width: 72px; height: var(--ch); border-radius: 5px; padding: 0 8px; text-align: right; background: var(--win); box-shadow: 0 0 0 2px var(--lit); font-variant-numeric: tabular-nums; user-select: text; -webkit-user-select: text; }
+/* the columns there is no room for, about the market you have gone to. A window can be made wider, and a phone can't: there it holds at every width */
+.rest { display: none; flex: none; padding: 8px 16px; border-top: 1px solid var(--line); font-size: 12px; line-height: 16px; color: var(--fg2); white-space: nowrap; }
+.rest p { display: flex; align-items: center; gap: 12px; }
+.rest p + p { margin-top: 4px; }
+.rest p:first-child { gap: 8px; }
+.rest p:first-child b { margin-right: auto; overflow: hidden; text-overflow: ellipsis; }
+.rest b { font-weight: 500; color: var(--fg); }
+.rest [data-rest] { display: none; }
+@media (pointer: coarse) { .rest:not(:empty) { --rest: block; } }
 .empty { height: 72px; display: flex; align-items: center; justify-content: center; color: var(--fg2); }
 
 /* Each step begins where the columns no longer have room, so nothing is cut at any width a window can have (test/fits.test.js) */
@@ -83,28 +94,46 @@
 @container (max-width: 967px) {
   .row { grid-template-columns: minmax(136px, 1fr) 76px 72px 232px 56px 78px; }
   .row > :nth-child(2), .row > :nth-child(7), .tot { display: none; }
+  .rest:not(:empty) { display: var(--rest, none); }
 }
 @container (max-width: 797px) {
   .row { grid-template-columns: minmax(136px, 1fr) 76px 72px 232px 78px; }
   .row > :nth-child(6) { display: none; }
+  .rest [data-rest="week"] { display: inline; }
 }
 @container (max-width: 721px) {
   .row { grid-template-columns: minmax(136px, 1fr) 76px 72px 78px; }
   .row > :nth-child(5) { display: none; }
+  .rest [data-rest="cover"] { display: inline; }
 }
 /* what the page says of being saved needs the room. Share is in the File menu too, and who is here in the menu bar */
 @container (max-width: 560px) {
   .tb .seg, .document .tb:has(.sub:not(:empty)) .pp, .document .tb:has(.sub:not(:empty)) .bt { display: none; }
 }
+/* every number that can be cited is here at every width. The headings over them may reach out to the left, where there is room */
 @container (max-width: 469px) {
-  .row { grid-template-columns: minmax(136px, 1fr) 72px 78px; }
-  .row > :nth-child(3) { display: none; }
+  .row { --cg: 12px; grid-template-columns: minmax(136px, 1fr) 48px 72px 78px; }
+  .th.r { justify-self: end; }
+  .rest:not(:empty) { display: block; }
 }
 /* narrower than a window can be made, but not than the scene on a phone (scenes.js) */
 @container (max-width: 419px) {
   .sum { padding: var(--sumt) 16px 0; }
-  .row { --cg: 12px; margin: 0 4px; }
+  .sum .say { white-space: normal; line-height: 20px; text-wrap: balance; }
+  .row { margin: 0 4px; grid-template-columns: minmax(98px, 1fr) 46px 60px 70px; }
   .rows .row { --out: 4px; }
+  .tr .code { display: none; }
+}
+/* the smallest phone, and the smallest window. The word has no room, and its sign says it: a tick, a full dot or an open one. Under the table it is said in words */
+@container (max-width: 341px) {
+  .row { grid-template-columns: minmax(98px, 1fr) 46px 64px 24px; }
+  .th:last-child { padding-left: 0; }
+  .th:last-child svg { display: none; }
+  .tr .st { justify-content: center; gap: 0; font-size: 0; }
+  .tr .st.ready u { width: 4px; height: 8px; margin-top: -3px; border: solid var(--fg3); border-width: 0 1.5px 1.5px 0; border-radius: 0; transform: rotate(45deg); }
+  .rest p:first-child { gap: 6px; }
+  .rest p:first-child b { margin-right: 0; }
+  .rest [data-rest="status"] { display: inline; margin-right: auto; }
 }
 
 /* ---------- Agility: a page ---------- */
@@ -126,6 +155,9 @@
 .col p + p { margin-top: 16px; }
 .col h1, .col h2, .col p { white-space: pre-wrap; } /* every space somebody writes is one */
 .col .theirs { color: var(--fg2); }
+/* where an answer led you. It takes no room, so no word moves */
+.col .cited { position: relative; border-radius: 2px; background: var(--on); box-shadow: 0 0 0 8px var(--on); }
+.col .cited::before { content: ""; position: absolute; inset: -8px auto -8px -10px; width: 2px; background: var(--fg2); pointer-events: none; }
 .choice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; line-height: 18px; letter-spacing: -.003em; color: var(--fg2); user-select: none; -webkit-user-select: none; cursor: default; }
 .choice span { margin-right: 4px; }
 
@@ -195,7 +227,7 @@
 .tk1.on { background: var(--on); }
 
 /* ---------- BarkBot: the conversations at the left, and the one you are in ---------- */
-.bot { flex: 1 1 0; min-height: 0; display: flex; }
+.bot { container: bot / size; flex: 1 1 0; min-height: 0; display: flex; }
 .talks { width: 224px; flex: none; padding: 4px 8px 8px; overflow-y: auto; overflow-x: hidden; border-right: 1px solid var(--line); }
 .talks .one { --ring-x: 1.02; --ring-y: 1.08; display: block; width: 100%; padding: 7px 10px; text-align: left; }
 .talks .one.on { background: var(--on); }
@@ -203,23 +235,31 @@
 .talks b { font-weight: 500; }
 .talks span { font-size: 12px; line-height: 16px; color: var(--fg2); }
 .talk { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
-.head { display: none; height: 40px; flex: none; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid var(--line); }
-.head .bt { display: flex; align-items: center; gap: 4px; padding: 0 9px 0 6px; }
-.head svg { transform: scaleX(-1); }
+.head { display: flex; height: 40px; flex: none; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+.head [data-act] { flex: none; }
+.head .bt { display: none; align-items: center; gap: 4px; padding: 0 9px 0 6px; }
+.head [data-act="list"] svg, .strip .back svg { transform: scaleX(-1); }
 .head b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* it follows the answer itself (talking.js), so the browser must not */
-.log { overflow-anchor: none; scrollbar-gutter: stable; flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+/* words that go on under its edge fade out there, and don't look like the end of the answer. The last of them stands higher up */
+.log { mask-image: linear-gradient(to top, transparent, #000 20px); overflow-anchor: none; scrollbar-gutter: stable; flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; }
 /* a short conversation stands at the foot too, right over the field */
 .said-here { max-width: 644px; min-height: 100%; margin: 0 auto; padding: 24px 32px 0; display: flex; flex-direction: column; justify-content: flex-end; font-size: 14px; line-height: 22px; }
 .said-here p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .said-here .you { align-self: flex-end; max-width: 84%; margin-bottom: 20px; padding: 7px 13px; border-radius: 14px; background: var(--on); }
 .said-here .barkbot { margin-bottom: 28px; }
+.said-here .barkbot p + p:not(:empty) { margin-top: 8px; }
 .cite { --ring-x: 1.04; --ring-y: 1.12; display: inline-block; max-width: 100%; padding: 0 6px; border-radius: 5px; background: var(--on); font-size: 13px; line-height: 20px; text-align: left; white-space: normal; vertical-align: baseline; }
 .cite svg { display: inline-block; vertical-align: -1.5px; color: var(--fg3); }
 .cite .at, .cite .was { color: var(--fg2); }
 .cite .is { font-weight: 600; }
+/* the sentence has said the place: the eye is spared it, and whoever hears the page is not */
+.cite.bare { position: relative; }
+.cite.bare .at { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .cite.off .is { font-weight: 400; color: var(--fg2); }
-.field { width: 100%; max-width: 644px; flex: none; margin: 0 auto; padding: 0 32px 20px; }
+/* it keeps the room of a scroll bar free, as the conversation does; the 4 px are for the ring round a button */
+.field { flex: none; margin-top: -4px; padding: 4px 32px 20px; overflow: hidden; scrollbar-gutter: stable; }
+.field > * { max-width: 580px; margin: 0 auto; }
 .offers { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 12px; }
 .offers.off { visibility: hidden; }
 .field .box { display: flex; align-items: flex-end; gap: 8px; padding: 7px 7px 7px 13px; border-radius: 12px; background: var(--win); box-shadow: inset 0 0 0 1px var(--ring); cursor: text; }
@@ -234,11 +274,91 @@
 @container (max-width: 619px) {
   .talks { width: 100%; border-right: 0; }
   .bot:not(.listing) .talks, .bot.listing .talk { display: none; }
-  .head { display: flex; }
+  .head [data-act="list"] { display: flex; }
   .said-here { padding: 20px 16px 0; }
-  .field { padding: 0 16px 16px; }
+  .field { padding: 4px 16px 16px; }
+  .field > * { max-width: 612px; }
+}
+/* a switch, as in the settings of a Mac */
+.follow { height: 28px; padding: 0 8px; display: flex; align-items: center; gap: 7px; color: var(--fg2); white-space: nowrap; }
+.follow i { position: relative; width: 24px; height: 14px; border-radius: 7px; background: var(--bar); }
+.follow i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 10px; height: 10px; border-radius: 5px; background: var(--win); }
+.follow[aria-checked="true"] i { background: var(--fg2); }
+.follow[aria-checked="true"] i::after { left: 12px; }
+
+/* ---------- the files beside the conversation. An app in there asks how wide its own place is, not the window ---------- */
+.split, .pane { display: none; }
+.pane { min-width: 0; flex-direction: column; border-left: 1px solid var(--line); }
+.strip { height: var(--strip, 40px); flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px; border-bottom: 1px solid var(--line); }
+.strip .back { display: flex; align-items: center; gap: 4px; padding: 0 9px 0 6px; flex: none; }
+.strip .sub { margin-left: auto; padding-left: 8px; font-size: 12px; line-height: 16px; color: var(--fg3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1000 auto; }
+.strip .add { --ground: var(--on); width: 26px; height: 26px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--fg2); }
+.tabs { height: 34px; margin: 0; padding: 4px; min-width: 60px; flex: 0 1 auto; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tab { display: flex; flex: none; align-items: center; height: 26px; max-width: 240px; border-radius: 6px; padding-right: 3px; color: var(--fg2); }
+.tab.on { background-color: var(--on); color: var(--fg); }
+.tab button { height: 26px; padding: 0 4px 0 8px; min-width: 0; color: inherit; }
+.tab button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab.preview button span { font-style: italic; }
+.tab button[data-act] { width: 20px; height: 20px; padding: 0; flex: none; justify-content: center; opacity: .55; }
+.tab:not(.on):not(.pinned) .nail { display: none; }
+.tab button[data-act]:hover, .tab button[aria-pressed="true"] { opacity: 1; }
+.nail[aria-pressed="true"] g { fill: currentColor; }
+.spot, .place { flex: 1 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.place > .app { container-type: inline-size; }
+.tools { height: 40px; flex: none; display: flex; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--line); }
+.tools .seg { margin-left: 0; }
+.tools:has(> .slot) { display: none; }
+.own { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; color: var(--fg2); }
+.split { position: relative; z-index: 3; width: 9px; margin: 0 -5px 0 -4px; flex: none; cursor: col-resize; touch-action: none; outline: 0; }
+.split:focus-visible { background: linear-gradient(var(--lit), var(--lit)) center / 2px 100% no-repeat; }
+/* only one of the two has room, and it is the file when you have asked for it */
+@container bot (max-width: 959px) {
+  .bot.with .head [data-act="file"] { display: flex; }
+  .bot.reading .pane { display: flex; flex: 1 1 0; border-left: 0; }
+  .bot.reading .talks, .bot.reading .talk { display: none; }
+}
+/* both. The conversation is never less than 440 px wide, and the file never less than 520 (divide.js) */
+@container bot (min-width: 960px) {
+  .bot.with .split { display: block; }
+  .bot.with .head { height: var(--strip, 40px); }
+  .bot.with .pane { display: flex; flex: none; width: clamp(520px, var(--file), 100cqw - 440px); }
+  .strip .back { display: none; }
+}
+@container bot (min-width: 960px) and (max-width: 1183px) {
+  .bot.with .head [data-act="list"] { display: flex; }
+  .bot.with:not(.listing) .talks, .bot.with.listing .talk { display: none; }
+  .bot.with.listing .talks { flex: 1 1 0; width: auto; border-right: 0; }
+}
+@container bot (min-width: 1184px) { .bot.with .pane { width: clamp(520px, var(--file), 100cqw - 664px); } }
+/* in a low window the conversation keeps its room, and what can be asked is in ⌘K */
+@container bot (max-height: 392px) { .offers { display: none; } .field { padding-bottom: 8px; } }
+/* and in a lower one the sum over the table is on one line, so there is room for a market and for what stands under it */
+@container bot (max-height: 316px) {
+  .pane .sum { --sum: 40px; --fs: 24px; --fl: 32px; align-items: center; padding-top: 0; }
+  .pane .sum .say { font-size: 13px; line-height: 16px; }
 }
 @media (pointer: coarse) { .field textarea { font-size: 16px; } }
+/* where the words of the buttons would push the last one out of sight, their signs say it */
+@container bot (max-width: 439px) {
+  .head { gap: 6px; }
+  .head .bt, .strip .back { width: 28px; padding: 0; justify-content: center; }
+  .head .bt span, .strip .back span { display: none; }
+  .head b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; line-height: 16px; }
+  .tab { max-width: min(240px, 100cqw - 98px); }
+}
+/* a finger needs 44 px. What is added round a button is a border nobody sees, so all of it looks as it does for a mouse */
+@media (pointer: coarse) {
+  .bot { --strip: 48px; }
+  .head { height: var(--strip); }
+  .head .bt, .strip .back { min-width: 44px; height: 44px; justify-content: center; border: solid transparent; border-width: 8px 0; border-radius: 6px / 14px; }
+  .head .bt::before, .strip .back::before { border-radius: 6px; }
+  .head .follow { height: 44px; }
+  .strip .add { width: 44px; height: 44px; border: 9px solid transparent; }
+  .tabs { height: 44px; padding: 0 4px; }
+  .tab { height: 44px; max-width: min(240px, 100cqw - 132px); padding-right: 0; border: solid transparent; border-width: 9px 0; border-radius: 6px / 15px; background-clip: padding-box; }
+  .tab button { height: 44px; border: solid transparent; border-width: 9px 0; }
+  .tab button[data-act] { width: 44px; height: 44px; border: 12px solid transparent; }
+}
 
 /* ---------- Pictures: the still from edge to edge, its state and one thing to do under it ---------- */
 .film { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }

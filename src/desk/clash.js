@@ -30,7 +30,7 @@ import { onTopOf, sameContent } from '../store/edits.js';
  * @property {boolean} isLast whether `theirs` is as they left it, or you have changed it since, in another way or another window
  * @property {boolean} isUndo you didn't write `mine` now: it is what undo would have brought back
  * @property {() => void} again does yours once more, on top of theirs
- * @typedef {{ landed?: () => void, back?: boolean, undoes?: string, tries?: number }} How `undoes`: the change it takes back
+ * @typedef {{ landed?: () => void, back?: boolean, written?: boolean, undoes?: string, tries?: number }} How `undoes`: the change it takes back
  */
 
 const TRIES = 3;

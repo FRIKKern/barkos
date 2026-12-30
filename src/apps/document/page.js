@@ -3,6 +3,7 @@ import { hue } from '../../desk/people.js';
 import { draw, fill, html, icon } from '../../html.js';
 import { moveWords, story } from '../../launch/decision.js';
 import { howItStands, missingText, notReady, waiting } from '../../launch/markets.js';
+import { number } from '../../launch/words.js';
 import { deciding } from '../shared/deciding.js';
 import { cover, followStock, status, turning, wordsOf } from '../shared/stock.js';
 import { writing } from './writing/begin.js';
@@ -209,6 +210,7 @@ export class Page {
     }
     if (say(count, notReady(value))) moves.turned([count]);
     this.face.still(() => moves.turned(this.say(['stand'])));
+    if (this.outdated(STORY).join() === 'why') this.tell(); // what was decided costs something else with another stock
   }
 
   rowOf(id) {
@@ -251,12 +253,19 @@ export class Page {
     return /** @type {HTMLElement} */ (carrying(this.column, 'para', para.id));
   }
 
-  /** Brings one of its sentences into sight, and it comes up as if it had just turned. @param {string} name */
-  goTo(name) {
-    const para = this.paper.paras.get(`${this.paper.page}-${name}`);
+  /**
+   * Brings one of its sentences into sight and marks it, and it comes up as if it had just turned. An answer that cites how many
+   * units it is about leads to the sentence that says so, and that is not the same one before and after it is decided.
+   * @param {string} name @param {string} [field]
+   */
+  goTo(name, field) {
+    const figure = field === 'units' ? () => number(this.decision?.units ?? 0) : null;
+    const called = (one) => this.paper.paras.get(`${this.paper.page}-${one}`);
+    const para = called((figure && STORY.find((one) => !called(one)?.gone && called(one)?.text.includes(figure()))) ?? name);
     const element = para && !para.gone && this.elementOf(para);
     if (!element) return;
-    this.face.hand.caret.inSight({ para, offset: 0 });
+    this.face.cite(para.id, figure);
+    for (const offset of [para.text.length, 0]) this.face.hand.caret.inSight({ para, offset }); // all of it, and where it begins if there isn’t room
     this.host.moves.turned([element]);
   }
 
@@ -344,6 +353,7 @@ export class Page {
   // ---------- deciding ----------
 
   click(event) {
+    this.face.cite(null);
     const button = event.target.closest('button');
     if (!button || !this.host.press.counts(event, button)) return;
     const { act, keep } = button.dataset;

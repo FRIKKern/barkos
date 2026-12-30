@@ -56,17 +56,17 @@ export const sheets = {
     const sheet = new Sheet(host);
     return {
       sheet,
-      stands: () => ({ sort: sheet.sort, only: sheet.only, chosen: sheet.chosen, ids: sheet.ids }),
+      stands: () => ({ sort: sheet.sort, only: sheet.only, chosen: sheet.chosen, isMet: sheet.isMet, cited: sheet.cited, ids: sheet.ids }),
       focus: () => focus(sheet.field() ?? sheet.rows),
-      show({ row, only, edit }) {
+      show({ row, field, only, edit }) {
         if (edit) sheet.edit(edit);
         else if (only) sheet.show(only);
-        else if (row) sheet.goTo(row);
+        else if (row) sheet.goTo(row, field);
       },
       save: ({ stay = false } = {}) => sheet.finish(true, stay),
       unmount: () => {
         sheet.finish(false);
-        sheet.deaf();
+        sheet.stop();
         host.stop();
       },
     };

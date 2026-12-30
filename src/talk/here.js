@@ -22,7 +22,7 @@ const inWords = (parts) => parts.flatMap((part) => (typeof part === 'string' ? (
 
 /** @param {import('../store/contract.js').Store} store @param {import('../motion/motion.js').Motion} motion @returns {import('./contract.js').Talk} */
 export function talkHere(store, motion) {
-  const content = createContent(store, ['market', 'decision', 'task', 'person']);
+  const content = createContent(store, ['market', 'decision', 'task', 'person', 'file', 'page']);
   /** @type {Set<{ id: string, listen(conversation: Conversation): void }>} */
   const followers = new Set();
   let count = 0;

@@ -7,22 +7,22 @@ import { number } from '../launch/words.js';
  * @typedef {import('../store/contract.js').Doc} Doc
  */
 
-/** `file` and `at` are what the desk opens. A decision has no name of its own, and is written in a paragraph of the launch. */
+/** `file` and `at` are what the desk opens. */
 const PLACES = {
-  market: { file: 'markets', at: (id) => ({ row: id }), name: ({ title }) => title },
-  task: { file: 'tasks', at: (id) => ({ task: id }), name: ({ title }) => title },
-  decision: { file: 'launch', at: () => ({ para: 'what' }), name: () => 'February batch' },
+  market: { file: 'markets', at: (id, field) => ({ row: id, field }) },
+  task: { file: 'tasks', at: (id) => ({ task: id }) },
+  decision: { file: 'launch', at: (id, field) => ({ para: 'what', field }) },
 };
-const STATES = { open: 'Open', done: 'Done', moved: 'Moved', told: 'Customers told' };
+const STATES = { task: { open: 'Open', done: 'Done' }, decision: { open: 'Not decided', moved: 'Moved', told: 'Customers told' } };
 
 /** Everything that can be cited. */
 export const TYPES = Object.keys(PLACES);
 
-/** @param {{ type: string, id: string }} cite */
-export const whereIs = ({ type, id }) => ({ file: PLACES[type].file, at: PLACES[type].at(id) });
+/** @param {{ type: string, id: string, field?: string }} cite */
+export const whereIs = ({ type, id, field }) => ({ file: PLACES[type].file, at: PLACES[type].at(id, field) });
 
 /** @param {Doc} doc @param {string} field */
-export const valueOf = (doc, field) => (field === 'state' ? (STATES[doc.state] ?? 'Open') : number(doc[field]));
+export const valueOf = (doc, field) => (field === 'state' ? (STATES[doc.type][doc.state] ?? STATES[doc.type].open) : number(doc[field]));
 
-/** @param {Doc} doc @param {string} field @returns {Cite} */
-export const cite = (doc, field) => ({ type: doc.type, id: doc.id, field, place: PLACES[doc.type].name(doc), said: valueOf(doc, field) });
+/** `place`: a decision has no name of its own, and is called what the file is called that it opens. @param {Doc} doc @param {string} field @param {boolean} [isBare] @param {string} [place] @returns {Cite} */
+export const cite = (doc, field, isBare = false, place = doc.title) => ({ type: doc.type, id: doc.id, field, place, said: valueOf(doc, field), isBare });

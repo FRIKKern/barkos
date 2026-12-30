@@ -5,6 +5,8 @@ import { all, focus } from './dom.js';
 import { isWriting } from './editing.js';
 import { DOCK, MENUS, TRIAL } from './menubar.js';
 
+const HERE = 'here'; // under a button in a window
+
 /**
  * The menus. One opens under the finger, not after it, so a single stroke can open it, slide and choose.
  *
@@ -45,8 +47,13 @@ export class Menus {
     document.addEventListener('keydown', (event) => this.key(event) && event.stopPropagation(), true);
   }
 
-  /** There at once. @param {string | null} name @param {HTMLElement | null} [icon] in the Dock */
-  show(name, icon = null) {
+  /** A menu an app has under one of its own buttons. @param {HTMLElement} button @param {import('./commands.js').Lines} lines */
+  under(button, lines) {
+    this.show(HERE, button, lines);
+  }
+
+  /** There at once. @param {string | null} name @param {HTMLElement | null} [icon] in the Dock, or another button that has one @param {import('./commands.js').Lines} [lines] */
+  show(name, icon = null, lines = undefined) {
     const { element, document } = this.desk;
     const old = this.element();
     this.open = name;
@@ -54,7 +61,7 @@ export class Menus {
     this.icon = icon;
     this.mark(null);
     this.typed = '';
-    for (const button of all(element, '.mi, .di')) {
+    for (const button of all(element, '.mi, .di, [aria-haspopup]')) {
       const on = Boolean(name) && (icon ? button === icon : button.dataset.menu === name);
       button.classList.toggle('open', on);
       button.setAttribute('aria-expanded', String(on));
@@ -63,15 +70,24 @@ export class Menus {
     if (old && name) old.remove();
     else if (old) this.fadeOut(old);
     if (!name) return this.giveBack();
-    this.lines = linesOf(this.desk, name, icon?.dataset.app);
-    const menu = draw(document, html`<div class="menu${icon && ' above'}" role="menu" aria-label="${icon?.getAttribute('aria-label') ?? name}">${name === TRIAL && this.trialHtml()}${this.lines.map((line, i) => this.html(line, i))}</div>`);
+    this.lines = lines ?? linesOf(this.desk, name, icon?.dataset.app);
+    const menu = draw(document, html`<div class="menu${name === DOCK && ' above'}" role="menu" aria-label="${icon?.getAttribute('aria-label') ?? name}">${name === TRIAL && this.trialHtml()}${this.lines.map((line, i) => this.html(line, i))}</div>`);
     element.appendChild(menu);
+    if (name === HERE) return this.atButton(icon, menu);
     menu.style.left = `${icon ? this.overIcon(icon, menu) : this.underTitle(/** @type {HTMLElement} */ (element.querySelector(`[data-menu="${name}"]`)), menu)}px`;
   }
 
   /** From the left edge of its title, or as far in as it must be to be seen whole. @param {HTMLElement} title @param {HTMLElement} menu */
   underTitle(title, menu) {
     return Math.min(title.offsetLeft, Math.max(8, this.desk.element.offsetWidth - menu.offsetWidth - 8));
+  }
+
+  /** From its left edge, as far in and as far up as it must be to be seen whole. @param {HTMLElement} button @param {HTMLElement} menu */
+  atButton(button, menu) {
+    const { offsetWidth: w, offsetHeight: h } = this.desk.element;
+    const { left, bottom } = button.getBoundingClientRect();
+    menu.style.left = `${Math.round(Math.max(8, Math.min(left, w - menu.offsetWidth - 8)))}px`;
+    menu.style.top = `${Math.round(Math.max(8, Math.min(bottom + 4, h - menu.offsetHeight - 8)))}px`;
   }
 
   /** In the middle above it, on a whole pixel. @param {HTMLElement} icon @param {HTMLElement} menu */

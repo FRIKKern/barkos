@@ -19,13 +19,14 @@ import { discs, followPeople } from './people.js';
  * @property {boolean} hidden with its whole app, and only that: a window that is away stays in the Dock
  * @property {import('./frame.js').Place | null} before where it was before it filled the desk
  * @property {import('./frame.js').Place} [turned] where it stood before the phone turned
- * @property {{ density?: import('./density.js').Density, behind?: number }} laid how its lines were laid when it was opened
+ * @property {{ density?: import('./density.js').Density, behind?: number, widened?: Record<'from' | 'to', import('./frame.js').Place> }} laid how its lines were laid when it was opened, and what it was before it took more room
  * @property {any} work what the app gave back when it was mounted
  * @property {string} [row] where in the file you are
  * @property {boolean} [isTapped] a finger has brought it here, and that gave it no keys
  */
 
 const DOCK = 76; // px at the bottom that the Dock wants for itself
+const LOWEST = 276; // so low a window can be made by hand: a table still shows a whole market and what stands under it
 /** What a press can give the keys to: something in an app, or a field. Everything else on the desk leaves them where they are. */
 const TAKES = '.app button, .app [tabindex], input, textarea, [contenteditable]';
 const EDGES = ['n', 's', 'w', 'e', 'nw', 'ne', 'sw', 'se'].map((edge) => html`<span class="h ${edge}" data-edge="${edge}"></span>`);
@@ -42,6 +43,8 @@ export class Windows {
     this.was = undefined;
     /** How a window that is closed stood: it is opened there again. @type {Map<string, any>} */
     this.stood = new Map();
+    /** Who wants to know when a file gets a window of its own, and when that is closed. @type {Set<{ id: string, listen(isOwn: boolean): void }>} */
+    this.asking = new Set();
     desk.pace.watch({ type: 'file' }, ({ moment }) => moment === 'land' && this.showPeople());
     desk.store.watch({ type: 'page' }, () => this.showTitles()); // somebody is writing it, so it doesn’t wait for the eye
     onPress(desk.element, (event) => this.touch(event));
@@ -57,6 +60,19 @@ export class Windows {
   /** @param {string} id */
   get(id) {
     return this.list.find((window) => window.id === id);
+  }
+
+  /** A file stands in one place at a time: told at once, and each time it is another. @param {string} id @param {(isOwn: boolean) => void} listen @returns {() => void} stops it */
+  ownWindow(id, listen) {
+    const one = { id, listen };
+    this.asking.add(one);
+    listen(Boolean(this.get(id)));
+    return () => void this.asking.delete(one);
+  }
+
+  /** @param {string} id @param {boolean} isOwn */
+  tell(id, isOwn) {
+    for (const one of [...this.asking]) if (one.id === id) one.listen(isOwn);
   }
 
   /** The window something lies in. @param {Element} element */
@@ -92,6 +108,7 @@ export class Windows {
     const app = desk.appFor(file.kind);
     const isRunning = this.list.some((window) => window.app === app);
     this.uncover((window) => window.app === app); // if it was hidden, it is there again with all it had
+    this.tell(id, true); // before it is mounted: whoever had it saves what is in the hand, and lets go of it
     const low = isLow(desk.size.h);
     const element = draw(desk.document, this.html(file, app, laid.density ?? (low ? 28 : 36), laid.behind));
     desk.element.insertBefore(element, desk.bar.element);
@@ -248,6 +265,7 @@ export class Windows {
     this.letGo(window);
     this.list = this.list.filter((other) => other !== window);
     this.stood.set(id, { place: window.frame.place, before: window.before, ...window.laid });
+    this.tell(id, false);
     this.order();
     this.giveKeys();
     window.frame.leave(() => {
@@ -335,7 +353,7 @@ export class Windows {
       window.turned = undefined;
     };
     const laid = () => this.desk.notes.giveWay();
-    if (edge) resizeWindow(event, window.frame, window.app.least ?? { w: Math.min(420, this.desk.size.w - 32), h: 240 }, moved, laid);
+    if (edge) resizeWindow(event, window.frame, window.app.least ?? { w: Math.min(420, this.desk.size.w - 32), h: LOWEST }, moved, laid);
     else dragWindow(event, window.frame, this.desk.size, moved, laid);
   }
 

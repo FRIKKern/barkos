@@ -159,6 +159,23 @@ test('two changes on top of each other end where the last one says', () => {
   assert.equal(desk.decision().state, 'moved');
 });
 
+test('a number somebody wrote is there at once, with everything that was on its way, and nothing old comes after it', () => {
+  const desk = setUp();
+  const stocks = () => ['GB', 'IT'].map((id) => desk.seen.market.find((market) => market.id === id).stock);
+  desk.pace.commit({ label: 'More', edits: [{ type: 'market', id: 'GB', add: { stock: 1000 } }, { type: 'market', id: 'IT', add: { stock: 100 } }] });
+  desk.time.run(60);
+  let landed = 0;
+  desk.pace.hold(T.hold);
+  desk.pace.commit({ label: 'Written', edits: [{ type: 'market', id: 'GB', add: { stock: 700 } }] }, { written: true, landed: () => (landed += 1) });
+  assert.deepEqual([...stocks(), landed], [7900, 2500, 1]);
+  desk.pace.undo();
+  const seen = [];
+  for (let i = 0; i < 60; i++) desk.time.frame(), seen.push(desk.uk().stock);
+  assert.ok(seen.every((stock, i) => !i || stock <= seen[i - 1]), String(seen));
+  assert.ok(new Set(seen).size > 10, 'taken back, it travels, and what was on its way before doesn’t cut it short');
+  assert.equal(seen.at(-1), 7200);
+});
+
 test('with reduced motion the figures change in place, and the words with them', () => {
   const desk = setUp({ calm: true });
   let landed = 0;

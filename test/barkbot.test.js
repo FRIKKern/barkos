@@ -1,52 +1,25 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { onTopOf } from '../src/store/edits.js';
-import { kelvin } from '../src/store/kelvin.js';
-import { here } from '../src/store/lines.js';
-import { MemoryStore } from '../src/store/memory.js';
-import { Place } from '../src/store/place.js';
 import { talkHere } from '../src/talk/here.js';
-import { takesTheClock } from './help/hand.js';
+import { WIN, ask, cites, field, go, put, restock, rolls, says, sit, stock } from './help/barkbot.js';
 import { breath } from './help/pages.js';
-import { begin, open } from './stand-in/browser.js';
+import { open } from './stand-in/browser.js';
+import { Pen } from './stand-in/pen.js';
 
 /** BarkBot on the desk: what it says is said once, what that rests on is always as it is now, and it never pretends. */
 
-const WIN = '.win[data-file="barkbot"]';
 const OFF = /isn’t connected to this desk yet/;
 
-/** A desk with BarkBot open, and its door. @param {any} [how] `door` is another door than the one in this page */
-async function sit({ address = '#write', door = talkHere, place = new Place({ docs: kelvin() }), isOpen = true, ...how } = {}) {
-  let talk;
-  const { browser: b, opened } = begin({ address, ...how }, async ({ motion }) => {
-    const store = Object.assign(new MemoryStore({ line: here(place), me: { id: 'you', name: 'You' } }), { began: kelvin() });
-    talk = door(store, motion);
-    return { store, talk };
-  });
-  await opened;
-  if (isOpen) b.desk.open('barkbot');
-  const rest = async () => { for (let i = 0; i < 4; i++) await breath(), b.settle(); };
-  await rest();
-  return Object.assign(takesTheClock(b), { place, rest, talk });
-}
-
-const field = (b) => b.one(`${WIN} textarea`);
-const put = (b, words) => b.write(`${WIN} textarea`, words);
-const ask = (b, words) => (field(b).focus(), put(b, words), b.press('Enter'));
-const cites = (b, type, box = b.one(WIN)) => box.querySelectorAll('.cite').filter(({ dataset }) => dataset.type === type);
-const stock = (b, box) => cites(b, 'market', box).find(({ dataset }) => dataset.id === 'GB' && dataset.field === 'stock');
-const says = (one) => one.textContent.replace(/\s+/g, ' ').trim();
 /** What was said, without what it rests on. */
 const sentences = (b) => b.all(`${WIN} .barkbot p`).map((one) => one.childNodes.filter((node) => node.nodeType === 3).map((node) => node.data).join('…'));
-const answers = (b) => b.all(`${WIN} .barkbot`).map(says);
+const lines = (one) => one.querySelectorAll('p').map(says);
+const answers = (b) => b.all(`${WIN} .barkbot`).map((one) => lines(one).join(' '));
 const last = (b) => answers(b).at(-1);
-const restock = (b, units) => b.desk.commit({ label: 'Change stock', edits: [onTopOf(b.desk.content.one('market', 'GB'), { stock: units })] });
-const go = (b, id) => b.click(`${WIN} [data-talk="${id}"]`);
 
-test('something cited opens the right file at the right place, also when that is open already and shows something else', async () => {
+test('something cited comes to the front in the window its file has, at the right place, also when that shows something else', async () => {
   const b = await sit();
   const table = () => b.desk.windows.get('markets')?.work.sheet;
-  assert.equal(table(), undefined);
+  for (const file of ['markets', 'tasks', 'barkbot']) b.desk.open(file);
   b.click(cites(b, 'market').find(({ dataset }) => dataset.id === 'CH'));
   assert.deepEqual([b.desk.windows.front().id, table().chosen, b.text('.win[data-file="markets"] .tr.on .code')], ['markets', 'CH', 'CH']);
   table().choose('DE');
@@ -63,13 +36,61 @@ test('something cited opens the right file at the right place, also when that is
   b.settle();
   const [line, box] = [what, page].map((one) => one.getBoundingClientRect());
   assert.equal(b.desk.windows.front().id, 'launch');
-  assert.ok(line.top >= box.top && line.top < box.bottom, `the paragraph stands at ${line.top}, and the page from ${box.top} to ${box.bottom}`);
+  assert.ok(line.top >= box.top && line.bottom <= box.bottom, `the paragraph stands from ${line.top} to ${line.bottom}, and the page from ${box.top} to ${box.bottom}`);
 
   b.desk.open('barkbot');
   go(b, 'left');
   b.click(cites(b, 'task').find(({ dataset }) => dataset.id === 'press'));
   assert.equal(b.desk.windows.front().id, 'tasks');
   assert.deepEqual(b.all('.tk1.on').map(({ dataset }) => dataset.task), ['press']);
+});
+
+test('all of the paragraph that is cited is seen, and where it begins if there isn’t room for it', async () => {
+  const b = await sit();
+  const part = (name) => b.one(`.win[data-file="launch"] ${name}`);
+  const lead = (h) => {
+    b.win('launch').style.height = `${h}px`;
+    part('.page').scrollTop = 0;
+    b.desk.open('barkbot');
+    b.click(cites(b, 'decision').at(-1));
+    const [words, page] = [part('[data-para="launch-what"]'), part('.page')].map((one) => one.getBoundingClientRect());
+    return { above: words.top - page.top, under: page.bottom - words.bottom, words };
+  };
+  const { top } = lead(2000).words; // where it stands with the page at its top
+  const { height } = lead(2000).words;
+  assert.ok(height >= 48, 'it has more than one line');
+  for (let line = 24; line <= height; line += 24) {
+    const seen = lead(top - b.win('launch').getBoundingClientRect().top + line); // so much of it is over the lower edge
+    assert.ok(seen.above >= 0 && seen.under >= 0, `with ${line} px of it in sight it is left with ${seen.under} under it`);
+  }
+  const low = lead(height); // lower than the paragraph, with room for the edges
+  assert.ok(low.above >= 0 && low.under < 0, `it begins ${low.above} px down`);
+});
+
+test('the paragraph an answer led to is marked until you press or write on the page, whatever others write in it', async () => {
+  const b = await sit();
+  const marked = () => b.all('.page .cited').map(({ dataset }) => dataset.para);
+  const lead = () => (b.desk.open('barkbot'), b.click(cites(b, 'decision').at(-1)), b.settle(), marked());
+  assert.deepEqual(marked(), []);
+  assert.deepEqual(lead(), ['launch-what']);
+  const nora = await sit({ place: b.place });
+  const pen = new Pen(nora);
+  pen.into(nora.one('[data-para="launch-what"]'), 0);
+  pen.type('Now: ');
+  pen.at('Kelvin Two ships').enter().type('A line of its own.'); // and with that every paragraph is drawn again
+  for (let i = 0; i < 40; i++) nora.run(50), await breath(); // it is sent when she has stopped for a moment
+  await b.rest();
+  assert.ok(b.all('.page [data-para]').some((one) => /^Now:/.test(one.textContent)), 'what somebody else wrote is here');
+  assert.ok(b.all('.page [data-para]').some((one) => one.textContent === 'A line of its own.'), 'and the new paragraph');
+  assert.deepEqual(marked(), ['launch-what']);
+  b.click('[data-para="launch-stand"]');
+  assert.deepEqual(marked(), []);
+  assert.deepEqual(lead(), ['launch-what'], 'led there again, it is marked again');
+  const mine = new Pen(b);
+  mine.into(b.one('[data-para="launch-stand"]'), 0);
+  assert.deepEqual(marked(), ['launch-what']);
+  mine.type('x');
+  assert.deepEqual(marked(), []);
 });
 
 test('a number that changes is the same in the table and in the answer in every picture, and what was said stands', async () => {
@@ -94,6 +115,36 @@ test('a number that changes is the same in the table and in the answer in every 
   assert.deepEqual([answers(b), sentences(b)], before, 'taken back, nothing “was”');
 });
 
+test('each line of an answer is a paragraph of its own, also while it comes, and a line you wrote yourself is not', async () => {
+  const b = await sit();
+  ask(b, 'What blocks the launch?');
+  const box = b.all(`${WIN} .barkbot`).at(-1);
+  const seen = [];
+  for (let i = 0; i < 200 && box.getAttribute('aria-busy') === 'true'; i++) {
+    b.run(20);
+    seen.push(lines(box));
+  }
+  const whole = lines(box);
+  assert.deepEqual(whole.map((line) => line.split(' ').slice(0, 3).join(' ')), ['I look at', 'The United Kingdom', 'Italy is short:', 'Switzerland waits for', 'Moving units to']);
+  assert.ok(new Set(seen.map(({ length }) => length)).size > 3, 'they come one after the other');
+  for (const some of seen) some.forEach((line, i) => assert.ok(whole[i].startsWith(line) && (i === some.length - 1 || line === whole[i]), `“${line}” is the beginning of “${whole[i]}”`));
+  ask(b, 'What blocks\n\nthe launch?');
+  await b.rest();
+  assert.deepEqual(b.all(`${WIN} .you`).at(-1).querySelectorAll('p').map((one) => one.textContent), ['What blocks\n\nthe launch?']);
+  assert.deepEqual(lines(b.all(`${WIN} .barkbot`).at(-1)), whole);
+});
+
+test('a figure whose country the sentence has said stands alone, for the eye, also after it has changed', async () => {
+  const b = await sit();
+  const isAlone = () => [stock(b).classList.contains('bare'), stock(b).querySelectorAll('svg').length, stock(b).getAttribute('title'), stock(b).querySelector('.at').textContent];
+  assert.deepEqual(isAlone(), [true, 0, 'United Kingdom', 'United Kingdom'], 'whoever hears the page is still told which country');
+  restock(b, 7000);
+  await b.rest();
+  assert.deepEqual(isAlone(), [true, 0, 'United Kingdom', 'United Kingdom']);
+  const state = cites(b, 'decision').find(({ dataset }) => dataset.field === 'state');
+  assert.deepEqual([state.classList.contains('bare'), state.querySelectorAll('svg').length], [false, 1], 'and what the sentence hasn’t named says what it is');
+});
+
 test('a tick turns in the answer too, and a thing that is deleted says so and opens nothing', async () => {
   const b = await sit();
   go(b, 'left');
@@ -109,7 +160,7 @@ test('a tick turns in the answer too, and a thing that is deleted says so and op
   b.click(stock(b));
   b.press('Enter');
   assert.equal(b.desk.windows.front().id, 'barkbot');
-  assert.equal(b.desk.windows.list.some(({ id }) => id === 'markets'), false);
+  assert.deepEqual([b.desk.windows.list.some(({ id }) => id === 'markets'), b.all(`${WIN} .tab`).length], [false, 0], 'no window, and no tab beside it');
 });
 
 test('an answer comes a few words at a time in the conversation it was asked in, and what is half written stays where it was', async () => {
@@ -155,7 +206,7 @@ test('whatever else is asked gets an honest answer, letters are letters, and an 
   assert.match(b.one(`${WIN} .talks .one.on`).textContent, /<img src=x>/);
   b.click(offers()[1]);
   await b.rest();
-  assert.match(last(b), /^The United Kingdom gets February batch 1,700 more\..* That is enough\./);
+  assert.match(last(b), /^The United Kingdom has .* orders, and would get Kelvin Two launch 1,700 more\. That is enough\./);
 });
 
 test('without a door the window says so: no conversations and no field, and ⌘K offers no question', async () => {
@@ -221,20 +272,6 @@ test('whoever is at the end follows the answer, and whoever has gone back to rea
   ask(b, 'What blocks the launch?');
   assert.ok(isAtEnd(), 'what you ask yourself is seen');
 });
-
-/** The conversation gets the room the field leaves, can't be rolled past its end, and tells of a roll in the next picture: as in a browser. */
-function rolls(b) {
-  const log = b.one(`${WIN} .log`);
-  const room = () => 400 - 28 * b.all(`${WIN} .offers button`).length - 22 * field(b).value.split('\n').length;
-  const end = () => 600 + log.textContent.length - room();
-  let top = 0;
-  Object.defineProperties(log, {
-    clientHeight: { get: room },
-    scrollHeight: { get: () => end() + room() },
-    scrollTop: { get: () => (top = Math.min(top, end())), set: (to) => (top = Math.max(0, Math.min(to, end()))) },
-  });
-  return { log, picture: () => b.fire(log, 'scroll'), fromEnd: () => end() - log.scrollTop };
-}
 
 test('a conversation opens at its end, whatever the field under it takes of the room', async () => {
   let asks = [];

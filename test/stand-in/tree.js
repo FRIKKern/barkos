@@ -104,8 +104,8 @@ class Node {
   after(other) {
     this.parentNode.insertBefore(other, this.nextSibling);
   }
-  replaceWith(other) {
-    this.parentNode.insertBefore(other, this);
+  replaceWith(...others) {
+    for (const other of others) this.parentNode.insertBefore(other, this);
     this.remove();
   }
 }
@@ -330,6 +330,7 @@ export class Element extends Node {
   takeFocus() {
     const before = this.ownerDocument.activeElement;
     if (!this.isConnected || before === this) return;
+    for (let node = this; node; node = node.parentNode) if (node.inert) return;
     this.ownerDocument.activeElement = this;
     const tell = (type, target) => {
       const path = [this.ownerDocument];

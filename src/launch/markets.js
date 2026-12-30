@@ -28,6 +28,9 @@ export function standing({ stock, orders }) {
 /** @param {Standing} state */
 export const standingWord = (state) => WORD[state];
 
+/** @param {Market[]} markets @param {Standing} state */
+const those = (markets, state) => markets.filter((market) => standing(market) === state);
+
 /** @param {Market[]} markets */
 export const waiting = (markets) => markets.filter((market) => standing(market) !== 'ready');
 
@@ -42,21 +45,23 @@ export const inText = ({ article, title }) => (article ? `${article} ${title}` :
 
 /**
  * Covered: orders that have a unit in their own market. What Germany has over does not help the United Kingdom.
+ * The rest are missing a unit, or wait for one that stands at customs. The three are all the orders there are.
  * @param {Market[]} markets
  */
 export function sums(markets) {
-  const add = (of) => markets.reduce((sum, market) => sum + of(market), 0);
+  const add = (of, some = markets) => some.reduce((sum, market) => sum + of(market), 0);
   const orders = add((market) => market.orders);
   const gap = add(missing);
-  return { orders, covered: orders - gap, missing: gap, spare: Math.max(0, add((market) => market.stock) - orders) };
+  const customs = add(missing, those(markets, 'customs'));
+  return { orders, covered: orders - gap, missing: gap - customs, customs, spare: Math.max(0, add((market) => market.stock) - orders) };
 }
 
 /** What stands beside the one large figure. @param {Market[]} markets */
 export function headline(markets) {
   if (!markets.length) return 'markets';
-  const late = waiting(markets).length;
-  if (!late) return 'units to spare, every market is ready';
-  return `units missing in ${count(late)} ${late > 1 ? 'markets' : 'market'}`;
+  const short = those(markets, 'short').length;
+  if (short) return `units missing in ${count(short)} ${short > 1 ? 'markets' : 'market'}`;
+  return waiting(markets).length ? 'orders wait for customs papers' : 'units to spare, every market is ready';
 }
 
 /** @param {Market[]} markets */
@@ -66,7 +71,7 @@ export const notReady = (markets) => (waiting(markets).length ? `${waiting(marke
 export function howItStands(markets) {
   if (!markets.length) return 'There are no markets here.';
   const sentence = (state, end) => {
-    const names = markets.filter((market) => standing(market) === state).map(inText);
+    const names = those(markets, state).map(inText);
     return names.length ? [`${list(names)} ${names.length > 1 ? 'are' : 'is'} ${end}`] : [];
   };
   const rest = [...sentence('short', 'short'), ...sentence('customs', 'waiting for customs papers')];
