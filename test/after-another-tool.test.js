@@ -29,8 +29,10 @@ test('what another tool did yesterday is no hindrance, and after what it does to
     goesTo(barkpark, DAY + HOUR);
     await tool(barkpark, ...mutations);
     await hears(barkpark, nora, key);
+    const asked = questions(barkpark);
     assert.ok(isOnlyAClock(nora), `${what}: it isn’t known yet how it stood`);
     await until(nora, () => Date.parse(nora.store.since) > DAY + HOUR, 'it is asked as the hand takes hold');
+    assert.equal(questions(barkpark), asked, `${what}: nothing is saved since, so there is nothing to ask, and nobody asks how the day began once more`);
     nora.draw(24);
     assert.equal(nora.chip(), 'Nothing has been done since 15:20', what);
     nora.letGo();

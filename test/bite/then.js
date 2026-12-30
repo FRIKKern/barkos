@@ -35,7 +35,7 @@ export const then = (plant) => [
   ]),
   ...plant('after-another-tool', 'then/past.js', [['what we changed and another tool deleted was never there', 'isGone(key) || ', '']]),
   ...plant('after-another-tool', 'store/barkpark/open.js', [
-    ['another tool writes, and the clock is a clock for the rest of the day', 'if (later > after) after = later;', ''],
+    ['after another tool Barkpark is asked how the day began once more, for nothing', 'if (later > after) after = later;', ''],
     ['the hand must come once more before the line begins later', 'const TRIES = 4;', 'const TRIES = 1;'],
     ['what is deleted with another tool is forgotten', 'if ([...began.map(keyOf), ...keys].some((key) => !docs.has(key) && !this.said.has(key))) return null;', ''],
     ['what is only half heard begins the line on another day', '.filter((time) => time > since)', ''],
