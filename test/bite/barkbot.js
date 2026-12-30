@@ -64,6 +64,9 @@ export const barkbot = (plant) => [
   ]),
   ...plant('barkbot', 'desk/editing.js', [['⌘Z in the field takes back what was done on the desk', "'input, textarea'", "'input'"]]),
   ...plant('barkbot', 'apps/files/index.js', [['an app lies among the files', '!app.own && ', '']]),
+  // the page and BarkBot say what it costs in the same words
+  ...plant('deciding', 'launch/decision.js', [['the page promises whatever the stock is', "costs(standing(market) === 'ready')", 'costs(true)']]),
+  ...plant('deciding', 'apps/document/page.js', [['the page goes on promising when the stock is gone', "if (this.outdated(STORY).join() === 'why') this.tell();", '']]),
   ...plant('known', 'talk/known.js', [
     ['it says that it has looked at a decision that is gone', "decision ? ' and the decision' : ''", "' and the decision'"],
     ['without the decision it turns down its own question', "'What if we move the units', ", ''],
