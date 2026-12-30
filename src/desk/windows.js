@@ -26,6 +26,7 @@ import { discs, followPeople } from './people.js';
  */
 
 const DOCK = 76; // px at the bottom that the Dock wants for itself
+const LOWEST = 276; // so low a window can be made by hand: a table still shows a whole market and what stands under it
 /** What a press can give the keys to: something in an app, or a field. Everything else on the desk leaves them where they are. */
 const TAKES = '.app button, .app [tabindex], input, textarea, [contenteditable]';
 const EDGES = ['n', 's', 'w', 'e', 'nw', 'ne', 'sw', 'se'].map((edge) => html`<span class="h ${edge}" data-edge="${edge}"></span>`);
@@ -352,7 +353,7 @@ export class Windows {
       window.turned = undefined;
     };
     const laid = () => this.desk.notes.giveWay();
-    if (edge) resizeWindow(event, window.frame, window.app.least ?? { w: Math.min(420, this.desk.size.w - 32), h: 240 }, moved, laid);
+    if (edge) resizeWindow(event, window.frame, window.app.least ?? { w: Math.min(420, this.desk.size.w - 32), h: LOWEST }, moved, laid);
     else dragWindow(event, window.frame, this.desk.size, moved, laid);
   }
 

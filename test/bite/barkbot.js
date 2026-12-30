@@ -175,8 +175,12 @@ export const barkbot = (plant) => [
     ['under a finger the tab in front is as high as what can be pressed', '.tab.on { background-color: ', '.tab.on { background: '],
     ['the buttons over the conversation are too small for a finger', '.head .bt, .strip .back { min-width: 44px; height: 44px;', '.strip .back { min-width: 44px; height: 44px;'],
     ['Follow chat is too small for a finger', '  .head .follow { height: 44px; }\n', ''],
+    ['in the smallest window the market an answer led to is cut off', '@container bot (max-height: 314px)', '@container bot (max-height: 14px)'],
+    ['in a window a little higher it is cut off', '@container bot (max-height: 314px)', '@container bot (max-height: 290px)'],
+    ['the sum takes the room of the market in a low window', '.pane .sum { --sum: 40px; ', '.pane .sum { --sum: 72px; '],
     ['in a low window a finger has a line less to read', '.field { padding-bottom: 8px; }', '.field { padding-bottom: 16px; }'],
   ]),
+  ...plant('barkbot-room', 'desk/windows.js', [['a table made low by hand cuts the market you went to', 'const LOWEST = 276;', 'const LOWEST = 240;']]),
   ...plant('barkbot-marks', 'talk/cite.js', [['the number you pressed is not marked where it stands', '({ row: id, field })', '({ row: id })']]),
   ...plant('barkbot-marks', 'apps/sheets/sheet.js', [
     ['the mark on a number is gone when the rows are drawn again', '    this.point();\n', ''],

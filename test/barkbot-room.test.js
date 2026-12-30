@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { barkbot } from '../src/apps/barkbot/index.js';
+import { measures } from '../src/desk/density.js';
+import { headline } from '../src/launch/markets.js';
 import { onTopOf } from '../src/store/edits.js';
 import { kelvin } from '../src/store/kelvin.js';
 import { offers } from '../src/talk/known.js';
@@ -56,6 +58,45 @@ test('however low the window is, there is room for a question and four lines of 
   }
   assert.deepEqual([...shown], [false, true], 'the questions are there when there is room for both');
   assert.ok(barkbot.size(true)[1] - bar > Number(low), 'and in the window as it opens');
+});
+
+test('however low the window is, the market an answer led to is seen whole over what stands under the table', async () => {
+  const [, low, tight] = /@container bot \(max-height: (\d+)px\) \{((?=\s*\.pane \.sum \{)(?:[^{}]*\{[^{}]*\})*)\s*\}/.exec(css) ?? [0, 0, ''];
+  const given = saidIn(tight);
+  const lines = (selector) => 2 * px(selector, 'padding')[0] + 1 + 2 * px(selector, 'line-height')[0] + px(`${selector} p + p`, 'margin-top')[0];
+  const under = lines('.rest');
+  const head = px('.thead', 'height')[0] + px('.hr', 'height')[0];
+  const [above] = px('.rows', 'padding');
+  const bar = px('.tb', 'height')[0];
+  const b = await sit({ address: '#beside', isOpen: false });
+  const edge = b.win('markets').querySelector('[data-edge="s"]');
+  b.fire(edge, 'pointerdown', { clientX: 900, clientY: 800 });
+  b.fire(edge, 'pointermove', { clientX: 900, clientY: 0 });
+  b.fire(edge, 'pointerup', { clientX: 900, clientY: 0 });
+  const lowest = b.win('markets').getBoundingClientRect().height;
+  const seen = new Set();
+  for (const density of /** @type {const} */ ([36, 32, 28])) {
+    const { rh, sum } = measures(density);
+    const needs = above + rh + 6; // and a little air under it: see sheet.js
+    for (let high = barkbot.least.h; high <= 640; high++)
+      for (const strip of [px('.strip', 'height').at(-1), numbers(finger('.bot', '--strip'))[0]]) {
+        const isTight = high - bar <= Number(low);
+        const room = high - bar - strip - px('.tools', 'height')[0] - (isTight ? numbers(given('.pane .sum', '--sum'))[0] : sum) - head - under;
+        assert.ok(room >= needs, `in BarkBot, ${high} px high with rows of ${rh}, the markets have ${room} px, and one needs ${needs}`);
+        seen.add(isTight);
+      }
+    const own = lowest - bar - sum - head - under;
+    assert.ok(own >= needs, `in the lowest window of its own, with rows of ${rh}, they have ${own} px`);
+  }
+  assert.deepEqual([...seen], [true, false]);
+  assert.ok(barkbot.size(true)[1] - bar > Number(low), 'the window as it opens has the sum as it is');
+  // the sum on its one line, or its words on two small ones beside the figure
+  const [height, figure, words] = [['.pane .sum', '--sum'], ['.pane .sum', '--fl'], ['.pane .sum .say', 'line-height']].map(([part, name]) => numbers(given(part, name))[0]);
+  assert.ok(height >= Math.max(figure, 2 * words));
+  assert.deepEqual([given('.pane .sum', 'align-items'), given('.pane .sum', 'padding-top')], ['center', '0']);
+  const room = wide - 2 * numbers(says('.sum', 'padding', wide).replace('var(--sumt)', ''))[0] - '12,345'.length * 13 - numbers(says('.say', 'margin-left', wide))[0];
+  const late = kelvin().filter(({ type }) => type === 'market');
+  for (const markets of [late, late.map((one) => ({ ...one, stock: one.orders, customs: false }))]) assert.ok(headline(markets).length * 6.4 <= 2 * 0.85 * room, headline(markets));
 });
 
 test('the conversation and the field under it stand right over each other, also where a scroll bar always takes its room', () => {

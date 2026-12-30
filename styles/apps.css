@@ -328,6 +328,11 @@
 @container bot (min-width: 1184px) { .bot.with .pane { width: clamp(520px, var(--file), 100cqw - 664px); } }
 /* in a low window the conversation keeps its room, and what can be asked is in ⌘K */
 @container bot (max-height: 392px) { .offers { display: none; } .field { padding-bottom: 8px; } }
+/* and in a lower one the sum over the table is on one line, so there is room for a market and for what stands under it */
+@container bot (max-height: 314px) {
+  .pane .sum { --sum: 40px; --fs: 24px; --fl: 32px; align-items: center; padding-top: 0; }
+  .pane .sum .say { font-size: 13px; line-height: 16px; }
+}
 @media (pointer: coarse) { .field textarea { font-size: 16px; } }
 /* where the words of the buttons would push the last one out of sight, their signs say it */
 @container bot (max-width: 439px) {
