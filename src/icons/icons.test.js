@@ -81,7 +81,7 @@ for (const [at, size, pixel, air] of [[48, 'big', 1, 2], [24, 'small', 2, 1.8]])
   test(`at ${at} px there is ${air} px of air between the parts of every mark, all along where they meet`, () => {
     // the parts are the last ink: what lies under an opening is one piece, like the ring of the compass
     const parted = files.map((file) => ({ file, parts: outlines(file, size).filter(({ paint }) => /^#/.test(paint)).at(-1).shapes })).filter(({ parts }) => parts.length > 1);
-    assert.equal(parted.length, files.length - 4, 'every mark but the wheel and the dog has parts');
+    assert.equal(parted.length, files.length - 2, 'every mark but the wheel has parts');
     for (const { file, parts } of parted) {
       let [even, wider] = [0, 0];
       for (const [i, part] of parts.entries()) {

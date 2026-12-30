@@ -230,24 +230,24 @@ const bin = mark(({ gap, rim: [y, wide], foot: [low, narrow], sag, swell, inner,
 });
 
 /**
- * A dog's head from the side, with a hanging ear, in one piece. `size` makes it as heavy as the others, and `by` puts it in the middle. `slit` opens
- * the notch between the ear and the neck, which would close up at 24 px.
+ * BarkBot: a labrador from the front, two ears and a face, like the one in the menu bar. The ears hang behind the head, one
+ * gap from it all the way down. Only the right half is drawn, and the left is the same one turned over. An eye and the nose
+ * are [x, y, half as wide, half as high].
  */
-const dog = mark(({ size, by: [right, down], slit }) => {
-  const outline = [
-    [-27.1, 5.1], [-27.1, -14.1], [-21, -27.4], [-5.6, -27.4], [2.6, -27.4], [7.6, -22.9], [10.9, -15.2], [12, -12.5], [17, -12.5], [20.8, -12.5],
-    [21.9, -13.6], [24.7, -13.6], [26.3, -13], [27.4, -12.7], [27.6, -11.4], [26.9, -9.2], [26.3, -7.7], [25.8, -6.3], [25.2, -4.8], [24.1, 3.5],
-    [21.4, 6.8], [14.8, 7.3], [12.4, 7.5], [10, 7.7], [7.6, 7.9], [-0.1, 8.4], [0.4, 17.2], [2.6, 23.3], [-4.5, 27.7], [-15.5, 25.5],
-    [-22.1, 19.4], [-10 + slit, 13.9], [-1.2 + slit, -5.3], [-8.4, -16.9], [-6.7, -3.1], [-12.8, 7.9], [-17.7, 11.2], [-23.2, 14.5], [-27.1, 11.7], [-27.1, 5.1],
-  ];
-  return [ink(side(...outline.map(([x, y]) => [x * size + right, y * size + down])))];
+const barkbot = mark(({ gap, half, ear, inner, eye, nose }) => {
+  const flip = (one) => back(moved(one, ([x, y]) => [-x, y]));
+  const oval = ([x, y, wide, high]) => moved(disc(0, 0, 1), ([a, b]) => [x + a * wide, y + b * high]);
+  const head = [...flip(side(...half)), ...side(...half)];
+  const right = shape(loop(side(...ear), beside(head, -gap)), [inner, inner]);
+  return [ink(flip(right), head, right), opening(flip(oval(eye)), oval(eye), oval(nose))];
 }, {
-  size: 1.54, by: [-0.2, 0.6], slit: 0,
+  half: [[0, -36], [12, -36], [19, -29], [19.5, -16], [20, -4], [26, 4], [26, 18], [26, 32], [15, 39], [0, 39]],
+  ear: [[4, -22], [10, -36], [20, -40], [30, -35], [42, -29], [48, -8], [45, 5], [42, 16], [31, 17], [26, 8], [20, 0], [8, -8], [4, -22]],
+  inner: 4, eye: [8.8, -8, 3.5, 5.4], nose: [0, 14.5, 8.4, 5.8],
 }, {
-  size: 1.56, by: [-0.2, 1.4], slit: 2.4,
+  half: [[0, -38], [10, -38], [15, -31], [15.5, -18], [16, -6], [24, 3], [24, 18], [24, 33], [14, 41], [0, 41]],
+  ear: [[2, -22], [10, -38], [20, -43], [30, -37], [42, -30], [47, -8], [44, 4], [41, 15], [31, 16], [25, 6], [20, 0], [8, -8], [2, -22]],
+  inner: 2.6, eye: [7.4, -9.6, 3.6, 5.8], nose: [0, 14.5, 7.6, 5.2],
 });
-
-/** Which mark BarkBot wears in the Dock. Another is chosen here, on this line. */
-const barkbot = dog;
 
 export const marks = { files, agility, sheets, pictures, tasks, barkbot, paint, scout, settings, bin };
