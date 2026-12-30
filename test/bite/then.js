@@ -19,7 +19,7 @@ export const then = (plant) => [
   ...plant('clock', 'desk/time.js', [['a time that Barkpark wrote is told in another time zone', "moment.split(' ')[0]", 'moment.slice(0, 24)']]),
   ...plant('yesterday', 'start.js', [['nobody can look back on a Barkpark', "'began' in store", 'store.began']]),
   ...plant('yesterday', 'store/barkpark/open.js', [
-    ['one time without an answer, and the clock is a clock all day', 'return (this.asked = undefined);', 'return;'],
+    ['one time without an answer, and the clock is a clock all day', 'return (asked.isUnanswered = true);', 'return;'],
     ['the new day never begins', 'this.asked?.morning === morning.getTime()', 'this.asked'],
     ['yesterday’s line is shown as today’s', 'this.began = null; //', '//'],
     ['an answer that comes a day late is taken for today’s', 'if (this.asked !== asked) return;', ''],
@@ -38,6 +38,8 @@ export const then = (plant) => [
     ['after another tool Barkpark is asked how the day began once more, for nothing', 'if (later > after) after = later;', ''],
     ['the hand must come once more before the line begins later', 'const TRIES = 4;', 'const TRIES = 1;'],
     ['what is deleted with another tool is forgotten', 'if ([...began.map(keyOf), ...keys].some((key) => !docs.has(key) && !this.said.has(key))) return null;', ''],
+    ['what Barkpark told before is forgotten when it doesn’t answer', 'told: last?.told, ', ''],
+    ['what Barkpark told on the way to an answer is forgotten when it doesn’t come', 'asked.told = start;', 'if (!(this.brokenAt(start, breakOf) > asked.after)) asked.told = start;'],
     ['what is only half heard begins the line on another day', '.filter((time) => time > since)', ''],
     ['the line begins later than it has to', 'at || (saved', '(saved'],
   ]),

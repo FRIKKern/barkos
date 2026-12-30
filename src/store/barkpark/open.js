@@ -23,24 +23,26 @@ export class BarkparkStore extends MemoryStore {
 
   /**
    * Asks for it once a day, and again if there was no answer or the line was behind. Where another tool has written since, the
-   * day can't be proved from midnight. Then it begins right after that: shorter, and true.
+   * day can't be proved from midnight. Then it begins right after that: shorter, and true. What Barkpark `told` last that day is
+   * remembered until it tells more: it may be all we have of a thing that is deleted meanwhile.
    * @param {Date} morning @param {Date} now @param {(start: { began: Doc[], since: string }) => import('../../then/past.js').Break | null} [breakOf]
    */
   async begin(morning, now, breakOf = () => null) {
-    const isToday = this.asked?.morning === morning.getTime();
-    let after = isToday ? this.asked.after : '';
-    if (isToday) {
-      const later = this.began ? this.brokenAt(this, breakOf) : ''; // or the answer is on its way
-      if (later === null || (later <= after && !this.wasBehind())) return;
+    const last = this.asked?.morning === morning.getTime() ? this.asked : null;
+    let after = last?.after ?? '';
+    if (last) {
+      const later = last.told ? this.brokenAt(last.told, breakOf) : '';
+      if (later === null || (later <= after && !last.isUnanswered && !this.wasBehind())) return;
       if (later > after) after = later;
     }
-    const asked = (this.asked = { morning: morning.getTime(), after, at: now.toISOString(), times: new Map() });
+    const asked = (this.asked = { morning: morning.getTime(), after, at: now.toISOString(), times: new Map(), told: last?.told, isUnanswered: false });
     this.began = null; // another day's beginning is not this one's
     for (let tries = 0; tries < TRIES; tries++) {
       asked.times = new Map(this.line.times);
       const start = await beganAt(this.line, asked.morning, asked.after).catch(() => null);
       if (this.asked !== asked) return; // the lid was closed meanwhile, and it has been asked anew
-      if (!start) return (this.asked = undefined);
+      if (!start) return (asked.isUnanswered = true);
+      asked.told = start;
       const later = this.brokenAt(start, breakOf);
       if (!(later > asked.after) || tries === TRIES - 1) return Object.assign(this, start);
       asked.after = later;

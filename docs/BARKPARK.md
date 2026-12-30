@@ -34,7 +34,7 @@ Short paths: `W/` = `api/lib/barkpark_web/`, `B/` = `api/lib/barkpark/`, `R:` = 
 
 History of one document, and pictures, have no code of ours yet.
 
-**As it was** goes by the id alone. A page and its file have the same id, and then only the one that was saved last is told of. We can't tell how the other stood, so when both have been changed in a day the line begins where it can tell of both: at the latest after the last of them.
+**As it was** goes by the id alone. A page and its file have the same id, and then only the one that was saved last is told of. We can't tell how the other stood. So when the one that is changed today isn't the one that was saved last before, the line begins where it can tell of both: at the latest after the last change to them.
 
 ### What looking back can't see
 The past is shown only if the changes, played from where the line begins, come to exactly what is there now (`src/then/past.js`). That is midnight, or right after another tool has written: then the clock says "As it was at 14:20" where it otherwise says "As the day began" (`began.js`, `open.js`). We only know when each thing was last saved. So if we have changed the same thing after the other tool did, the line begins after us.
@@ -43,7 +43,7 @@ When something is gone that we knew stood there today, the clock is only a clock
 
 Two things done with other tools are not seen:
 - a value that is changed and put back exactly as it was, in a thing we have a change for that day, before or after. Of such a thing only what it holds is compared. A number we only count up or down can also be put back after more changes of ours. What nobody has a change for must still be the very version it was, so there it is noticed.
-- a thing that is deleted before Barkpark was asked how the day began, also while the desk stood open. It isn't in the past either, though it stood there. Barkpark is asked when the hand first comes to the clock that day, and again if something saved earlier is heard of only afterwards. What is deleted later is noticed.
+- a thing that is deleted before Barkpark has told of it that day, also while the desk stood open. It isn't in the past either, though it stood there. Barkpark is asked when the hand first comes to the clock that day, and again if it didn't answer, or if something saved earlier is heard of only afterwards. When something it has told of is deleted, that is noticed, also if it doesn't answer the next time.
 
 ## Who
 - The token goes in `Authorization: Bearer …` on every call (`W/plugs/optional_session_token.ex:182`). A member may read, write and publish (`B/tenancy/role_permission.ex:20`). A bearer needs no `x-requested-with` (`W/plugs/require_bearer_or_session_token.ex:120`).
