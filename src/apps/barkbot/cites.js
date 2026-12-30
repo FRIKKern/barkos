@@ -13,9 +13,9 @@ import { TYPES, valueOf, whereIs } from '../../talk/cite.js';
 const wordsOf = (element) => [element.className, ...all(element, 'span:not(.n)').map((one) => one.textContent)].join('|');
 
 export class Cites {
-  /** @param {any} host @param {HTMLElement} box where the answers are @param {() => void} moved they may have got another length */
-  constructor(host, box, moved) {
-    Object.assign(this, { host, box, moved });
+  /** @param {any} host @param {HTMLElement} box where the answers are @param {() => void} moved they may have got another length @param {(file: string, at: any) => void} show */
+  constructor(host, box, moved, show) {
+    Object.assign(this, { host, box, moved, show });
     /** @type {Map<string, import('../../store/pace.js').Seen>} */
     this.seen = new Map();
     for (const type of TYPES) host.watch({ type }, (seen) => this.see(type, seen));
@@ -64,6 +64,6 @@ export class Cites {
   /** @param {HTMLElement} element */
   open({ dataset: { type, id } }) {
     const { file, at } = whereIs({ type, id });
-    this.host.open(file, at);
+    this.show(file, at);
   }
 }

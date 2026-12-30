@@ -51,7 +51,7 @@ export const barkbot = (plant) => [
   ]),
   ...plant('barkbot', 'apps/barkbot/index.js', [
     ['without a door there is a field that nobody answers', 'if (!host.talk) {', 'if (!host.talk && !(host.talk = { all: () => [{ id: "a", title: "", messages: [] }], follow: (_, tell) => (tell({ id: "a", title: "", messages: [] }), () => {}), offers: () => [], ask() {} })) {'],
-    ['a finger that opens the window brings the keyboard up', "      write: () => talking.focus(), // a finger that opens the window has not asked for the keys\n", ''],
+    ['a finger that opens the window brings the keyboard up', "      write: focus, // a finger that opens the window has not asked for the keys\n", ''],
     ['⌘K opens the window and asks nothing', "enter: () => desk.open('barkbot', { ask })", "enter: () => desk.open('barkbot')"],
   ]),
   ...plant('barkbot-room', 'styles/apps.css', [
@@ -80,4 +80,46 @@ export const barkbot = (plant) => [
     ['with the stock in place it says that nothing at all stands in the way', 'No market does.', 'Nothing.'],
     ['it can’t speak of a task whose person is gone', "?.short ?? 'Somebody'", '.short'],
   ]),
+  ...plant('barkbot-tabs', 'apps/barkbot/shelf.js', [
+    ['each thing cited makes a tab of its own', 'isPreview ? side.tabs.findIndex((one) => one.isPreview) : -1', '-1'],
+    ['what is pinned stands twice in the other conversations', 'side.tabs = side.tabs.filter(({ file }) => file !== tab.file);', ''],
+    ['what is pinned is only in the conversation it was pinned in', 'this.pins.push(tab);', 'this.side(id).tabs.push(tab);'],
+    ['a pin stays when its tab is closed', 'this.pins = this.pins.filter((one) => one !== tab);\n  }\n}', '}\n}'],
+    ['another tab than the one beside it comes to the front', 'tabs[at + 1] ?? tabs[at - 1]', 'tabs[0]'],
+  ]),
+  ...plant('barkbot-tabs', 'apps/barkbot/tabs.js', [
+    ['the first change leaves the tab a preview', 'changed: () => spot.work && this.keep(this.seen),', ''],
+    ['where you were in a file is forgotten', '(box.scrollTop = tab.scrolled[i])', '0'],
+    ['a file stands in its window and in a tab', 'if (spot.isOwn) {', 'if (false) {'],
+    ['the number in the hand is lost when the file gets a window', 'work?.save?.();\n    work?.unmount', 'work?.unmount'],
+    ['a tab that is closed goes on following', 'work?.unmount?.();', ''],
+    ['nobody stops asking whether the file has a window', 'spot.stop?.();', ''],
+    ['the keys go along when the chat shows something', 'this.panel.inert = true;', ''],
+    ['Follow chat takes the file you are writing in away', "if (isWriting(this.host.document.activeElement) && this.panel.contains(this.host.document.activeElement)) return;", ''],
+    ['an answer shows its file in the conversation you have turned to', 'if (id !== this.id || this.isClosed) return', 'if (this.isClosed) return'],
+    ['closing what the chat showed doesn’t stop it', 'if (tab.isPreview) this.side.follows = false;', ''],
+    ['the window never gets its size back', 'this.host.narrow();', '{}'],
+    ['the keys are lost when a tab is closed', 'if (this.front) focus(this.button(this.front));\n    else this.leave();', ''],
+    ['in the past the tabs are gone', 'like ? likeThen(like)', 'like ? new Shelf()'],
+    ['+ offers what is no file', '!appFor(kind).own && ', ''],
+  ]),
+  ...plant('barkbot-tabs', 'apps/barkbot/talking.js', [
+    ['whoever reads further up is pulled down when a file has been in front', "if (clientHeight === 0) return;", ''],
+    ['a press on a tab takes the keys to the conversation', '[this.list, this.log.parentElement]', '[this.host.element]'],
+  ]),
+  ...plant('barkbot-tabs', 'apps/barkbot/index.js', [
+    ['⌘Z in a tab takes back what was done on the desk', 'return tabs.hasKeys ? tabs.work?.writing : undefined;', 'return undefined;'],
+    ['⌘S leaves the number in the tab', 'save: (how) => tabs.work?.save?.(how),', ''],
+  ]),
+  ...plant('barkbot-tabs', 'desk/keys.js', [['⌘W closes the window, and all the tabs in it', ' && !front.work.closeInside?.()', '']]),
+  ...plant('barkbot-tabs', 'desk/widen.js', [
+    ['a window you have given another size loses it', '|| place.w !== to.w || place.h !== to.h', ''],
+    ['a tablet that stands up is given a window wider than it', ' || size.w < size.h || place.w >= w || w > size.w - 2 * BESIDE', ''],
+  ]),
+  ...plant('barkbot-tabs', 'then/windows.js', [['in the past a tab holds what stands there now', '{ ...services, ...place, file, within', '{ ...services, ...place, file, watch: (...asked) => this.desk.pace.watch(...asked), within']]),
+  ...plant('barkbot-room', 'apps/barkbot/divide.js', [
+    ['the file can be drawn over the conversation', 'wide() + talk.offsetWidth - LEAST.talk', 'Infinity'],
+    ['the line goes on with the hand after it is let go', "for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'])", 'for (const name of [])'],
+  ]),
+  ...plant('barkbot-room', 'styles/apps.css', [['with the list there, the conversation beside a file is squeezed', '100cqw - 664px', '100cqw - 440px']]),
 ];

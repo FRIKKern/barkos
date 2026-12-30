@@ -36,15 +36,15 @@ export const restock = (b, units) => b.desk.commit({ label: 'Change stock', edit
 export const go = (b, id) => b.click(`${WIN} [data-talk="${id}"]`);
 export const says = (one) => one.textContent.replace(/\s+/g, ' ').trim();
 
-/** The conversation gets the room the field leaves, can't be rolled past its end, and tells of a roll in the next picture: as in a browser. */
-export function rolls(b) {
+/** The conversation gets the room the field leaves, can't be rolled past its end, and tells of a roll in the next picture: as in a browser. Where something is in front of it, it has no height. */
+export function rolls(b, isCovered = () => false) {
   const log = b.one(`${WIN} .log`);
   const room = () => 400 - 28 * b.all(`${WIN} .offers button`).length - 22 * field(b).value.split('\n').length;
   const end = () => 600 + log.textContent.length - room();
   let top = 0;
   Object.defineProperties(log, {
-    clientHeight: { get: room },
-    scrollHeight: { get: () => end() + room() },
+    clientHeight: { get: () => (isCovered() ? 0 : room()) },
+    scrollHeight: { get: () => (isCovered() ? 0 : end() + room()) },
     scrollTop: { get: () => (top = Math.min(top, end())), set: (to) => (top = Math.max(0, Math.min(to, end()))) },
   });
   return { log, picture: () => b.fire(log, 'scroll'), fromEnd: () => end() - log.scrollTop };

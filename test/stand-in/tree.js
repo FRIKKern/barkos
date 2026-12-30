@@ -330,6 +330,7 @@ export class Element extends Node {
   takeFocus() {
     const before = this.ownerDocument.activeElement;
     if (!this.isConnected || before === this) return;
+    for (let node = this; node; node = node.parentNode) if (node.inert) return;
     this.ownerDocument.activeElement = this;
     const tell = (type, target) => {
       const path = [this.ownerDocument];

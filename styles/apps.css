@@ -205,9 +205,10 @@
 .talks b { font-weight: 500; }
 .talks span { font-size: 12px; line-height: 16px; color: var(--fg2); }
 .talk { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
-.head { display: none; height: 40px; flex: none; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid var(--line); }
-.head .bt { display: flex; align-items: center; gap: 4px; padding: 0 9px 0 6px; }
-.head svg { transform: scaleX(-1); }
+.head { display: flex; height: 40px; flex: none; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+.head [data-act] { flex: none; }
+.head .bt { display: none; align-items: center; gap: 4px; padding: 0 9px 0 6px; }
+.head [data-act="list"] svg, .strip .back svg { transform: scaleX(-1); }
 .head b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* it follows the answer itself (talking.js), so the browser must not */
 .log { overflow-anchor: none; scrollbar-gutter: stable; flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; }
@@ -242,11 +243,60 @@
 @container (max-width: 619px) {
   .talks { width: 100%; border-right: 0; }
   .bot:not(.listing) .talks, .bot.listing .talk { display: none; }
-  .head { display: flex; }
+  .head [data-act="list"] { display: flex; }
   .said-here { padding: 20px 16px 0; }
   .field { padding: 4px 16px 16px; }
   .field > * { max-width: 612px; }
 }
+/* a switch, as in the settings of a Mac */
+.follow { height: 28px; padding: 0 8px; display: flex; align-items: center; gap: 7px; color: var(--fg2); white-space: nowrap; }
+.follow i { position: relative; width: 24px; height: 14px; border-radius: 7px; background: var(--bar); }
+.follow i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 10px; height: 10px; border-radius: 5px; background: var(--win); }
+.follow[aria-checked="true"] i { background: var(--fg2); }
+.follow[aria-checked="true"] i::after { left: 12px; }
+
+/* ---------- the files beside the conversation. An app in there asks how wide its own place is, not the window ---------- */
+.split, .pane { display: none; }
+.pane { min-width: 0; flex-direction: column; border-left: 1px solid var(--line); }
+.strip { height: 40px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px; border-bottom: 1px solid var(--line); }
+.strip .back { display: flex; align-items: center; gap: 4px; padding: 0 9px 0 6px; flex: none; }
+.strip .sub { margin-left: auto; padding-left: 8px; font-size: 12px; line-height: 16px; color: var(--fg3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1000 auto; }
+.strip .add { --ground: var(--on); width: 26px; height: 26px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--fg2); }
+.tabs { height: 34px; margin: 0; padding: 4px; min-width: 60px; flex: 0 1 auto; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tab { display: flex; flex: none; align-items: center; height: 26px; max-width: 240px; border-radius: 6px; padding-right: 3px; color: var(--fg2); }
+.tab.on { background: var(--on); color: var(--fg); }
+.tab button { height: 26px; padding: 0 4px 0 8px; min-width: 0; color: inherit; }
+.tab button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab.preview button span { font-style: italic; }
+.tab button[data-act] { width: 20px; height: 20px; padding: 0; flex: none; justify-content: center; opacity: .55; }
+.tab:not(.on):not(.pinned) .nail { display: none; }
+.tab button[data-act]:hover, .tab button[aria-pressed="true"] { opacity: 1; }
+.spot, .place { flex: 1 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.place > .app { container-type: inline-size; }
+.tools { height: 40px; flex: none; display: flex; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--line); }
+.tools .seg { margin-left: 0; }
+.tools:has(> .slot) { display: none; }
+.own { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; color: var(--fg2); }
+.split { position: relative; z-index: 3; width: 9px; margin: 0 -5px 0 -4px; flex: none; cursor: col-resize; touch-action: none; outline: 0; }
+.split:focus-visible { background: linear-gradient(var(--lit), var(--lit)) center / 2px 100% no-repeat; }
+/* only one of the two has room, and it is the file when you have asked for it */
+@container bot (max-width: 959px) {
+  .bot.with .head [data-act="file"] { display: flex; }
+  .bot.reading .pane { display: flex; flex: 1 1 0; border-left: 0; }
+  .bot.reading .talks, .bot.reading .talk { display: none; }
+}
+/* both. The conversation is never less than 440 px wide, and the file never less than 520 (divide.js) */
+@container bot (min-width: 960px) {
+  .bot.with .split { display: block; }
+  .bot.with .pane { display: flex; flex: none; width: clamp(520px, var(--file), 100cqw - 440px); }
+  .strip .back { display: none; }
+}
+@container bot (min-width: 960px) and (max-width: 1183px) {
+  .bot.with .head [data-act="list"] { display: flex; }
+  .bot.with:not(.listing) .talks, .bot.with.listing .talk { display: none; }
+  .bot.with.listing .talks { flex: 1 1 0; width: auto; border-right: 0; }
+}
+@container bot (min-width: 1184px) { .bot.with .pane { width: clamp(520px, var(--file), 100cqw - 664px); } }
 /* in a low window the conversation keeps its room, and what can be asked is in ⌘K */
 @container bot (max-height: 384px) { .offers { display: none; } }
 @media (pointer: coarse) { .field textarea { font-size: 16px; } }

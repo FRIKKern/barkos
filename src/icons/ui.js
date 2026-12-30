@@ -38,6 +38,8 @@ export const icons = {
   /* doing */
   search: line('M7 2.25A4.75 4.75 0 1 1 7 11.75A4.75 4.75 0 1 1 7 2.25ZM10.4 10.4L14 14'),
   plus: line('M7.75 2.5V13M2.5 7.75H13'),
+  cross: line('M4 4L12 12M12 4L4 12'),
+  pin: line('M5 2.25H10.5M6 2.25V6.25L4 9.25H11.5L9.5 6.25V2.25M7.75 9.25V14'),
   more: solid('<circle cx="3.25" cy="8" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="12.75" cy="8" r="1.25"/>'),
   share: line('M5.52 6.95L10.48 4.45M5.52 9.05L10.48 11.55', '<circle cx="3.75" cy="8" r="1.75"/><circle cx="12.25" cy="3.75" r="1.75"/><circle cx="12.25" cy="12.25" r="1.75"/>'),
   filter: line('M2 4.25H14M4.5 7.75H11.5M6.5 11.25H9.5'),

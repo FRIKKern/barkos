@@ -4,8 +4,8 @@ import { barkbot } from '../src/apps/barkbot/index.js';
 import { onTopOf } from '../src/store/edits.js';
 import { kelvin } from '../src/store/kelvin.js';
 import { offers } from '../src/talk/known.js';
-import { WIN, ask, go, put, rolls, sit } from './help/barkbot.js';
-import { numbers, says } from './help/widths.js';
+import { WIN, ask, go, put, rolls, sit, stock } from './help/barkbot.js';
+import { comesTo, numbers, says } from './help/widths.js';
 import { readStyles } from './stand-in/boxes.js';
 
 /**
@@ -103,4 +103,47 @@ test('what can be asked follows the desk, and the button you are on is still the
   await b.rest();
   assert.equal(b.all(`${WIN} .barkbot`).length, said + 1);
   assert.match(b.all(`${WIN} .barkbot`).at(-1).textContent, /^The United Kingdom gets .*1,900/, 'and it is answered');
+});
+
+test('beside a file the conversation has 440 px and the file 520, at every width that has room for both', () => {
+  const wides = [...css.matchAll(/@container bot \(min-width: (\d+)px\) \{[^@]*?\.bot\.with \.pane \{[^}]*?width: (clamp\(.*?\)); \}/g)].map(([, from, width]) => ({ from: Number(from), width }));
+  assert.deepEqual(wides.map(({ from }) => from), [960, 1184]);
+  assert.match(css, /@container bot \(min-width: 960px\) and \(max-width: 1183px\) \{[^@]*\.bot\.with:not\(\.listing\) \.talks, \.bot\.with\.listing \.talk \{ display: none; \}/, 'the list folds away in between');
+  assert.match(css, /@container bot \(max-width: 959px\) \{[^@]*\.bot\.reading \.talks, \.bot\.reading \.talk \{ display: none; \}/, 'and under that the file covers both');
+  assert.match(css, /\.place > \.app \{ container-type: inline-size; \}/, 'an app asks how wide its tab is, not the window');
+  for (let wide = 960; wide <= 2560; wide++)
+    for (const chosen of ['56%', '100px', '520px', '3000px']) {
+      const file = comesTo(wides.findLast(({ from }) => from <= wide).width.replace('var(--file)', chosen), wide);
+      const talk = wide - file - (wide >= 1184 ? numbers(says('.talks', 'width', wide))[0] : 0);
+      assert.ok(file >= 520 && talk >= 440, `at ${wide} px with ${chosen} the file has ${file} and the conversation ${talk}`);
+    }
+});
+
+test('the line between them goes with the hand and with the arrows, never too far, and a double-click puts it back', async () => {
+  const b = await sit({ address: '#desk' });
+  b.desk.windows.close('markets');
+  b.settle();
+  b.click(stock(b));
+  const [root, split, talk, pane] = ['.bot', '.split', '.talk', '.pane'].map((name) => b.one(`${WIN} ${name}`));
+  const file = () => Number(/--file:(\d+)px/.exec(root.style.cssText.replaceAll(' ', ''))?.[1] ?? 600);
+  Object.defineProperty(pane, 'offsetWidth', { get: file });
+  Object.defineProperty(talk, 'offsetWidth', { get: () => 1120 - file() });
+  split.focus();
+  b.press('ArrowLeft');
+  assert.equal(file(), 608);
+  b.press('ArrowRight');
+  b.press('ArrowRight');
+  assert.equal(file(), 592);
+  b.fire(split, 'pointerdown', { clientX: 500 });
+  b.fire(split, 'pointermove', { clientX: 470 });
+  assert.equal(file(), 622);
+  b.fire(split, 'pointermove', { clientX: 0 });
+  assert.equal(file(), 680, 'the conversation keeps 440');
+  b.fire(split, 'pointermove', { clientX: 1100 });
+  b.fire(split, 'pointerup', { clientX: 1100 });
+  assert.equal(file(), 520);
+  b.fire(split, 'pointermove', { clientX: 470 });
+  assert.equal(file(), 520, 'it has been let go');
+  b.fire(split, 'dblclick');
+  assert.equal(root.style['--file'], '56%');
 });

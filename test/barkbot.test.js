@@ -16,10 +16,10 @@ const lines = (one) => one.querySelectorAll('p').map(says);
 const answers = (b) => b.all(`${WIN} .barkbot`).map((one) => lines(one).join(' '));
 const last = (b) => answers(b).at(-1);
 
-test('something cited opens the right file at the right place, also when that is open already and shows something else', async () => {
+test('something cited comes to the front in the window its file has, at the right place, also when that shows something else', async () => {
   const b = await sit();
   const table = () => b.desk.windows.get('markets')?.work.sheet;
-  assert.equal(table(), undefined);
+  for (const file of ['markets', 'tasks', 'barkbot']) b.desk.open(file);
   b.click(cites(b, 'market').find(({ dataset }) => dataset.id === 'CH'));
   assert.deepEqual([b.desk.windows.front().id, table().chosen, b.text('.win[data-file="markets"] .tr.on .code')], ['markets', 'CH', 'CH']);
   table().choose('DE');

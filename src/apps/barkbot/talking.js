@@ -1,7 +1,9 @@
 import { carrying, focus } from '../../desk/dom.js';
 import { draw, fill, html, icon } from '../../html.js';
 import { keys } from '../../keyboard.js';
+import { whereIs } from '../../talk/cite.js';
 import { Cites } from './cites.js';
+import { Tabs } from './tabs.js';
 
 /**
  * The conversations, the one you are in, and the field you ask in. In a narrow window there is room for the list or for the
@@ -29,20 +31,22 @@ export class Talking {
     this.stood = 0; // px from the top, when it was rolled last
     fill(host.element, html`<div class="bot${like?.isListing && ' listing'}">
       <nav class="talks" aria-label="Conversations" data-scrolls></nav>
-      <div class="talk"><div class="head"><button class="bt" data-act="list">${icon('chevron-right')}<span>Conversations</span></button><b></b></div>
-        <div class="log" role="log" data-scrolls><div class="said-here"></div></div>${like ? this.shut(like) : this.field()}</div></div>`);
+      <div class="talk"><div class="head"><button class="bt" data-act="list">${icon('chevron-right')}<span>Conversations</span></button><b></b><span class="grow"></span><button class="bt" data-act="file">${icon('document')}<span>File</span></button><button class="follow" role="switch" data-act="follow" title="Show what an answer rests on beside it"><i></i>Follow chat</button></div>
+        <div class="log" role="log" data-scrolls><div class="said-here"></div></div>${like ? this.shut(like) : this.field()}</div>${Tabs.html()}</div>`);
     const part = (name) => /** @type {HTMLElement} */ (host.element.querySelector(name));
     [this.root, this.list, this.title, this.log, this.words, this.offers, this.sends] = ['.bot', '.talks', '.head b', '.log', '.said-here', '.offers', '.send'].map(part);
     this.asks = /** @type {HTMLTextAreaElement | null} */ (part('textarea'));
-    this.cites = new Cites(host, this.words, () => this.keepUp());
+    this.cites = new Cites(host, this.words, () => this.keepUp(), (file, at) => this.lead(file, at));
+    this.tabs = new Tabs(host, this.root, () => this.focus());
+    if (like) this.tabs.turnTo(like.id);
     if (like) return this.see(this.all.find(({ id }) => id === like.id));
     this.listen();
     this.choose(this.kept.id ?? this.all[0].id);
   }
 
   listen() {
-    const { element, writing: { window } } = this.host;
-    element.addEventListener('click', (event) => this.click(event));
+    const { writing: { window } } = this.host;
+    for (const part of [this.list, this.log.parentElement]) part.addEventListener('click', (event) => this.click(event)); // the files beside it hear their own
     this.asks.addEventListener('input', () => this.write());
     this.asks.addEventListener('keydown', (event) => this.key(event));
     this.log.addEventListener('scroll', () => this.rolled());
@@ -118,6 +122,7 @@ export class Talking {
   /** Only going back is reading. When the field takes more room the end is further down too, and nobody has gone anywhere. */
   rolled() {
     const { scrollTop, clientHeight, scrollHeight } = this.log;
+    if (clientHeight === 0) return; // the file or the list is in front of it, and nobody has rolled anything
     if (scrollTop + clientHeight >= scrollHeight - NEAR) this.isAtEnd = true;
     else if (scrollTop < this.stood) this.isAtEnd = false;
     this.stood = scrollTop;
@@ -139,6 +144,7 @@ export class Talking {
     this.kept.id = id;
     this.isAtEnd = true;
     this.root.classList.remove('listing');
+    this.tabs.turnTo(id);
     this.furnish(id); // first, for the conversation gets the room that is left
     this.unfollow = this.talk.follow(id, (conversation) => this.see(conversation));
   }
@@ -167,6 +173,32 @@ export class Talking {
     this.root.classList.remove('listing');
     this.isAtEnd = true;
     this.talk.ask(this.id, words);
+    this.await(this.id);
+  }
+
+  /** Once the answer to what was asked just now is whole, what it rests on is shown beside the conversation it was given in, wherever you are by then. @param {string} id */
+  await(id) {
+    let answer;
+    let isWhole = false;
+    /** @type {(() => void) | undefined} */
+    let stop;
+    stop = this.talk.follow(id, ({ messages }) => {
+      answer ??= messages.at(-1)?.id;
+      const now = messages.find((one) => one.id === answer);
+      if (isWhole || !now?.isDone) return;
+      isWhole = true;
+      stop?.();
+      const cited = now.parts.find((part) => typeof part !== 'string');
+      if (cited) this.tabs.show(id, whereIs(/** @type {any} */ (cited)));
+    });
+    if (isWhole) stop();
+  }
+
+  /** What an answer rests on, beside it. From the keyboard you go on from where you are, as long as that can be seen. @param {string} file @param {any} at */
+  lead(file, at) {
+    const { byFinger } = this.host.press;
+    this.tabs.open(file, at, { isQuiet: this.isByKeys || byFinger });
+    if (this.isByKeys && !this.log.offsetWidth) this.tabs.focus();
   }
 
   send() {
@@ -187,8 +219,11 @@ export class Talking {
     const button = event.target.closest('button');
     if (!button || !this.host.press.counts(event, button)) return;
     const { act, ask, talk, type } = button.dataset;
+    this.isByKeys = !event.detail;
     if (type) return this.cites.open(button);
     if (act === 'list') return this.showList();
+    if (act === 'file') return this.tabs.toFile();
+    if (act === 'follow') return this.tabs.turnFollowing();
     if (talk) this.choose(talk);
     if (ask) this.ask(ask);
     if (act === 'send') this.send();
@@ -206,11 +241,12 @@ export class Talking {
 
   /** The window is closed. An answer on its way comes all the same. */
   stop() {
+    this.tabs.stop();
     this.unfollow();
     this.watcher?.disconnect();
   }
 
   stands() {
-    return { all: this.all, id: this.id, isListing: this.root.classList.contains('listing'), high: this.asks.closest('.field').offsetHeight };
+    return { all: this.all, id: this.id, isListing: this.root.classList.contains('listing'), high: this.asks.closest('.field').offsetHeight, beside: this.tabs.stands() };
   }
 }
