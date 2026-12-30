@@ -16,7 +16,7 @@ import { Shelf } from './shelf.js';
  * @typedef {{ file: string, element: HTMLElement, work: any, words: string, row?: string, isOwn: boolean, stop?: () => void }} Spot where a file stands
  */
 
-const ROOM = 1120; // px the window wants, for a file beside the conversation
+const ROOM = { under: 960, to: 1120 }; // px. In a narrower window only one of the two has room (apps.css), and then it wants this much
 
 export class Tabs {
   /** @param {any} host @param {HTMLElement} root @param {() => void} leave gives the keys to the conversation */
@@ -323,10 +323,15 @@ export class Tabs {
 
   /** Where there is room for only one of the two. */
   toTalk() {
-    this.side.isReading = false;
-    this.draw();
+    this.uncover();
     this.isIn = false;
     this.leave();
+  }
+
+  /** The conversation is seen. Whoever has the keys keeps them. */
+  uncover() {
+    this.side.isReading = false;
+    this.draw();
   }
 
   toFile() {

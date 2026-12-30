@@ -178,6 +178,7 @@ export class Talking {
   /** @param {string} words */
   ask(words) {
     this.root.classList.remove('listing');
+    this.tabs.uncover(); // or what was asked in ⌘K is behind a file
     this.isAtEnd = true;
     this.talk.ask(this.id, words);
     this.await(this.id);
@@ -231,7 +232,10 @@ export class Talking {
     if (act === 'list') return this.showList();
     if (act === 'file') return this.tabs.toFile();
     if (act === 'follow') return this.tabs.turnFollowing();
-    if (talk) this.choose(talk);
+    if (talk) {
+      this.choose(talk);
+      this.tabs.uncover();
+    }
     if (ask) this.ask(ask);
     if (act === 'send') this.send();
     if (!this.host.press.byFinger) this.focus();

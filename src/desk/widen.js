@@ -8,11 +8,11 @@
 
 const BESIDE = 8; // px of the desk that are left at each side
 
-/** It goes to the left only as far as it must. A phone, or a tablet that stands up, has no room to give. @param {Desk} desk @param {Open} window @param {number} w */
-export function widen(desk, window, w) {
+/** It goes to the left only as far as it must. A phone, or a tablet that stands up, has no room to give, and a window nobody sees stays as it is. @param {Desk} desk @param {Open} window @param {{ under: number, to: number }} room px: one that is not narrower than `under` has enough */
+export function widen(desk, window, { under, to: w }) {
   const { size } = desk;
   const { frame: { place }, laid } = window;
-  if (window.before || window.turned || size.phone || size.w < size.h || place.w >= w || w > size.w - 2 * BESIDE) return;
+  if (window.before || window.turned || window.away || window.hidden || size.phone || size.w < size.h || place.w >= under || w > size.w - 2 * BESIDE) return;
   const wide = { ...place, x: Math.min(place.x, size.w - BESIDE - w), w };
   laid.widened = { from: place, to: wide };
   become(desk, window, wide);

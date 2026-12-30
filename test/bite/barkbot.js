@@ -84,6 +84,7 @@ export const barkbot = (plant) => [
     ['each thing cited makes a tab of its own', 'isPreview ? side.tabs.findIndex((one) => one.isPreview) : -1', '-1'],
     ['what is pinned stands twice in the other conversations', 'side.tabs = side.tabs.filter(({ file }) => file !== tab.file);', ''],
     ['what is pinned is only in the conversation it was pinned in', 'this.pins.push(tab);', 'this.side(id).tabs.push(tab);'],
+    ['Follow chat is on before anybody has asked for it', 'follows: false', 'follows: true'],
     ['a pin stays when its tab is closed', 'this.pins = this.pins.filter((one) => one !== tab);\n  }\n}', '}\n}'],
     ['another tab than the one beside it comes to the front', 'tabs[at + 1] ?? tabs[at - 1]', 'tabs[0]'],
   ]),
@@ -105,6 +106,8 @@ export const barkbot = (plant) => [
   ]),
   ...plant('barkbot-tabs', 'apps/barkbot/talking.js', [
     ['whoever reads further up is pulled down when a file has been in front', "if (clientHeight === 0) return;", ''],
+    ['what is asked in ⌘K is behind a file', 'this.tabs.uncover(); // or', '// or'],
+    ['a conversation somebody chooses is behind a file', '      this.tabs.uncover();\n', ''],
     ['a press on a tab takes the keys to the conversation', '[this.list, this.log.parentElement]', '[this.host.element]'],
   ]),
   ...plant('barkbot-tabs', 'apps/barkbot/index.js', [
@@ -114,7 +117,9 @@ export const barkbot = (plant) => [
   ...plant('barkbot-tabs', 'desk/keys.js', [['⌘W closes the window, and all the tabs in it', ' && !front.work.closeInside?.()', '']]),
   ...plant('barkbot-tabs', 'desk/widen.js', [
     ['a window you have given another size loses it', '|| place.w !== to.w || place.h !== to.h', ''],
-    ['a tablet that stands up is given a window wider than it', ' || size.w < size.h || place.w >= w || w > size.w - 2 * BESIDE', ''],
+    ['a window where both have room grows all the same', 'place.w >= under', 'place.w >= w'],
+    ['a window in the Dock grows', 'window.away || ', ''],
+    ['a tablet that stands up is given a window wider than it', ' || size.w < size.h || place.w >= under || w > size.w - 2 * BESIDE', ''],
   ]),
   ...plant('barkbot-tabs', 'then/windows.js', [['in the past a tab holds what stands there now', '{ ...services, ...place, file, within', '{ ...services, ...place, file, watch: (...asked) => this.desk.pace.watch(...asked), within']]),
   ...plant('barkbot-room', 'apps/barkbot/divide.js', [

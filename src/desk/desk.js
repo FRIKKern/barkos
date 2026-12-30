@@ -199,7 +199,7 @@ export class Desk {
         window.row = row;
         if (this.windows.front() === window) this.here.turnTo(id, row);
       },
-      widen: (w) => widen(this, window, w),
+      widen: (room) => widen(this, window, room),
       narrow: () => narrow(this, window),
     });
   }

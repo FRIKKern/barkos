@@ -72,7 +72,7 @@ The other apps still know the name of their one file (`markets`, `still`, `tasks
 | `open(file, at)`, `note(text, button)`, `menu(button, lines)`, `bar(control)` | ask the desk for something |
 | `within({ element, file, bar, … })` | the app that opens a file, inside an element of this one’s, as in a tab |
 | `ownWindow(file, listen)` | whether a file has a window of its own, and each time that changes |
-| `widen(width)`, `narrow()` | more room for a while, and as it was |
+| `widen({ under, to })`, `narrow()` | more room for a while, and as it was |
 | `talk` | the door to the conversations with BarkBot, where there is one |
 | `lasting(key, make)`, `writing`, `saved(words)` | for what people write: something that outlives the window, the way to the store, and the words beside the title |
 
@@ -108,7 +108,7 @@ A conversation belongs to whoever answers it, and not to the content of the desk
 
 `here.js` is the door where there is no server. It knows three questions (`known.js`), works the answers out from the content as they are asked, and says about everything else that it can’t. A figure that can change never stands in the words. It is cited (`cite.js`): a button that opens the file at the right place, and shows what stands there now at the pace of the eye, with what it was when the answer was made beside it. The words around it stay as they were said. In the past the app is handed the conversations with `stands` and never touches the door.
 
-What is cited opens in a tab beside the conversation. A tab holds the app itself, for an app knows only its host (`src/desk/hosts.js`), and `then/windows.js` does the same for the past. A file is in one place at a time: when it gets a window of its own, the tab saves what is in the hand and lets go of it, and has it again when that window is closed. `shelf.js` keeps count of which files stand beside which conversation: one preview in each, which the next thing cited takes the place of until something is changed in it, and those that are pinned in all of them. `tabs.js` shows them. Only the tab in front is on the page, so the order of what scrolls is the same in the past. Follow chat shows the first thing an answer cites when it is whole, and takes neither the keys nor anything somebody is writing in. All widths are the window’s own (`@container bot`).
+What is cited opens in a tab beside the conversation. A tab holds the app itself, for an app knows only its host (`src/desk/hosts.js`), and `then/windows.js` does the same for the past. A file is in one place at a time: when it gets a window of its own, the tab saves what is in the hand and lets go of it, and has it again when that window is closed. `shelf.js` keeps count of which files stand beside which conversation: one preview in each, which the next thing cited takes the place of until something is changed in it, and those that are pinned in all of them. `tabs.js` shows them. Only the tab in front is on the page, so the order of what scrolls is the same in the past. Follow chat is off until somebody turns it on in a conversation. It shows the first thing an answer cites when it is whole, and takes neither the keys nor anything somebody is writing in. All widths are the window’s own (`@container bot`).
 
 ## How long things take
 Never longer than on a Mac, counted to the last pixel, and what a Mac does at once has no time here: light under the pointer, a menu that opens, a window that comes to the front. Every time stands in `src/motion/tokens.js`.

@@ -21,6 +21,7 @@ const lead = (b, type, id) => b.click(cites(b, type).find(({ dataset }) => datas
 const sheet = (b) => b.desk.windows.get('barkbot').work.tabs.work.sheet;
 const width = (b) => b.desk.windows.get('barkbot').frame.place.w;
 const shown = (b) => b.all(`${PANE} .tr.on`).map(({ dataset }) => dataset.market);
+const follow = (b) => b.click(`${WIN} .follow`);
 /** A number is half written in the tab. */
 const half = (b, number) => (b.double(`${PANE} .tr[data-market="GB"] [data-stock]`), b.write(`${PANE} .cell input`, number));
 
@@ -96,6 +97,7 @@ test('each conversation has its own tabs and is as you left it, and what is pinn
 
 test('an answer that comes while you are in another conversation shows what it rests on in its own', async () => {
   const b = await places();
+  follow(b);
   ask(b, 'What blocks the launch?');
   go(b, 'left');
   await b.rest();
@@ -157,6 +159,13 @@ test('⌘Z and ⌘S belong to what is in the tab when the keys are there', async
 
 test('Follow chat shows what an answer rests on, and leaves the keys, what you write and what you have kept alone', async () => {
   const b = await places();
+  ask(b, 'What blocks the launch?');
+  await b.rest();
+  assert.deepEqual([tabs(b), b.one(`${WIN} .follow`).getAttribute('aria-checked')], [[], 'false'], 'nobody has asked for it');
+  follow(b);
+  go(b, 'left');
+  assert.equal(b.one(`${WIN} .follow`).getAttribute('aria-checked'), 'false', 'each conversation has its own');
+  go(b, 'unblock');
   let left = 0;
   field(b).focus();
   field(b).addEventListener('focusout', () => left++);
@@ -192,6 +201,14 @@ test('the window grows for the first file, and is as it was after the last one, 
   frame.place = { ...frame.place, w: 1000 };
   b.click(tab(b, 'markets', 'shut'));
   assert.equal(frame.place.w, 1000);
+  b.click(stock(b));
+  assert.equal(frame.place.w, 1000, 'both have room there already');
+  b.click(tab(b, 'markets', 'shut'));
+  frame.place = place;
+  b.desk.windows.minimise('barkbot');
+  b.settle();
+  b.desk.windows.get('barkbot').work.tabs.open('markets');
+  assert.equal(frame.place.w, 840, 'nor does it grow in the Dock');
   const small = await places({ size: { w: 834, h: 1112 } });
   const before = width(small);
   small.click(stock(small));
@@ -221,6 +238,12 @@ test('covered by the file and back, what is half written, the tab and where you 
   b.click(`${WIN} [data-act="file"]`);
   assert.deepEqual(bot(), [true, true]);
   assert.ok(fromEnd() > 0);
+  b.desk.open('barkbot', { ask: 'What blocks the launch?' });
+  assert.deepEqual(bot(), [true, false], 'what is asked in ⌘K is seen');
+  b.click(`${WIN} [data-act="file"]`);
+  go(b, 'left');
+  go(b, 'unblock');
+  assert.deepEqual(bot(), [true, false], 'and so is a conversation somebody chooses');
 });
 
 test('looking back, the tabs stand as they do now, and what is in them is as it was then', async () => {

@@ -31,7 +31,7 @@ export class Shelf {
 
   /** @param {string} id @returns {Side} */
   side(id) {
-    if (!this.sides.has(id)) this.sides.set(id, { tabs: [], front: null, follows: true, isReading: false });
+    if (!this.sides.has(id)) this.sides.set(id, { tabs: [], front: null, follows: false, isReading: false });
     return this.sides.get(id);
   }
 
