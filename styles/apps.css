@@ -72,12 +72,21 @@
 .tr.hot .n.q { color: var(--fg2); }
 .tr.hot .sp i.z { background: var(--fg); }
 .tr:first-child .m { top: -6px; }
-/* the number you pressed in an answer, there and where it stands: a line under it, for a shade alone is too faint to find */
-.cite[aria-current] .is, .tr [aria-current] { color: var(--fg); text-decoration: underline 2px; text-underline-offset: 3px; text-decoration-skip-ink: none; }
+/* what you pressed in an answer, there and where it stands: a line under it, for a shade alone is too faint to find */
+.cite[aria-current] .is, .tr [aria-current], .col .cited [aria-current], .tk1[aria-current] .tx { color: var(--fg); text-decoration: underline 2px; text-underline-offset: 3px; text-decoration-skip-ink: none; }
 .cell { position: relative; align-self: stretch; display: flex; align-items: center; justify-content: flex-end; }
 .who { position: absolute; right: -8px; top: calc(50% - var(--ch) / 2); width: 72px; height: var(--ch); border-radius: 5px; box-shadow: inset 0 0 0 1.5px var(--c); pointer-events: none; }
 .who b { position: absolute; left: 0; top: 0; width: 20px; height: var(--ch); border-radius: 5px 0 0 5px; background: var(--c); color: var(--ink); font-size: 12px; line-height: var(--ch); font-weight: 600; text-align: center; letter-spacing: 0; }
 .cell input { position: absolute; right: -8px; top: calc(50% - var(--ch) / 2); width: 72px; height: var(--ch); border-radius: 5px; padding: 0 8px; text-align: right; background: var(--win); box-shadow: 0 0 0 2px var(--lit); font-variant-numeric: tabular-nums; user-select: text; -webkit-user-select: text; }
+/* the columns there is no room for, about the market you have gone to. A window can be made wider, and a phone can't: there it holds at every width */
+.rest { display: none; flex: none; padding: 8px 16px; border-top: 1px solid var(--line); font-size: 12px; line-height: 16px; color: var(--fg2); white-space: nowrap; }
+.rest p { display: flex; align-items: center; gap: 12px; }
+.rest p + p { margin-top: 4px; }
+.rest p:first-child { gap: 8px; }
+.rest p:first-child b { margin-right: auto; overflow: hidden; text-overflow: ellipsis; }
+.rest b { font-weight: 500; color: var(--fg); }
+.rest [data-rest] { display: none; }
+@media (pointer: coarse) { .rest:not(:empty) { --rest: block; } }
 .empty { height: 72px; display: flex; align-items: center; justify-content: center; color: var(--fg2); }
 
 /* Each step begins where the columns no longer have room, so nothing is cut at any width a window can have (test/fits.test.js) */
@@ -85,14 +94,17 @@
 @container (max-width: 967px) {
   .row { grid-template-columns: minmax(136px, 1fr) 76px 72px 232px 56px 78px; }
   .row > :nth-child(2), .row > :nth-child(7), .tot { display: none; }
+  .rest:not(:empty) { display: var(--rest, none); }
 }
 @container (max-width: 797px) {
   .row { grid-template-columns: minmax(136px, 1fr) 76px 72px 232px 78px; }
   .row > :nth-child(6) { display: none; }
+  .rest [data-rest="week"] { display: inline; }
 }
 @container (max-width: 721px) {
   .row { grid-template-columns: minmax(136px, 1fr) 76px 72px 78px; }
   .row > :nth-child(5) { display: none; }
+  .rest [data-rest="cover"] { display: inline; }
 }
 /* what the page says of being saved needs the room. Share is in the File menu too, and who is here in the menu bar */
 @container (max-width: 560px) {
@@ -102,6 +114,7 @@
 @container (max-width: 469px) {
   .row { --cg: 12px; grid-template-columns: minmax(136px, 1fr) 48px 72px 78px; }
   .th.r { justify-self: end; }
+  .rest:not(:empty) { display: block; }
 }
 /* narrower than a window can be made, but not than the scene on a phone (scenes.js) */
 @container (max-width: 419px) {
@@ -140,7 +153,7 @@
 .col h1, .col h2, .col p { white-space: pre-wrap; } /* every space somebody writes is one */
 .col .theirs { color: var(--fg2); }
 /* where an answer led you. It takes no room, so no word moves */
-.col .cited { border-radius: 2px; background: var(--on); box-shadow: 0 0 0 8px var(--on); }
+.col .cited { border-radius: 2px; background: var(--on); box-shadow: 0 0 0 8px var(--on), -10px 0 0 0 var(--fg2); }
 .choice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; line-height: 18px; letter-spacing: -.003em; color: var(--fg2); user-select: none; -webkit-user-select: none; cursor: default; }
 .choice span { margin-right: 4px; }
 
@@ -224,7 +237,8 @@
 .head [data-act="list"] svg, .strip .back svg { transform: scaleX(-1); }
 .head b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* it follows the answer itself (talking.js), so the browser must not */
-.log { overflow-anchor: none; scrollbar-gutter: stable; flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+/* words that go on under its edge fade out there, and don't look like the end of the answer. The last of them stands higher up */
+.log { mask-image: linear-gradient(to top, transparent, #000 20px); overflow-anchor: none; scrollbar-gutter: stable; flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; }
 /* a short conversation stands at the foot too, right over the field */
 .said-here { max-width: 644px; min-height: 100%; margin: 0 auto; padding: 24px 32px 0; display: flex; flex-direction: column; justify-content: flex-end; font-size: 14px; line-height: 22px; }
 .said-here p { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -319,6 +333,7 @@
   .head { gap: 6px; }
   .head .bt, .strip .back { width: 28px; padding: 0; justify-content: center; }
   .head .bt span, .strip .back span { display: none; }
+  .head b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; line-height: 16px; }
   .tab { max-width: min(240px, 100cqw - 98px); }
 }
 /* a finger needs 44 px. What is added round a button is a border nobody sees, so all of it looks as it does for a mouse */

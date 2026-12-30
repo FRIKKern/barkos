@@ -104,8 +104,8 @@ class Node {
   after(other) {
     this.parentNode.insertBefore(other, this.nextSibling);
   }
-  replaceWith(other) {
-    this.parentNode.insertBefore(other, this);
+  replaceWith(...others) {
+    for (const other of others) this.parentNode.insertBefore(other, this);
     this.remove();
   }
 }

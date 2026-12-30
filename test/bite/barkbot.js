@@ -10,12 +10,12 @@ export const barkbot = (plant) => [
     ['what is cited opens the page wherever it was left', 'for (const offset of [para.text.length, 0])', 'for (const offset of [])'],
     ['only the first line of what is cited is seen', '[para.text.length, 0]', '[0]'],
     ['of a long paragraph that is cited the end is seen, and not where it begins', '[para.text.length, 0]', '[0, para.text.length]'],
-    ['nothing says which paragraph it was', 'this.face.cite(para.id);', ''],
+    ['nothing says which paragraph it was', 'this.face.cite(para.id, figure);', ''],
     ['the paragraph stays marked when you have pressed somewhere else', 'click(event) {\n    this.face.cite(null);', 'click(event) {'],
   ]),
   ...plant('barkbot', 'apps/document/writing/face.js', [
     ['the paragraph stays marked while you write', 'explain(why) {\n    this.cite(null);', 'explain(why) {'],
-    ['what somebody else writes takes the mark away', 'this.cited);\n    return element;', 'null);\n    return element;'],
+    ['what somebody else writes takes the mark away', 'this.cited);\n    if (para', 'null);\n    if (para'],
   ]),
   ...plant('barkbot', 'apps/barkbot/cites.js', [
     ['a number in an answer lags behind the table', "if (seen.moment === 'count') cites.forEach((element) => this.count(element));", "if (seen.moment === 'count') return;"],
@@ -192,6 +192,26 @@ export const barkbot = (plant) => [
   ...plant('barkbot-marks', 'apps/barkbot/tabs.js', [
     ['what Follow chat shows is not marked in the answer', '    this.marks();\n    this.quietly', '    this.quietly'],
     ['what Follow chat shows in a conversation you have left is not marked', '    this.shelf.side(id).cited = key;\n    if (!isHere)', '    if (isHere) this.side.cited = key;\n    if (!isHere)'],
+  ]),
+  ...plant('barkbot-figures', 'talk/cite.js', [['how many units is cited, and only the paragraph is marked', "({ para: 'what', field })", "({ para: 'what' })"]]),
+  ...plant('barkbot-figures', 'launch/decision.js', [['once customers are told, the page says nothing of how many units', 'The ${number(decision.units)} units of the February batch', 'The units of the February batch']]),
+  ...plant('barkbot-figures', 'apps/document/page.js', [['once it is decided, an answer leads to a sentence without the number', "STORY.find((one) => !called(one)?.gone && called(one)?.text.includes(figure()))", "'what'"]]),
+  ...plant('barkbot-figures', 'apps/document/writing/face.js', [
+    ['the number loses its mark when somebody else writes beside it', '      if (para.id === this.cited) this.point(element);\n    };', '    };'],
+    ['two things cited are marked on the page at once', "    for (const one of all(this.column, '[data-para] [aria-current]')) one.removeAttribute('aria-current');\n", ''],
+    ['the words after the number are gone', ', ...around[1]);', ');'],
+  ]),
+  ...plant('barkbot-figures', 'apps/tasks/index.js', [['the task an answer led to is only shaded', '      point(line, line.dataset.task === this.shown);\n', '']]),
+  ...plant('barkbot-figures', 'apps/sheets/sheet.js', [
+    ['what stands under the table is about the market you came from', '    this.drawRest(); // first', '    // first'],
+    ['what stands under the table says what was', '    this.drawRest();\n    this.drawSums();', '    this.drawSums();'],
+    ['a phone has less room for the markets before anybody has gone to one', 'this.isMet = false;', 'this.isMet = true;'],
+    ['looking back, a phone has lost some of the columns', 'isMet: this.isMet, ', ''],
+  ]),
+  ...plant('barkbot-figures', 'styles/apps.css', [
+    ['on a phone some of the columns are only gone', '  .rest:not(:empty) { display: block; }\n', ''],
+    ['on a phone on its side when they ship is only gone', '  .rest [data-rest="week"] { display: inline; }\n', ''],
+    ['on a phone the orders you pressed stand in a column nobody sees', '  .th.r { justify-self: end; }\n', '  .th.r { justify-self: end; }\n  .row > :nth-child(3) { display: none; }\n'],
   ]),
   ...plant('barkbot-keys', 'apps/barkbot/tabs.js', [['the keys go to nobody when you leave a number half written for another tab', 'this.quietly(() => this.work?.save?.());', 'this.work?.save?.();']]),
   ...plant('barkbot-keys', 'apps/sheets/sheet.js', [

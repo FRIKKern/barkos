@@ -6,7 +6,7 @@ import { headline, waiting } from '../../launch/markets.js';
 import { number } from '../../launch/words.js';
 import { onTopOf, sameContent } from '../../store/edits.js';
 import { followStock, turning, wordsOf } from '../shared/stock.js';
-import { emptyHtml, FIRST, headHtml, inOrder, rowHtml, sortBy, summary, summaryHtml, visitorHtml } from './table.js';
+import { emptyHtml, FIRST, headHtml, inOrder, restHtml, rowHtml, sortBy, summary, summaryHtml, visitorHtml } from './table.js';
 
 const AIR = 6; // px under a row that is seen whole
 
@@ -33,11 +33,13 @@ export class Sheet {
     /** @type {Market[]} */
     this.markets = [];
     this.chosen = 'GB';
+    /** Somebody has gone to it. Until then a narrow table has all its height for the markets. */
+    this.isMet = false;
     this.only = 'all';
     this.sort = FIRST;
     /** The number an answer led you to, until you choose another market. @type {{ id: string, field: string } | null} */
     this.cited = null;
-    if (host.like) ({ sort: this.sort, only: this.only, chosen: this.chosen, cited: this.cited } = host.like); // the past has the order you have now
+    if (host.like) ({ sort: this.sort, only: this.only, chosen: this.chosen, isMet: this.isMet, cited: this.cited } = host.like); // the past has the order you have now
     /** The markets that are shown, in their order. They stand still until somebody asks for another order. @type {string[]} */
     this.ids = [];
     /** They were picked while a number was on its way, and it may change which they are, or their order. */
@@ -48,8 +50,8 @@ export class Sheet {
     this.began = null;
 
     const { element, document } = host;
-    fill(element, html`<div class="sum"></div><div class="row thead"></div><div class="hr"></div><div class="rows" tabindex="0" role="grid" data-scrolls></div>`);
-    [this.sum, this.head, , this.rows] = /** @type {HTMLElement[]} */ ([...element.children]);
+    fill(element, html`<div class="sum"></div><div class="row thead"></div><div class="hr"></div><div class="rows" tabindex="0" role="grid" data-scrolls></div><div class="rest"></div>`);
+    [this.sum, this.head, , this.rows, this.rest] = /** @type {HTMLElement[]} */ ([...element.children]);
     this.rows.setAttribute('aria-label', host.file.title);
     this.filter = draw(document, html`<div class="seg" role="group" aria-label="Which markets"><button data-only="all">All<span class="n"></span></button><button data-only="late">Not ready<span class="n"></span></button></div>`);
     host.bar(this.filter);
@@ -95,6 +97,7 @@ export class Sheet {
       const row = this.row(market.id);
       if (row) followStock(row, market, moves);
     }
+    this.drawRest();
     this.drawSums();
   }
 
@@ -139,11 +142,18 @@ export class Sheet {
     const half = this.field();
     fill(this.rows, shown.length ? html`${shown.map(row)}` : emptyHtml(this.markets));
     this.point();
+    this.drawRest();
     const field = this.field();
     if (!half || !field) return;
     field.value = half.value; // somebody else has changed the table, and what is half written stays as it is
     field.focus();
     field.setSelectionRange(half.selectionStart, half.selectionEnd);
+  }
+
+  /** Where some of the columns have no room, the market you have gone to has the rest of them under the table. */
+  drawRest() {
+    const market = this.isMet && this.ids.includes(this.chosen) && this.markets.find(({ id }) => id === this.chosen);
+    fill(this.rest, market ? restHtml(market, this.host.person(market.owner).short) : html``);
   }
 
   /** Whoever is in a row. In the one where you write a number, nobody else's colour is in your way. The others stay where they are. @param {string} id */
@@ -180,6 +190,8 @@ export class Sheet {
   choose(id, stepped = false) {
     const to = this.row(id);
     this.chosen = id;
+    this.isMet = true;
+    this.drawRest(); // first, for it takes some of the height the row is to be seen in
     if (this.cited?.id !== id) this.point(null);
     this.host.at(id);
     this.rows.classList.toggle('quiet', !stepped);

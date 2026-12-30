@@ -2,7 +2,7 @@ import { all, carrying } from '../../../desk/dom.js';
 import { draw, html } from '../../../html.js';
 import { Cursors } from './cursors.js';
 import { carry } from './merge.js';
-import { change, put, textOf } from './letters.js';
+import { change, pieces, put, textOf } from './letters.js';
 import { FIXED, inOrder } from './places.js';
 
 /**
@@ -37,6 +37,8 @@ export class Face {
     this.why = '';
     /** The paragraph somebody was led to. @type {string | null} */
     this.cited = null;
+    /** What the number in it says, if that is what they were led to. @type {(() => string) | null} */
+    this.figure = null;
     const isShown = () => paper.view === this;
     this.cursors = host.here.areOthers ? new Cursors({ host, column, paper, hand, isShown }) : null;
     paper.view = this;
@@ -81,6 +83,7 @@ export class Face {
     if (old) this.hand.drawn.set(para.id, para.text); // a new one isn't on the page yet
     if (element.classList.contains('theirs') !== this.choices.has(para.id)) element.classList.toggle('theirs');
     element.classList.toggle('cited', para.id === this.cited);
+    if (para.id === this.cited) this.point(element);
     return element;
   }
 
@@ -92,11 +95,24 @@ export class Face {
     return element;
   }
 
-  /** It is marked until whoever was led there presses or writes on the page. What others write doesn't take it away. @param {string | null} id */
-  cite(id) {
-    if (id === this.cited) return;
-    this.cited = id;
+  /** It is marked until whoever was led there presses or writes on the page. What others write doesn't take it away. @param {string | null} id @param {(() => string) | null} [figure] */
+  cite(id, figure = null) {
+    if (id === this.cited && figure === this.figure) return;
+    [this.cited, this.figure] = [id, figure];
+    for (const one of all(this.column, '[data-para] [aria-current]')) one.removeAttribute('aria-current');
     for (const element of all(this.column, '[data-para]')) element.classList.toggle('cited', element.dataset.para === id);
+    const element = id && this.hand.elementOf(id);
+    if (element) this.still(() => this.point(element));
+  }
+
+  /** The number itself, among the words. @param {HTMLElement} element */
+  point(element) {
+    const figure = this.figure?.();
+    const piece = figure && !element.querySelector('[aria-current]') && pieces(element).find(({ data }) => data.includes(figure));
+    if (!piece) return;
+    const at = piece.data.indexOf(figure);
+    const around = [piece.data.slice(0, at), piece.data.slice(at + figure.length)].map((words) => (words ? [this.host.document.createTextNode(words)] : []));
+    piece.replaceWith(...around[0], draw(this.host.document, html`<span aria-current="true">${figure}</span>`), ...around[1]);
   }
 
   // ---------- staying where you are ----------
@@ -129,7 +145,11 @@ export class Face {
     if (this.paper.isTheContents(para) && !this.paper.composing) return this.redraw(); // given back, it may have something new to say
     const element = this.hand.elementOf(para.id);
     if (element) this.hand.drawn.set(para.id, para.text);
-    if (element) this.reshape(() => change(element, hunks, para.text), (spot) => (spot.para === para ? { para, offset: carry(spot.offset, hunks) } : spot));
+    const come = () => {
+      change(element, hunks, para.text);
+      if (para.id === this.cited) this.point(element);
+    };
+    if (element) this.reshape(come, (spot) => (spot.para === para ? { para, offset: carry(spot.offset, hunks) } : spot));
   }
 
   redraw() {

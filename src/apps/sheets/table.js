@@ -67,6 +67,10 @@ export function rowHtml(market, { chosen, editing, owner, here }) {
     <span class="n q">Week ${market.week}</span><span class="q">${owner}</span>${status(market)}</div>`;
 }
 
+/** What a narrow table has no columns for, said about one market. Each stands here from the width where its column goes (apps.css). @param {Market} market @param {string} owner */
+export const restHtml = (market, owner) => html`<p><b>${market.title}</b><span>14 days</span>${fortnight(market, 16)}</p>
+  <p><span data-rest="cover">Cover <b class="n">${percent(market.orders ? market.stock / market.orders : 0)}</b></span><span data-rest="week">Ships <b class="n">Week ${market.week}</b></span><span>Owner <b>${owner}</b></span></p>`;
+
 /** @param {Market[]} markets none of which is shown */
 export const emptyHtml = (markets) => html`<div class="empty">${markets.length ? 'Every market has the stock it needs' : 'There are no markets here'}</div>`;
 

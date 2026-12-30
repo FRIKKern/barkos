@@ -56,7 +56,7 @@ export const sheets = {
     const sheet = new Sheet(host);
     return {
       sheet,
-      stands: () => ({ sort: sheet.sort, only: sheet.only, chosen: sheet.chosen, cited: sheet.cited, ids: sheet.ids }),
+      stands: () => ({ sort: sheet.sort, only: sheet.only, chosen: sheet.chosen, isMet: sheet.isMet, cited: sheet.cited, ids: sheet.ids }),
       focus: () => focus(sheet.field() ?? sheet.rows),
       show({ row, field, only, edit }) {
         if (edit) sheet.edit(edit);

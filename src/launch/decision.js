@@ -51,7 +51,7 @@ export function story(decision, market, { heading, what, why }) {
     return {
       heading: 'What we decided',
       what: `We tell customers in ${where} that some orders ship in week 6.`,
-      why: 'The February batch stays where it is, and Spain and Poland keep their dates.',
+      why: `The ${number(decision.units)} units of the February batch stay where they are, and Spain and Poland keep their dates.`,
     };
   if (decision.state === 'moved')
     return {

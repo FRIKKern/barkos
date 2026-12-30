@@ -11,7 +11,7 @@ import { number } from '../launch/words.js';
 const PLACES = {
   market: { file: 'markets', at: (id, field) => ({ row: id, field }), name: ({ title }) => title },
   task: { file: 'tasks', at: (id) => ({ task: id }), name: ({ title }) => title },
-  decision: { file: 'launch', at: () => ({ para: 'what' }), name: () => 'February batch' },
+  decision: { file: 'launch', at: (id, field) => ({ para: 'what', field }), name: () => 'February batch' },
 };
 const STATES = { open: 'Open', done: 'Done', moved: 'Moved', told: 'Customers told' };
 

@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { move, tell } from '../src/launch/decision.js';
+import { WIN, ask, cites, restock, says as said, sit } from './help/barkbot.js';
+import { breath } from './help/pages.js';
+import { says } from './help/widths.js';
+import { Pen } from './stand-in/pen.js';
+
+/** Everything an answer can cite, pressed: what you pressed is seen and marked where you come to, on a phone and on a large screen. */
+
+const PANE = `${WIN} .pane`;
+const STATES = {
+  open: { decided: () => {}, cited: ['decision state', 'decision units', 'market orders', 'market stock', 'task state'] },
+  told: { decided: (b, seen) => b.desk.commit(tell(seen, b.desk.time.moment())), cited: ['decision state', 'decision units', 'market orders', 'market stock', 'task state'] },
+  moved: { decided: (b, seen) => b.desk.commit(move(seen, b.desk.time.moment())), cited: ['market orders', 'market stock', 'task state'] },
+};
+const SCREENS = [
+  { size: { w: 320, h: 640 }, touch: true, wide: 304 },
+  { size: { w: 390, h: 844 }, touch: true, wide: 358 },
+  { size: { w: 1600, h: 1000 }, touch: false, wide: 520 },
+];
+
+const isMarked = (one) => one.getAttribute('aria-current') === 'true';
+
+/** The marked one where a thing cited led to, and what it says. @param {any} b @param {{ type: string, id: string, field: string }} cite */
+function found(b, { type, id, field }) {
+  if (type === 'market') return b.all(`${PANE} .tr [data-field]`).filter(isMarked).map((one) => [one.closest('.tr').dataset.market === id && one.dataset.field === field, said(one)]);
+  if (type === 'task') return b.all(`${PANE} .tk1`).filter(isMarked).map((one) => [one.dataset.task === id && one.classList.contains('on')]);
+  if (field === 'units') return b.all(`${PANE} .cited span`).filter(isMarked).map((one) => [true, said(one)]);
+  return b.all(`${PANE} .cited`).map((one) => [one.dataset.para === 'launch-what']);
+}
+
+for (const [state, { decided, cited }] of Object.entries(STATES))
+  for (const { size, touch, wide } of SCREENS)
+    test(`${size.w} px wide, with the decision ${state}: every one of them is marked where it stands, and its column is there`, async () => {
+      const b = await sit({ address: '#desk', size, touch });
+      for (const id of ['markets', 'launch', 'tasks']) b.desk.windows.close(id);
+      const one = (type, id) => b.desk.content.one(type, id);
+      decided(b, { decision: one('decision', 'february'), task: one('task', one('decision', 'february').task) });
+      await b.rest();
+      if (state === 'moved') restock(b, 9000); // it is short again, so an answer has more to cite
+      await b.rest();
+      for (const words of b.talk.offers()) ask(b, words), await b.rest();
+      const pressed = new Set();
+      const answers = b.all(`${WIN} .barkbot`).slice(-3);
+      for (const type of ['market', 'decision', 'task'])
+        for (const cite of answers.flatMap((answer) => cites(b, type, answer))) {
+          b.click(cite);
+          await b.rest();
+          const { id, field } = cite.dataset;
+          const what = `${type} ${id} ${field}`;
+          const marks = found(b, cite.dataset);
+          assert.deepEqual(marks.map(([is]) => is), [true], what);
+          if (marks[0].length > 1) assert.equal(marks[0][1], said(cite.querySelector('.is')), what);
+          if (type === 'market') {
+            const row = b.one(`${PANE} .tr[data-market="${id}"]`);
+            const nth = [...row.children].findIndex((cell) => cell.dataset.field === field || cell.querySelector(`[data-field="${field}"]`)) + 1;
+            assert.ok(nth > 0 && says(`.row > :nth-child(${nth})`, 'display', wide) !== 'none', `${what} stands in a column nobody sees`);
+          }
+          pressed.add(`${type} ${field}`);
+        }
+      assert.deepEqual([...pressed].sort(), cited);
+    });
+
+test('the number on the page is marked until you write, also when somebody else writes beside it, and no word is changed by it', async () => {
+  const b = await sit({ address: '#desk' });
+  b.desk.windows.close('launch');
+  await b.rest();
+  const units = cites(b, 'decision').find(({ dataset }) => dataset.field === 'units');
+  const state = cites(b, 'decision').find(({ dataset }) => dataset.field === 'state');
+  const marked = () => b.all(`${PANE} [data-para] [aria-current]`).map(said);
+  const words = () => b.text(`${PANE} [data-para="launch-what"]`);
+  b.click(state);
+  const before = words();
+  assert.deepEqual([marked(), b.all(`${PANE} .cited`).length], [[], 1]);
+  b.click(units);
+  b.click(units);
+  assert.deepEqual([marked(), words()], [['1,700'], before]);
+  b.click(state);
+  assert.deepEqual([marked(), words()], [[], before], 'one at a time');
+  b.click(units);
+  const nora = await sit({ place: b.place });
+  const pen = new Pen(nora);
+  pen.into(nora.one('.page [data-para="launch-what"]'), 0);
+  pen.type('Now: ');
+  for (let i = 0; i < 40; i++) nora.run(50), await breath(); // it is sent when she has stopped for a moment
+  await b.rest();
+  assert.deepEqual([marked(), words()], [['1,700'], `Now: ${before}`]);
+  const mine = new Pen(b);
+  mine.into(b.one(`${PANE} [data-para="launch-stand"]`), 0);
+  mine.type('x');
+  assert.deepEqual([marked(), words()], [[], `Now: ${before}`]);
+});
+
+test('what a narrow table has no columns for, stands under it about the market you go to, and not before you go', async () => {
+  const b = await sit({ address: '#beside', isOpen: false });
+  const { sheet } = b.desk.windows.get('markets').work;
+  const rest = () => said(b.one('.win[data-file="markets"] .rest'));
+  assert.equal(rest(), '', 'the markets have all the height');
+  sheet.goTo('GB');
+  const { week, owner, orders, title } = b.desk.content.one('market', 'GB');
+  for (const words of [title, '14 days', `Ships Week ${week}`, `Owner ${b.desk.content.one('person', owner).short}`]) assert.ok(rest().includes(words), `${words} in “${rest()}”`);
+  assert.equal(b.all('.win[data-file="markets"] .rest .sp i').length, 14);
+  restock(b, orders);
+  await b.rest();
+  assert.ok(rest().includes('Cover 100%'), 'what stands there now');
+  sheet.choose('DE');
+  assert.ok(rest().startsWith(b.desk.content.one('market', 'DE').title));
+  b.draw(24);
+  assert.ok(said(b.was('markets').querySelector('.rest')).startsWith(b.desk.content.one('market', 'DE').title), 'looking back');
+});
+
+test('on a phone no column is only gone: at every width it stands in the table or under it', () => {
+  const UNDER = { 2: () => true, 5: (wide) => says('.rest [data-rest="cover"]', 'display', wide) === 'inline', 6: (wide) => says('.rest [data-rest="week"]', 'display', wide) === 'inline', 7: () => true };
+  let gone = 0;
+  for (let wide = 304; wide <= 967; wide++) {
+    const how = says('.rest:not(:empty)', 'display', wide);
+    assert.equal(how, wide <= 469 ? 'block' : 'var(--rest, none)');
+    for (let n = 1; n <= 8; n++) {
+      if (says(`.row > :nth-child(${n})`, 'display', wide) !== 'none') continue;
+      gone++;
+      assert.ok(UNDER[n]?.(wide), `at ${wide} px column ${n} is gone`);
+    }
+  }
+  assert.ok(gone > 600);
+});

@@ -12,7 +12,7 @@ const isText = (node) => node.nodeType === 3;
 const isIsland = (node) => node.nodeType === 1 && node.getAttribute('contenteditable') === 'false';
 
 /** Every piece of text in an element, in order, without the islands. @param {Node} element @returns {Text[]} */
-function pieces(element) {
+export function pieces(element) {
   return [...element.childNodes].flatMap((node) => (isText(node) ? [/** @type {Text} */ (node)] : isIsland(node) ? [] : pieces(node)));
 }
 
