@@ -46,7 +46,7 @@ An app draws from `value` (what the eye has come to) and never keeps numbers of 
 | `own`, `holds`, `makes` | a window that belongs to the desk and lies in no store; the type of thing a file’s name must have behind it to be shown in Files; and what it can make, `{ name, run(host) }` |
 | `size(low)`, `least` | how large its window is at first, and how small it can be |
 | `resume(host)` | carries on saving a draft after a reload, without opening a window |
-| `mount(host)` | fills a window, and gives back `{ show, focus, write, letter, reopen, viewed, save, writing, stands, unmount }`, whichever it needs. `write` puts the keys on a page somebody opens with a mouse or the keyboard. A tap opens it for reading until the words are touched, or a real keyboard is used: `letter` writes the first letter, which would otherwise reach nobody. The launch opens for reading. `save` keeps what is half written before the window goes, or with `{ stay: true }` while the person goes on writing; `writing` is what the Edit menu can do in its words (`src/desk/editing.js`). `stands` says how things stand in the window now: what is chosen, and in which order. The past is handed it as `host.like`, so it stands the same |
+| `mount(host)` | fills a window, and gives back `{ show, focus, write, letter, reopen, viewed, save, writing, closeInside, stands, unmount }`, whichever it needs. `write` puts the keys on a page somebody opens with a mouse or the keyboard. A tap opens it for reading until the words are touched, or a real keyboard is used: `letter` writes the first letter, which would otherwise reach nobody. The launch opens for reading. `save` keeps what is half written before the window goes, or with `{ stay: true }` while the person goes on writing; `writing` is what the Edit menu can do in its words (`src/desk/editing.js`). `stands` says how things stand in the window now: what is chosen, and in which order. The past is handed it as `host.like`, so it stands the same. `closeInside` closes something in the window that ⌘W is for before the window itself |
 | `lines(desk)` | what it offers in ⌘K, each line with its own answer (`src/desk/lines.js`) |
 | `menu(desk, work)` | its own lines in Edit and View, there while it is in front |
 
@@ -69,7 +69,10 @@ The other apps still know the name of their one file (`markets`, `still`, `tasks
 | `me`, `who()`, `person(id)`, `others(ids)` | you, whoever you look as, anybody, and everybody but you |
 | `here`, `at(row)` | who is here and what they have in front of them, and where in the file you are yourself |
 | `files()`, `appFor(kind)`, `apps` | what can be opened, which app opens it, and every app |
-| `open(file, at)`, `note(text, button)`, `bar(control)` | ask the desk for something |
+| `open(file, at)`, `note(text, button)`, `menu(button, lines)`, `bar(control)` | ask the desk for something |
+| `within({ element, file, bar, … })` | the app that opens a file, inside an element of this one’s, as in a tab |
+| `ownWindow(file, listen)` | whether a file has a window of its own, and each time that changes |
+| `widen(width)`, `narrow()` | more room for a while, and as it was |
 | `talk` | the door to the conversations with BarkBot, where there is one |
 | `lasting(key, make)`, `writing`, `saved(words)` | for what people write: something that outlives the window, the way to the store, and the words beside the title |
 
@@ -104,6 +107,8 @@ The Dock's menus are the same ones, over an icon instead of under a title. `keys
 A conversation belongs to whoever answers it, and not to the content of the desk. So it is in no store and no `TYPES`: `src/talk/contract.js` says what a door to the conversations is, `main.js` gives `start()` one, and the app finds it as `host.talk`. Without a door, as on a Barkpark today, the window says that BarkBot isn’t connected.
 
 `here.js` is the door where there is no server. It knows three questions (`known.js`), works the answers out from the content as they are asked, and says about everything else that it can’t. A figure that can change never stands in the words. It is cited (`cite.js`): a button that opens the file at the right place, and shows what stands there now at the pace of the eye, with what it was when the answer was made beside it. The words around it stay as they were said. In the past the app is handed the conversations with `stands` and never touches the door.
+
+What is cited opens in a tab beside the conversation. A tab holds the app itself, for an app knows only its host (`src/desk/hosts.js`), and `then/windows.js` does the same for the past. A file is in one place at a time: when it gets a window of its own, the tab saves what is in the hand and lets go of it, and has it again when that window is closed. `shelf.js` keeps count of which files stand beside which conversation: one preview in each, which the next thing cited takes the place of until something is changed in it, and those that are pinned in all of them. `tabs.js` shows them. Only the tab in front is on the page, so the order of what scrolls is the same in the past. Follow chat shows the first thing an answer cites when it is whole, and takes neither the keys nor anything somebody is writing in. All widths are the window’s own (`@container bot`).
 
 ## How long things take
 Never longer than on a Mac, counted to the last pixel, and what a Mac does at once has no time here: light under the pointer, a menu that opens, a window that comes to the front. Every time stands in `src/motion/tokens.js`.

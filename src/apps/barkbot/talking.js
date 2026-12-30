@@ -37,7 +37,7 @@ export class Talking {
     [this.root, this.list, this.title, this.log, this.words, this.offers, this.sends] = ['.bot', '.talks', '.head b', '.log', '.said-here', '.offers', '.send'].map(part);
     this.asks = /** @type {HTMLTextAreaElement | null} */ (part('textarea'));
     this.cites = new Cites(host, this.words, () => this.keepUp(), (file, at) => this.lead(file, at));
-    this.tabs = new Tabs(host, this.root, () => this.focus());
+    this.tabs = new Tabs(host, this.root, () => this.comeBack());
     if (like) this.tabs.turnTo(like.id);
     if (like) return this.see(this.all.find(({ id }) => id === like.id));
     this.listen();
@@ -117,6 +117,13 @@ export class Talking {
       this.log.scrollTop = this.log.scrollHeight;
       this.stood = this.log.scrollTop; // the browser stops at the end
     }
+  }
+
+  /** No file is in front of it any more, and it is as it was. */
+  comeBack() {
+    if (this.isAtEnd) this.keepUp();
+    else this.log.scrollTop = this.stood; // a browser may have forgotten it
+    if (!this.host.press.byFinger) this.focus();
   }
 
   /** Only going back is reading. When the field takes more room the end is further down too, and nobody has gone anywhere. */

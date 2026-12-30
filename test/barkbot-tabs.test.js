@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { Shelf } from '../src/apps/barkbot/shelf.js';
 import { WIN, ask, cites, field, go, put, restock, rolls, sit, stock } from './help/barkbot.js';
 import { breath } from './help/pages.js';
 import { Pen } from './stand-in/pen.js';
@@ -64,15 +65,17 @@ test('forty things cited in a row are one preview, and the first change makes a 
   assert.deepEqual(tabs(b), ['markets', 'launch on'], 'words are a change too');
   go(b, 'left');
   lead(b, 'task', 'press');
-  b.double(tab(b, 'tasks'));
-  assert.deepEqual(tabs(b), ['tasks on']);
+  b.click(`${PANE} .tk1.on`);
+  assert.deepEqual(tabs(b), ['tasks on'], 'and so is a tick');
 });
 
 test('each conversation has its own tabs and is as you left it, and what is pinned stands first in all of them, once', async () => {
   const b = await places();
   b.click(stock(b));
-  b.one(`${PANE} .rows`).scrollTop = 90;
+  const rows = b.one(`${PANE} .rows`);
+  rows.scrollTop = 90;
   go(b, 'left');
+  rows.scrollTop = 0; // a browser forgets it when it is off the page
   assert.deepEqual(tabs(b), []);
   lead(b, 'task', 'press');
   go(b, 'unblock');
@@ -154,10 +157,12 @@ test('⌘Z and ⌘S belong to what is in the tab when the keys are there', async
 
 test('Follow chat shows what an answer rests on, and leaves the keys, what you write and what you have kept alone', async () => {
   const b = await places();
-  put(b, 'A question');
+  let left = 0;
+  field(b).focus();
+  field(b).addEventListener('focusout', () => left++);
   ask(b, 'What blocks the launch?');
   await b.rest();
-  assert.deepEqual([tabs(b), shown(b), b.document.activeElement === field(b)], [['markets on preview'], ['GB'], true]);
+  assert.deepEqual([tabs(b), shown(b), left], [['markets on preview'], ['GB'], 0]);
   half(b, '71');
   b.talk.ask('unblock', 'Who has work left?');
   b.desk.windows.get('barkbot').work.show({ ask: 'Who has work left?' });
@@ -198,6 +203,7 @@ test('covered by the file and back, what is half written, the tab and where you 
   let isCovered = false;
   const { log, fromEnd, picture } = rolls(b, () => isCovered);
   put(b, 'And what if');
+  log.scrollTop = Infinity;
   picture();
   const bot = () => ['with', 'reading'].map((name) => b.one(`${WIN} .bot`).classList.contains(name));
   b.click(stock(b));
@@ -205,6 +211,7 @@ test('covered by the file and back, what is half written, the tab and where you 
   log.scrollTop -= 30;
   picture();
   const { scrollTop } = log;
+  assert.ok(scrollTop > 0);
   isCovered = true; // a file is in front of it, and the browser says that it has no height
   b.talk.ask('unblock', 'Who has work left?'); // and more is said meanwhile
   await b.rest();
@@ -248,10 +255,22 @@ test('a tab that is closed follows nothing more, however often', async () => {
   assert.deepEqual(count(), before);
 });
 
+test('when a tab is closed the one after it comes to the front, and after the last one the one before it', () => {
+  const shelf = new Shelf();
+  for (const file of ['one', 'two', 'three']) shelf.open('here', file, false);
+  shelf.open('here', 'two', true);
+  assert.equal(shelf.front('here').isPreview, false, 'what is kept stays so');
+  shelf.close('here', shelf.front('here'));
+  assert.equal(shelf.front('here').file, 'three');
+  shelf.close('here', shelf.front('here'));
+  assert.equal(shelf.front('here').file, 'one');
+});
+
 test('from the keyboard: the arrows go along the tabs, Enter chooses, Backspace closes, and ⌘W closes the tab before the window', async () => {
   const b = await places({ installed: true });
   b.click(stock(b));
   b.double(tab(b, 'markets'));
+  assert.deepEqual(tabs(b), ['markets on'], 'a double-click keeps it');
   lead(b, 'decision', 'february');
   assert.deepEqual(b.all(`${PANE} [role="tab"]`).map((one) => [one.getAttribute('aria-selected'), one.getAttribute('tabindex')].join()), ['false,-1', 'true,0']);
   tab(b, 'launch').focus();
