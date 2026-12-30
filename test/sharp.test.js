@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { beforeEach, test } from 'node:test';
 import { Gate } from '../src/gate/gate.js';
 import { kelvin } from '../src/store/kelvin.js';
@@ -180,3 +181,19 @@ test('whoever is let in at once doesn’t wait for the large one', async () => {
   assert.ok(isReady(b) && !wall.parentNode);
   assert.equal(photo(b.element), 'desk-dark-1280.jpg');
 });
+
+/** What a JPEG says of itself in its frame header. @param {Buffer} bytes */
+function frame(bytes) {
+  for (let at = 2; at < bytes.length; at += 2 + bytes.readUInt16BE(at + 2)) {
+    const mark = bytes[at + 1];
+    if (mark >= 0xc0 && mark <= 0xc2) return { passes: mark === 0xc2 ? 'many' : 'one', h: bytes.readUInt16BE(at + 5), w: bytes.readUInt16BE(at + 7) };
+  }
+  throw new Error('not a JPEG');
+}
+
+for (const [name, w, h] of /** @type {const} */ ([['desk-dark', 3200, 2000], ['desk-light', 3200, 2000], ['kelvin-two-dark', 2400, 1080], ['kelvin-two-light', 2400, 1080]]))
+  test(`${name}.jpg is sharp on a large screen, light to fetch and quick to decode`, () => {
+    const bytes = readFileSync(new URL(`../media/${name}.jpg`, import.meta.url));
+    assert.deepEqual(frame(bytes), { passes: 'one', w, h }, 'one written in many passes takes about three times as long to decode');
+    assert.ok(bytes.length / (w * h) < 0.075, `${bytes.length} bytes: how to make it lighter stands in docs/SHAPE.md`);
+  });

@@ -108,6 +108,8 @@ A window's ways go by the clock (`frame.js`): 160 ms for a new one, which comes 
 
 The wall hangs with a photograph of 1280 px, so the desk is there at once. The large one is read beside the page and takes its place in one stroke when nothing moves (`sharpen()`). If it never comes, the first one stays. What the other theme needs is read ahead, also for a window that opens later.
 
+The large photographs are JPEG written in one pass (`cjpeg -quality 78` to `80 -sample 1x1 -optimize`): written in many passes, one takes about three times as long to decode. The fine grain in them is what keeps the soft shades from turning into bands. WebP was tried. With as much of the grain left it was hardly smaller, and the light wall got bands of yellow. Don't make them from these files again, for each time costs a little: the finer ones are in the history.
+
 Not solved: the first change of theme after the page is opened still costs one picture of 50 to 100 ms, measured in Chrome without a graphics card. To paint each piece of the desk once in the other theme beforehand, unseen, was tried and made it no quicker.
 
 ## Which window is in front, and where the keys are
