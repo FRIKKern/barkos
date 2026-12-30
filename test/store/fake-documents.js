@@ -104,7 +104,7 @@ export class Documents {
     for (const [field, least] of Object.entries(this.floors[type] ?? {}))
       if (fields[field] < least) throw new No(422, 'validation_failed', 'document failed validation', { [field]: [`/${field} Must be at least ${least}`] });
     const at = this.now();
-    const doc = { ...fields, title: fields.title ?? '', _id: id, _type: type, _rev: newRev(), _draft: false, _publishedId: id, _createdAt: there?._createdAt ?? at, _updatedAt: at };
+    const doc = { ...fields, title: fields.title ?? null, _id: id, _type: type, _rev: newRev(), _draft: false, _publishedId: id, _createdAt: there?._createdAt ?? at, _updatedAt: at };
     this.docs.set(keyOf(type, id), doc);
     this.versions.set(doc._rev, doc);
     events.push({ mutation: 'publish', type, documentId: id, rev: doc._rev, previousRev: there?._rev ?? null, at });
