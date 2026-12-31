@@ -25,12 +25,16 @@ export const tasks = (plant) => [
     ['a task you have just written can’t be ticked', 'rev: task.rev ?? this.host.content.one(\'task\', task.id)?.rev', 'rev: task.rev'],
     ['a task you wrote fades in after you have read it', 'if (this.isWritten) change();', 'if (false) change();'],
     ['a task that comes sorts those that were ticked elsewhere', '      this.stood = stood;\n', ''],
-    ['ticking a task leaves the half written one on the line', "if (!event.target.closest('.tkn')) this.line.finish();", ''],
     ['undo takes away what somebody else has ticked, and says something else', 'if (mine === null) return {', 'if (false) return {'],
     ['⌘K finds no task by its words', '    ...tasks.map((task) => line(desk, task)),\n', ''],
     ['the closed window takes the words', '      save: (how) => list.line.save(how),\n', ''],
     ['whoever stands on a task loses the keys when another one comes', "if (at && at !== PLUS) focus(carrying(list, 'task', at));", ''],
   ]),
+  ...plant('new-task-press', 'apps/tasks/index.js', [
+    ['ticking a task leaves the half written one on the line', 'if (button || !isOnLine) this.line.finish();', ''],
+    ['marking what is written, and letting go beside it, saves it half done', "this.isMarking || event.target.closest('.tkn')", "event.target.closest('.tkn')"],
+  ]),
+  ...plant('new-task', 'styles/apps.css', [['on a phone the field is lower than its words', ' .tkn span[data-words] { line-height: 20px; }', '']]),
   ...plant('new-task', 'desk/editing.js', [['⌘Z after Enter does nothing', "field?.dataset.letsGo !== undefined && !field.value", 'false && !field.value']]),
   ...plant('new-task', 'desk/clash.js', [
     ['a refused task is gone, and only the reason is said', 'if (!file && !words) return false;', 'if (!file) return false;'],

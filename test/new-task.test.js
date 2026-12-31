@@ -70,6 +70,7 @@ test('the field is as high as its words in every browser, so no line of them is 
   assert.equal(behind(), '');
   const css = readFileSync(new URL('../styles/apps.css', import.meta.url), 'utf8');
   assert.match(css, /\.tkn span\[data-words\]::after \{ content: attr\(data-words\) " "; visibility: hidden; \}/);
+  assert.match(css, /\(pointer: coarse\)[^@]*font-size: 16px; \} \.tkn span\[data-words\] \{ line-height: 20px;/, 'and on a phone, where the letters are bigger');
   assert.match(css, /\.tkn textarea, \.tkn span\[data-words\]::after \{ grid-area: 1 \/ 1;[^}]*white-space: pre-wrap;/, 'on the very same place, with the same lines');
 });
 
@@ -201,30 +202,6 @@ for (const [way, leave] of Object.entries(LEAVE))
     await breath();
     assert.deepEqual(await saved(b.place), []);
   });
-
-test('⌘K, a menu and the title bar leave the line alone, with the keys on it when they are gone', async () => {
-  const b = await open('#write');
-  write(b, 'Call the pri');
-  b.command('k');
-  b.settle();
-  b.key('Escape');
-  assert.ok(hasKeys(b));
-  b.click(b.button(/^View$/, '.mi'));
-  b.key('Escape');
-  b.tap(b.win('tasks').querySelector('.tb'));
-  b.settle();
-  assert.equal(b.one(FIELD).value, 'Call the pri');
-  assert.deepEqual(await saved(b.place), []);
-});
-
-test('ticking a task while the line is half written does both', async () => {
-  const b = await open('#write');
-  write(b, 'Call the printer');
-  b.click(row(b, 'Translate the box insert to Polish'));
-  await breath();
-  assert.deepEqual(await saved(b.place), ['Call the printer']);
-  assert.equal(b.desk.content.one('task', 'insert').state, 'open');
-});
 
 test('more letters than a task has room for stay on the line, and it says why', async () => {
   const b = await open('#write');

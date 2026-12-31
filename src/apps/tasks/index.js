@@ -1,5 +1,5 @@
 import { big, dim, facts, go, tale, top } from '../../desk/answer.js';
-import { all, become, carrying, focus, looksLike, point } from '../../desk/dom.js';
+import { all, become, carrying, focus, looksLike, onPress, point } from '../../desk/dom.js';
 import { draw, fill, html, icon } from '../../html.js';
 import { capital } from '../../launch/words.js';
 import { onTopOf } from '../../store/edits.js';
@@ -36,9 +36,12 @@ class Tasks {
     this.stood = null;
     /** The task that is being saved from the line it was written on: it is on the screen already. */
     this.isWritten = false;
+    /** The press began on the line. Letters are marked with it, and it may end anywhere. */
+    this.isMarking = false;
     this.line = new NewTask(host, (title) => this.add(title));
     fill(host.element, html`<div class="list" data-scrolls></div>`);
     host.watch({ type: 'task' }, (seen) => this.see(seen));
+    onPress(host.element, ({ target }) => (this.isMarking = Boolean(target.closest('.tkn'))));
     host.element.addEventListener('click', (event) => this.click(event));
   }
 
@@ -174,7 +177,8 @@ class Tasks {
     const button = event.target.closest('button');
     if (button && !this.host.press.counts(event, button)) return;
     if (button?.dataset.task === PLUS) return this.line.write();
-    if (!event.target.closest('.tkn')) this.line.finish(); // not as the press began: the tasks below would have moved from under it
+    const isOnLine = this.isMarking || event.target.closest('.tkn');
+    if (button || !isOnLine) this.line.finish(); // not as the press began: the tasks below would have moved from under it
     if (!button) return;
     const task = this.tasks.find(({ id }) => id === button.dataset.task);
     // nobody is told when a new one is saved, for nothing in it is another. But then it has got its version
