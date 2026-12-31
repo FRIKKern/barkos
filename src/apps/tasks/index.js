@@ -177,11 +177,13 @@ class Tasks {
     if (!event.target.closest('.tkn')) this.line.finish(); // not as the press began: the tasks below would have moved from under it
     if (!button) return;
     const task = this.tasks.find(({ id }) => id === button.dataset.task);
+    // nobody is told when a new one is saved, for nothing in it is another. But then it has got its version
+    const seen = { ...task, rev: task.rev ?? this.host.content.one('task', task.id)?.rev };
     const done = task.state === 'done';
     this.ticked = task.id;
     this.shown = null;
     this.mark();
-    this.host.commit({ label: done ? `Open “${task.title}” again` : `Tick “${task.title}”`, edits: [onTopOf(task, { state: done ? 'open' : 'done' })] });
+    this.host.commit({ label: done ? `Open “${task.title}” again` : `Tick “${task.title}”`, edits: [onTopOf(seen, { state: done ? 'open' : 'done' })] });
   }
 }
 

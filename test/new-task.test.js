@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { kelvin } from '../src/store/kelvin.js';
 import { here } from '../src/store/lines.js';
@@ -7,26 +8,12 @@ import { Place } from '../src/store/place.js';
 import { asks, lent, rest, sit as sitsAt } from './help/days.js';
 import { takesTheClock } from './help/hand.js';
 import { again, comeIn, lend, until } from './help/lent.js';
+import { add, FIELD, hasKeys, LINE, list, owner, row, saved, TASKS, write } from './help/new-task.js';
 import { breath, two } from './help/pages.js';
 import { begin, open } from './stand-in/browser.js';
 import { No } from './store/fake-documents.js';
 
 /** A task of your own: one line, Enter, and it is in the list. No letter goes away in silence, whichever way you leave the line. */
-
-const TASKS = '.win[data-file="tasks"]';
-const LINE = `${TASKS} .tkn`;
-const FIELD = `${LINE} textarea`;
-/** The list from the top, with the line for the next one where it stands. */
-const list = (b) => b.all(`${TASKS} [data-task]`).map((one) => (one.matches('.gl') ? `= ${one.textContent}` : one.querySelector('textarea') ? `| ${one.querySelector('textarea').value}` : one.querySelector('.tx').textContent));
-const row = (b, title) => b.all(`${TASKS} .tk1`).find((one) => one.querySelector('.tx').textContent === title);
-const owner = (b, title) => row(b, title)?.querySelector('.ow').textContent;
-const hasKeys = (b) => b.document.activeElement === b.one(FIELD);
-const write = (b, words) => {
-  if (!b.has(FIELD)) b.click(LINE);
-  b.document.writes(words);
-};
-const add = (b, words) => (write(b, words), b.key('Enter'));
-const saved = (place) => [...place.docs.values()].filter(({ type, title }) => type === 'task' && title).map(({ title }) => title).slice(7);
 
 test('one line under what is open: press it, write, Enter, and the task stands there with your name on it', async () => {
   const b = await open('#write');
@@ -44,12 +31,12 @@ test('one line under what is open: press it, write, Enter, and the task stands t
   assert.equal(owner(b, 'Call the printer about the box'), 'You');
   assert.ok(hasKeys(b), 'the line is ready for the next one');
   add(b, 'Order the tape');
-  assert.deepEqual(saved(b.place), ['Call the printer about the box', 'Order the tape']);
+  assert.deepEqual(await saved(b.place), ['Call the printer about the box', 'Order the tape']);
   b.document.writes('   ');
   b.key('Enter');
   assert.ok(!b.has(FIELD), 'with nothing written, Enter is done with it');
   assert.equal(b.document.activeElement, b.one(LINE), 'and the keys are still there');
-  assert.deepEqual(saved(b.place).length, 2);
+  assert.deepEqual((await saved(b.place)).length, 2);
   b.click(row(b, 'Order the tape'));
   assert.deepEqual(list(b).slice(-3).includes('Order the tape'), true);
   assert.match(b.text(`${TASKS} .todo`), /^Open6.*Done3/);
@@ -59,7 +46,7 @@ test('Enter that ends a letter put together with several keys adds nothing', asy
   const b = await open('#write');
   write(b, 'かな');
   b.press('Enter', { isComposing: true });
-  assert.deepEqual(saved(b.place), []);
+  assert.deepEqual(await saved(b.place), []);
   assert.equal(b.one(FIELD).value, 'かな');
 });
 
@@ -67,8 +54,23 @@ test('Enter on a keyboard on the screen, which says only that a line should brea
   const b = await open('#write', { touch: true });
   write(b, 'Call the printer');
   assert.ok(b.fire(b.one(FIELD), 'beforeinput', { inputType: 'insertLineBreak' }).prevented);
-  assert.deepEqual(saved(b.place), ['Call the printer']);
+  assert.deepEqual(await saved(b.place), ['Call the printer']);
   assert.ok(hasKeys(b), 'and the keyboard stays');
+});
+
+test('the field is as high as its words in every browser, so no line of them is hidden', async () => {
+  const b = await open('#write');
+  const behind = () => b.one(FIELD).parentElement.dataset.words;
+  write(b, 'Call the printer\nabout the box');
+  assert.equal(behind(), b.one(FIELD).value);
+  b.key('Escape');
+  b.click(LINE);
+  assert.equal(behind(), 'Call the printer\nabout the box', 'also when they were left there');
+  b.key('Enter');
+  assert.equal(behind(), '');
+  const css = readFileSync(new URL('../styles/apps.css', import.meta.url), 'utf8');
+  assert.match(css, /\.tkn span\[data-words\]::after \{ content: attr\(data-words\) " "; visibility: hidden; \}/);
+  assert.match(css, /\.tkn textarea, \.tkn span\[data-words\]::after \{ grid-area: 1 \/ 1;[^}]*white-space: pre-wrap;/, 'on the very same place, with the same lines');
 });
 
 test('two people see each other’s, and what one is in the middle of writing stays in the hand', async () => {
@@ -130,7 +132,7 @@ test('⌘Z right after Enter takes the task away for everybody, ⇧⌘Z brings i
   nora.click(nora.button(/^Undo/, '.menu button'));
   await run(800);
   assert.equal(row(mateo, 'Call the printer'), undefined, 'and so does Undo in Edit');
-  assert.deepEqual(saved(place), []);
+  assert.deepEqual(await saved(place), []);
 });
 
 for (const [choice, stands] of [[/^Keep it$/, true], [/^Take it away$/, false]])
@@ -162,14 +164,14 @@ test('Esc saves nothing and loses nothing: the words wait on the line', async ()
   assert.equal(b.document.activeElement, b.one(LINE));
   b.desk.windows.close('tasks');
   b.settle();
-  assert.deepEqual(saved(b.place), []);
+  assert.deepEqual(await saved(b.place), []);
   b.desk.open('tasks');
   b.settle();
   assert.equal(b.text(LINE), 'Call the pri', 'also when the window has been closed');
   b.click(LINE);
   b.document.writes('nter');
   b.key('Enter');
-  assert.deepEqual(saved(b.place), ['Call the printer']);
+  assert.deepEqual(await saved(b.place), ['Call the printer']);
 });
 
 const LEAVE = {
@@ -192,12 +194,12 @@ for (const [way, leave] of Object.entries(LEAVE))
     leave(b);
     await breath();
     b.settle();
-    assert.deepEqual(saved(b.place), ['Call the printer']);
+    assert.deepEqual(await saved(b.place), ['Call the printer']);
     if (!/closing|Dock/.test(way)) return;
     assert.match(b.text('.note'), /“Call the printer” was added to Tasks/, 'nobody sees the list now, so it is said');
     b.click(b.button(/^Undo/, '.note button'));
     await breath();
-    assert.deepEqual(saved(b.place), []);
+    assert.deepEqual(await saved(b.place), []);
   });
 
 test('⌘K, a menu and the title bar leave the line alone, with the keys on it when they are gone', async () => {
@@ -212,7 +214,7 @@ test('⌘K, a menu and the title bar leave the line alone, with the keys on it w
   b.tap(b.win('tasks').querySelector('.tb'));
   b.settle();
   assert.equal(b.one(FIELD).value, 'Call the pri');
-  assert.deepEqual(saved(b.place), []);
+  assert.deepEqual(await saved(b.place), []);
 });
 
 test('ticking a task while the line is half written does both', async () => {
@@ -220,7 +222,7 @@ test('ticking a task while the line is half written does both', async () => {
   write(b, 'Call the printer');
   b.click(row(b, 'Translate the box insert to Polish'));
   await breath();
-  assert.deepEqual(saved(b.place), ['Call the printer']);
+  assert.deepEqual(await saved(b.place), ['Call the printer']);
   assert.equal(b.desk.content.one('task', 'insert').state, 'open');
 });
 
@@ -233,7 +235,7 @@ test('more letters than a task has room for stay on the line, and it says why', 
   assert.equal(b.one(FIELD).value, long);
   b.desk.windows.close('tasks');
   b.settle();
-  assert.deepEqual(saved(b.place), []);
+  assert.deepEqual(await saved(b.place), []);
   b.desk.open('tasks');
   assert.equal(b.text(LINE), long, 'every one of them');
   const fits = 'x'.repeat(255);
@@ -241,7 +243,7 @@ test('more letters than a task has room for stay on the line, and it says why', 
   b.one(FIELD).select();
   b.document.writes(fits);
   b.key('Enter');
-  assert.deepEqual(saved(b.place), [fits]);
+  assert.deepEqual(await saved(b.place), [fits]);
 });
 
 test('⌘K finds a task by its words and shows it, and puts you on the line for a new one', async () => {
@@ -312,6 +314,20 @@ test('on a Barkpark it is saved with your name, goes for everybody with ⌘Z, st
   assert.deepEqual([park.store.read('osTask', id).who, park.store.read('osTask', id).state], ['nora', 'open']);
 });
 
+test('a task that another tool made with only a title is nobody’s and isn’t shown, and it comes when it is somebody’s', async () => {
+  const park = await lend();
+  const b = await comeIn(park, 'nora');
+  b.desk.open('tasks');
+  const does = (mutation) => park.announce(park.store.apply([mutation]).events);
+  await does({ create: { _type: 'osTask', _id: 'bare', title: 'Water the plants' } });
+  await until(b, () => b.store.line.docs.has('task bare'), 'she has heard of it');
+  b.settle();
+  assert.equal(row(b, 'Water the plants'), undefined);
+  await does({ patch: { type: 'osTask', id: 'bare', set: { who: 'mateo' } } });
+  await until(b, () => row(b, 'Water the plants'), 'it is there');
+  assert.equal(owner(b, 'Water the plants'), 'Mateo');
+});
+
 test('on a Barkpark the past still holds after a task is written, taken back and brought back', async () => {
   const park = await lent();
   const b = await sitsAt(park, 'nora');
@@ -340,6 +356,7 @@ test('a task that is refused is asked about in its own words, also after a reloa
   park.instead.push(() => new No(403, 'forbidden', 'not now'));
   add(b, 'Call the printer');
   await until(b, () => b.has('.note.asks'), 'it is refused');
+  b.settle(); // the list follows in the next picture
   assert.equal(row(b, 'Call the printer'), undefined, 'it is no task');
   assert.match(b.text('.note.asks'), /^“Call the printer” was not saved. You can see this, but not change it/);
   b.click(b.button(/^Not Now$/, '.note.asks button'));

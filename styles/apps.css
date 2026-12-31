@@ -236,7 +236,10 @@
 /* the line for the next one: a button, and in the same place a field as tall as its words */
 .tkn .tx { color: var(--fg3); }
 .tkn.kept .tx { color: var(--fg2); }
-.tkn textarea.tx { field-sizing: content; display: block; padding: 0; overflow: hidden; resize: none; white-space: pre-wrap; color: var(--fg); caret-color: var(--lit); user-select: text; -webkit-user-select: text; cursor: text; }
+.tkn span[data-words] { display: grid; grid-template-columns: minmax(0, 1fr); }
+.tkn textarea, .tkn span[data-words]::after { grid-area: 1 / 1; min-width: 0; padding: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tkn span[data-words]::after { content: attr(data-words) " "; visibility: hidden; }
+.tkn textarea { overflow: hidden; resize: none; color: var(--fg); caret-color: var(--lit); user-select: text; -webkit-user-select: text; cursor: text; }
 .tkn textarea::placeholder { color: var(--fg3); }
 .tkn textarea::selection { background: var(--sel); }
 
@@ -353,7 +356,7 @@
   .pane .sum { --sum: 40px; --fs: 24px; --fl: 32px; align-items: center; padding-top: 0; }
   .pane .sum .say { font-size: 13px; line-height: 16px; }
 }
-@media (pointer: coarse) { .field textarea, .tkn textarea { font-size: 16px; } }
+@media (pointer: coarse) { .field textarea, .tkn span[data-words] { font-size: 16px; } }
 /* where the words of the buttons would push the last one out of sight, their signs say it */
 @container bot (max-width: 439px) {
   .head { gap: 6px; }

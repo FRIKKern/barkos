@@ -12,6 +12,7 @@ export const tasks = (plant) => [
     ['what is too long is cut', 'const title = asTitle(this.kept.words);', 'const title = asTitle(this.kept.words).slice(0, MOST);'],
     ['Enter in the middle of a letter makes a task', "!keys(event).plain || !['Enter'", "!['Enter'"],
     ['on a phone Enter only breaks the line', '/^insert(LineBreak|Paragraph)$/.test(event.inputType)', 'false'],
+    ['a second line of words hides the first', 'this.field.parentElement.dataset.words = this.field.value;', ''],
     ['Tab leaves half a task behind', 'if (this.byTab) return void motion.after(0, () => this.finish());', ''],
     ['Done on a phone leaves half a task with nobody', 'if (document.activeElement === document.body) this.finish();', ''],
     ['the page goes, and the half written task with it', 'this.kept.save = () => this.finish({ stay: true });', ''],
@@ -21,6 +22,7 @@ export const tasks = (plant) => [
   ]),
   ...plant('new-task', 'apps/tasks/index.js', [
     ['a task from somebody else isn’t seen until the list is opened again', 'if (ids.length !== this.tasks.length || !ids.every(isThere)) return this.comeAndGo();', ''],
+    ['a task you have just written can’t be ticked', 'rev: task.rev ?? this.host.content.one(\'task\', task.id)?.rev', 'rev: task.rev'],
     ['a task you wrote fades in after you have read it', 'if (this.isWritten) change();', 'if (false) change();'],
     ['a task that comes sorts those that were ticked elsewhere', '      this.stood = stood;\n', ''],
     ['ticking a task leaves the half written one on the line', "if (!event.target.closest('.tkn')) this.line.finish();", ''],
@@ -37,5 +39,6 @@ export const tasks = (plant) => [
   ...plant('new-task', 'desk/hosts.js', [['the task of somebody without a name is yours on every desk', 'author: desk.me === ANYBODY ? desk.store.me.id : desk.me,', 'author: desk.me,']]),
   ...plant('new-task', 'store/edits.js', [['a task that is taken back leaves an empty line', 'return values.length > 0 && values.every((value) => value === null);', 'return false;']]),
   ...plant('new-task', 'store/barkpark/usable.js', [['on a Barkpark a task that is taken back stays on the other desks', '  if (empty) return empty;\n', '']]),
+  ...plant('new-task', 'store/barkpark/usable.js', [['on a Barkpark a task that is taken back can’t be had again', ', who: null, state: null, order: null }', ' }']]),
   ...plant('new-task', 'store/barkpark/shape.js', [['on a Barkpark the clock stops for the day when a task is brought back', 'return takenBack(doc) ?? doc;', 'return doc;']]),
 ];

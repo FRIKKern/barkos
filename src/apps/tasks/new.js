@@ -58,8 +58,19 @@ export class NewTask {
 
   /** It has other words now than it shows. */
   show() {
-    if (this.field) this.field.value = this.kept.words;
+    if (this.field) this.put(this.kept.words);
     else this.turnInto(this.quiet());
+  }
+
+  /** @param {string} words */
+  put(words) {
+    this.field.value = words;
+    this.fit();
+  }
+
+  /** The same words lie unseen behind the field and give it its height, so no line of it is hidden in any browser. */
+  fit() {
+    this.field.parentElement.dataset.words = this.field.value;
   }
 
   /** @param {HTMLElement} element */
@@ -84,10 +95,10 @@ export class NewTask {
     if (this.field) return this.field.focus();
     const { document } = this.host;
     const { words } = this.kept;
-    this.turnInto(draw(document, html`<div class="tkn" data-task="${PLUS}"><span class="ic">${icon('circle')}</span><textarea class="tx" rows="1" aria-label="New task" placeholder="New Task" enterkeyhint="done" data-lets-go=""></textarea></div>`));
+    this.turnInto(draw(document, html`<div class="tkn" data-task="${PLUS}"><span class="ic">${icon('circle')}</span><span class="tx"><textarea rows="1" aria-label="New task" placeholder="New Task" enterkeyhint="done" data-lets-go=""></textarea></span></div>`));
     const field = (this.field = /** @type {HTMLTextAreaElement} */ (this.element.querySelector('textarea')));
-    field.value = words;
-    field.addEventListener('input', () => this.note(field.value));
+    this.put(words);
+    field.addEventListener('input', () => (this.fit(), this.note(field.value)));
     field.addEventListener('keydown', (event) => this.key(event));
     // some keyboards on a screen say only what Enter would have put there
     field.addEventListener('beforeinput', (event) => /^insert(LineBreak|Paragraph)$/.test(event.inputType) && (event.preventDefault(), this.finish({ byKeys: true })));
@@ -132,7 +143,7 @@ export class NewTask {
     const isLong = title.length > MOST;
     if (!isLong) this.note('');
     if (!stay && !(byKeys && title)) this.close(byKeys);
-    else if (!isLong) this.field.value = '';
+    else if (!isLong) this.put('');
     if (isLong) this.host.note(`A task has room for ${MOST} letters, and this is ${title.length}. It stays on its line in Tasks until it is shorter`);
     else if (title) this.add(title);
     this.field?.scrollIntoView({ block: 'nearest' });
