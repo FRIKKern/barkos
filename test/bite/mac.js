@@ -71,7 +71,7 @@ export const mac = (plant) => [
     ['Ctrl+Y in a field changes the desk', ' && !fieldOf(target)', ''],
     ['Ctrl+Y on the page changes the desk', 'if (redo) hand.redo();', 'if (redo) desk.redo();'],
   ]),
-  ...plant('keys', 'apps/sheets/sheet.js', [
+  ...plant('keys', 'apps/sheets/number.js', [
     ['Save sends the caret away', 'if (!stay) {', 'if (true) {'],
     ['saving twice counts the same change twice', 'if (stay) this.followSave(market, stock, made.done);', ''],
     ['a refused number cannot be saved again', "if (this.began === sent && no.code !== 'clash') this.began = market;", ''],
@@ -123,9 +123,9 @@ export const mac = (plant) => [
     ['sorted by a number on its way, the column is wrong until it is pressed again', 'this.isEarly = this.isBehind();', ''],
     ['rows change places by themselves, whoever writes a number', 'this.isEarly && !this.editing', '!this.editing'],
     ['rows change places under the number you are writing', 'this.isEarly && !this.editing', 'this.isEarly'],
-    ['what waited while you wrote a number never comes', '    this.putRight(); // what waited while it was being written\n', ''],
     ['the table takes the keys from what you are writing somewhere else', "this.rearrange('gone');", "(this.rearrange('gone'), focus(this.rows));"],
   ]),
+  ...plant('table', 'apps/sheets/number.js', [['what waited while you wrote a number never comes', '    this.putRight(); // what waited while it was being written\n', '']]),
   ...plant('gap', 'styles/desk.css', [
     ['beside the Dock it lies on the last icon', 'left: calc(50% + 188px)', 'left: calc(50% + 160px)'],
     ['beside the Dock it lies on the first icon', 'right: calc(50% + 188px)', 'right: calc(50% + 160px)'],

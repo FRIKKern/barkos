@@ -73,6 +73,18 @@ export async function again(barkpark, b) {
   return comeIn(barkpark, null, { address: b.window.location.href, kept: b.kept, net: b.net });
 }
 
+/** Nothing more goes into this browser. @param {any} b @param {RegExp} what */
+export function isFull(b, what) {
+  const { local } = b.kept;
+  const { setItem } = local;
+  const put = (name, text) => {
+    if (what.test(name)) throw new Error('There is no room');
+    setItem.call(local, name, text);
+  };
+  Object.defineProperty(local, 'setItem', { value: put, configurable: true });
+  return () => Object.defineProperty(local, 'setItem', { value: setItem, configurable: true });
+}
+
 /** The number in the table. */
 export const stock = (b) => b.text('.tr[data-market="GB"] [data-stock-now]');
 /** The 1,700 units, from ⌘K. */

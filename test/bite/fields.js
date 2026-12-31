@@ -40,13 +40,13 @@ export const fields = (plant) => [
     ['the key that ends a composition also saves the number', ' || event.keyCode === 229', ''],
   ]),
   ...plant('table', 'apps/sheets/sheet.js', [
-    ['a double-click in the field saves half a number', 'if (id === this.editing) return;', ''],
-    ['only the narrow digits count', ".replace(/[０-９]/g, (digit) => digit.normalize('NFKC'))", ''],
     ['Done leaves the new number unsaved', 'if (relatedTarget || target !== this.field()) return;', 'return;'],
     ['changing tabs saves a half-written number', 'document.hidden || ', ''],
     ['changing windows saves a half-written number', ' || document.hasFocus?.() === false', ''],
     ['search saves a half-written number', 'document.activeElement === document.body && ', ''],
   ]),
+  ...plant('table', 'apps/sheets/half.js', [['only the narrow digits count', ".replace(/[０-９]/g, (digit) => digit.normalize('NFKC'))", '']]),
+  ...plant('table', 'apps/sheets/number.js', [['a double-click in the field saves half a number', 'if (id === this.editing) return this.field().focus();', '']]),
   ...plant('table', 'store/memory.js', [
     ['the number disappears on Enter in a browser without Promise.withResolvers', 'let yes, no;', 'Promise.withResolvers(); let yes, no;'],
   ]),

@@ -18,6 +18,7 @@ import { MenuBar } from './menubar.js';
 import { Menus } from './menus.js';
 import { Notes } from './notes.js';
 import { Palette } from './palette.js';
+import { SignOut } from './signout.js';
 import { Time, isPainted } from './time.js';
 import { Told } from './told.js';
 import { narrow, widen } from './widen.js';
@@ -36,7 +37,10 @@ import { Windows } from './windows.js';
  * @property {import('./look.js').Theme} theme
  * @property {import('./fields.js').Fields} fields
  * @property {(theme: string) => void} [remember] called when the theme changes
- * @property {() => void} [leave] signs out, where somebody has signed in
+ * @property {() => void} [leave] signs out, where somebody has signed in. Nothing of theirs is left in the browser
+ * @property {() => void} [again] asks for the sign-in anew when it has ended. Everything is kept
+ * @property {() => { any: boolean, isMoving: boolean }} [unsaved] what signing out would delete, in any tab
+ * @property {() => boolean} [keeps] whether what you do is kept in this browser until it is saved. It isn't for somebody who has signed out, or in a tab the browser had no room for
  * @property {boolean} [others] whether others than you can be here
  * @property {(page: string) => import('../store/drafts.js').Drafts} [drafts] where words wait that haven't been saved
  * @property {import('../talk/contract.js').Talk} [talk] the door to the conversations with BarkBot, where there is one
@@ -53,18 +57,18 @@ function sizeOf(window) {
 
 export class Desk {
   /** @param {Options} options */
-  constructor({ window, element, store, types, apps, motion, theme, fields, remember = () => {}, leave, others = false, drafts = forgetful, talk }) {
+  constructor({ window, element, store, types, apps, motion, theme, fields, remember = () => {}, leave, again, unsaved, keeps = () => true, others = false, drafts = forgetful, talk }) {
     this.window = window;
     this.document = window.document;
     this.element = element;
-    Object.assign(this, { store, fields, apps, talk, motion, drafts });
+    Object.assign(this, { store, fields, apps, talk, motion, drafts, keeps });
     /** What an app has made that goes on when its window is closed, and can be saved. @type {Map<string, { save(): void }>} */
     this.lasting = new Map();
-    this.leave = leave && (() => {
-      if (store.state !== 'stuck') this.notes.say('Signing out');
+    this.signOut = leave && new SignOut(this, { leave, unsaved });
+    this.signInAgain = () => {
       this.saveAll();
-      leave();
-    });
+      again?.();
+    };
     this.size = sizeOf(window);
     this.content = createContent(store, types, apps.flatMap(({ own }) => own ?? []));
     [this.workspace = NOWHERE] = this.content.all('workspace');
@@ -327,7 +331,9 @@ export class Desk {
     if (act === 'close-about') this.about.hide();
     if (act === 'theme') this.look.to();
     if (act === 'as-you') this.viewAs(this.me);
-    if (act === 'sign-in') this.leave?.();
+    if (act === 'sign-in') this.signInAgain();
+    if (act === 'stay') this.signOut.stay();
+    if (act === 'sign-out') this.signOut.go();
     if (act === 'read') this.notes.read(button, !event.detail);
   }
 

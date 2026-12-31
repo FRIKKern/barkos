@@ -96,16 +96,17 @@ export class BarkparkStore extends MemoryStore {
  * @param {string[]} options.types what the desk is made of: 'market', 'task', …
  * @param {Storage} options.storage for what waits: localStorage
  * @param {string} options.tab the same through a reload, another in another tab: keep it in sessionStorage
+ * @param {() => boolean} [options.isOn] whether they are still signed in. Nothing is kept or saved for somebody who isn't
  * @param {(me: { id: string, name: string }) => import('../faces.js').Faces} [options.faces] who else is here. Nothing tells us that yet, so without it nobody knows
  * @param {import('../contract.js').Trial | null} [options.trial]
  * @param {Partial<typeof import('./line.js').PACE>} [options.pace]
  * @param {number} [options.patience]
  */
-export async function openBarkpark({ place, session, types, storage, tab, faces, trial = null, pace, patience = 3000 }) {
+export async function openBarkpark({ place, session, types, storage, tab, isOn, faces, trial = null, pace, patience = 3000 }) {
   const { me, token } = session;
-  const doors = new Doors({ ...place, token });
+  const doors = new Doors({ ...place, token, isOn });
   const line = new BarkparkLine({ doors, types, pace });
-  const store = new BarkparkStore({ line, me, faces: faces?.(me), keep: keepIn({ storage, person: me.id, tab }) });
+  const store = new BarkparkStore({ line, me, faces: faces?.(me), keep: keepIn({ storage, person: me.id, tab, isOn }) });
   store.trial = trial;
   await new Promise((ready) => {
     const late = setTimeout(ready, patience);

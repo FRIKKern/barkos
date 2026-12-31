@@ -45,7 +45,7 @@ An app draws from `value` (what the eye has come to) and never keeps numbers of 
 | `id`, `name`, `icon`, `opens` | what it is called, and which kinds of file it opens |
 | `own`, `holds`, `makes` | a window that belongs to the desk and lies in no store; the type of thing a file’s name must have behind it to be shown in Files; and what it can make, `{ name, run(host) }` |
 | `size(low)`, `least` | how large its window is at first, and how small it can be |
-| `resume(host)` | carries on saving a draft after a reload, without opening a window |
+| `resume(host)` | carries on saving the draft of a page after a reload, without opening a window |
 | `mount(host)` | fills a window, and gives back `{ show, focus, write, letter, reopen, viewed, save, writing, closeInside, stands, unmount }`, whichever it needs. `write` puts the keys on a page somebody opens with a mouse or the keyboard. A tap opens it for reading until the words are touched, or a real keyboard is used: `letter` writes the first letter, which would otherwise reach nobody. The launch opens for reading. `save` keeps what is half written before the window goes, or with `{ stay: true }` while the person goes on writing; `writing` is what the Edit menu can do in its words (`src/desk/editing.js`). `stands` says how things stand in the window now: what is chosen, and in which order. The past is handed it as `host.like`, so it stands the same. `closeInside` closes something in the window that ⌘W is for before the window itself |
 | `missed(desk, change)` | the words of something it has made that was refused, when they stand nowhere else. The desk says them whole, and asks whether to try again |
 | `lines(desk)` | what it offers in ⌘K, each line with its own answer (`src/desk/lines.js`) |
@@ -55,7 +55,7 @@ A page somebody makes is a `page` and the `file` that leads to it, saved in one 
 
 A task somebody writes is one `task`, saved in one change, and stands last under Open with the name of whoever wrote it. If the content doesn’t know them, it has their account (`author`), so nobody else is called “You” for it. Undo empties every field of it, and what has nothing in it isn’t there (`isNothing` in `src/store/edits.js`): it goes from every desk, and redo brings it back. If somebody else has ticked it since, whoever takes it back is asked first.
 
-The line it is written on (`src/apps/tasks/new.js`) is a button until somebody presses it, and then a field in the same place. Enter saves and leaves the line empty for the next one. A press somewhere else, Tab, ⌘S, loading the page again, and a window that closes or comes behind save too. Esc doesn’t: the words stay on the line, also when the window is closed, and on a Barkpark also after a reload or a crash. More than 255 letters stay there until they are fewer. While the line is empty, ⌘Z belongs to the desk (`data-lets-go`, `letsGo` in `editing.js`), so it takes back what was just added. A press on another task is heard when it is over, for the line gives way and moves what stands below.
+The line it is written on (`src/apps/tasks/new.js`) is a button until somebody presses it, and then a field in the same place. Enter saves and leaves the line empty for the next one. A press somewhere else, Tab, ⌘S, loading the page again, and a window that closes or comes behind save too. Esc doesn’t: the words stay on the line, also when the window is closed, and after a reload or a crash. More than 255 letters stay there until they are fewer. While the line is empty, ⌘Z belongs to the desk (`data-lets-go`, `letsGo` in `editing.js`), so it takes back what was just added. A press on another task is heard when it is over, for the line gives way and moves what stands below.
 
 In Files, one tap opens a file. With a mouse one click chooses it and two open it. The arrows or the first letters of a name choose a file. Enter or ⌘↓ opens it. Delete explains why it stays. The browser’s own menu is kept for fields and the words of a page.
 
@@ -79,9 +79,18 @@ The other apps still know the name of their one file (`markets`, `still`, `tasks
 | `ownWindow(file, listen)` | whether a file has a window of its own, and each time that changes |
 | `widen({ under, to })`, `narrow()` | more room for a while, and as it was |
 | `talk` | the door to the conversations with BarkBot, where there is one |
-| `lasting(key, make)`, `writing`, `saved(words)` | for what people write: something that outlives the window, the way to the store, and the words beside the title |
+| `lasting(key, make)`, `writing`, `saved(words)` | for what people write: something that outlives the window, the way to the store and to the drafts (`drafts(page)`, and `half(name)` for what is no page), and the words beside the title |
 
 Rows change places only when somebody asks for it. When a number has landed, the table takes out those that don't belong there any more and puts new ones where they belong. An order chosen while a number was on its way is put right once.
+
+## What is half written, and signing out
+Every letter and digit is in this browser as it comes, in one kind of draft (`src/store/drafts.js`) that belongs to the account. A page saves its own. What nobody but the person can finish is `half-written`: a number in the table, a question to BarkBot, a task on its line. It is there after a reload, and goes when it is saved, sent or let go.
+
+A number is never put in the table by itself (`src/apps/sheets/half.js`). The field opens with what was left, and a line under the table says that it isn’t saved and what is there now. Enter or “Use” saves it on top of that, Esc or “Keep” lets it go, and a press somewhere else only closes the field. Whoever writes in it has a number like any other. If the market is gone, that is said, with the number.
+
+One account in one browser is one sign-in, however many tabs it has (`src/store/signed-in.js`). **Sign Out** ends it in all of them and takes everything of theirs out of the browser: drafts, changes that wait to be sent, and what they have been told. If something isn’t saved in one of the tabs, they are asked first (`src/desk/signout.js`), and Stay touches nothing. Each tab has the mark of the sign-in it belongs to. When the mark is gone it writes nothing more here, so the last thing a page does as it goes can’t put back what was deleted. What Barkpark has got already can’t be called back, so what is on its way gets a second to arrive before anybody is asked. **A sign-in that ends by itself** keeps the mark and everything else, and “Sign in again” asks for the password and nothing more.
+
+In the demo there is no Sign Out. What is half written is kept in the tab: it is there after a reload, and goes when the tab is closed. Words on a page go with the content they were written in. BarkBot isn’t connected to a Barkpark yet, so for now half a question is only kept there.
 
 ## The store
 `src/store/contract.js` says what a store is, and `test/store/contract.js` proves it for each of them. They promise the same:

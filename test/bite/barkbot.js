@@ -46,7 +46,7 @@ export const barkbot = (plant) => [
     ['the past has a field to ask in', 'like ? this.shut(like) : this.field()', 'this.field()'],
     ['a letter that is being put together is sent half', '!keys(event).plain', 'false'],
     ['Shift and Enter asks', ' || event.shiftKey', ''],
-    ['the question is lost when the window is closed', "host.lasting('barkbot', () => ({ drafts: new Map(), id: null, save() {} }))", '{ drafts: new Map(), id: null }'],
+    ['the question is lost when the window is closed', "host.lasting('barkbot', () => find(host))", 'find(host)'],
   ]),
   ...plant('barkbot-room', 'apps/barkbot/talking.js', [
     ['a roll that is not told of yet is forgotten', 'else if (!this.host.like) this.rolled();', ''],

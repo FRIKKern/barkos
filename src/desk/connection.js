@@ -23,22 +23,26 @@ export class Connection {
 
   /** @param {any[]} changes @param {import('../store/contract.js').State} state */
   see(changes, state) {
-    const { window, notes, leave } = this.desk;
+    const { window, notes } = this.desk;
     this.waiting = changes.filter((change) => change.at === null).length;
     if (state !== this.state) {
       this.state = state;
       window.clearTimeout(this.timer);
       if (state === 'offline') this.timer = window.setTimeout(() => this.show(), SOON);
       else this.show();
-      if (state === 'stuck') notes.say('Your sign-in has ended. What you have done is kept.', { text: 'Sign in again', run: () => leave?.() });
-    } else if (this.element) this.show();
+      if (state === 'stuck') notes.say(`Your sign-in has ended. ${this.desk.keeps() ? 'What you have done is kept.' : 'What isn’t saved is only on this screen, and goes when you sign in again.'}`, { text: 'Sign in again', run: () => this.desk.signInAgain() });
+    } else if (this.element && state === 'offline') this.show(); // only there it says how many wait. A button that is drawn anew under a press never hears of it
   }
 
   html() {
     if (this.state === 'stuck') return html`<button class="net" data-do="sign-in">Signed out<span class="dim">Sign in again</span></button>`;
     if (this.state !== 'offline') return null;
-    const kept = this.waiting ? `${this.waiting} ${this.waiting > 1 ? 'changes wait' : 'change waits'}` : 'what you do is kept';
-    return html`<span class="net" role="status">Offline<span class="dim">${kept}</span></span>`;
+    const { waiting } = this;
+    const isMany = waiting > 1;
+    const what = waiting ? `${waiting} ${isMany ? 'changes' : 'change'}` : 'what you do';
+    const isKept = waiting ? (isMany ? 'wait' : 'waits') : 'is kept';
+    const how = this.desk.keeps() ? isKept : `${isMany ? 'are' : 'is'} only on this screen`;
+    return html`<span class="net" role="status">Offline<span class="dim">${what} ${how}</span></span>`;
   }
 
   /** It stands farthest to the left of what is at the right, so nothing else in the bar has to move for it. */

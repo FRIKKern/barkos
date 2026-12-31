@@ -116,6 +116,23 @@ export function makeStorage() {
   });
 }
 
+/**
+ * The same box, as one window has it: the others hear what it changes there, a little later, and it doesn't hear itself. One that is
+ * gone hears nothing. @param {any} box @param {any} window
+ */
+function sharedBy(box, window) {
+  if (!box.windows) Object.defineProperty(box, 'windows', { value: new Set(), enumerable: false });
+  box.windows.add(window);
+  const tell = (key) => queueMicrotask(() => {
+    for (const other of box.windows) if (other !== window) for (const listen of [...(other.listeners.get('storage') ?? [])]) listen({ key });
+  });
+  const get = (_, name) => {
+    const real = box[name];
+    return name === 'setItem' || name === 'removeItem' ? (key, ...more) => (real.call(box, key, ...more), tell(key)) : real;
+  };
+  return new Proxy(box, { get });
+}
+
 /** Channels that only the windows of one browser hear. @param {string} mark */
 const channelsOf = (mark) =>
   class extends BroadcastChannel {
@@ -130,22 +147,24 @@ const channelsOf = (mark) =>
 function makeWindow(time, { address, size, calm, installed = false, touch = false, kept }) {
   const document = makeDocument(size);
   const { local = makeStorage(), session = makeStorage(), locks = makeLocks(), mark = crypto.randomUUID() } = kept ?? {};
+  const held = locks(time.window);
   const window = Object.assign(time.window, {
     kept: { local, session, locks, mark },
     BroadcastChannel: channelsOf(mark),
     document,
     slept: 0,
     getSelection: () => document.selection,
-    navigator: { locks: locks(time.window) },
+    navigator: { locks: { ...held, goes: () => (held.goes(), local.windows.delete(time.window)) } },
     innerWidth: size.w,
     innerHeight: size.h,
-    localStorage: local,
+    localStorage: sharedBy(local, time.window),
     sessionStorage: session,
     location: Object.assign(new URL(address, 'http://desk/'), { reload: () => (window.reloaded = true) }),
     reloaded: false,
     history: { replaceState: (_, __, to) => (window.location = new URL(to, window.location)) },
     listeners: new Map(),
     addEventListener: Element.prototype.addEventListener,
+    removeEventListener: Element.prototype.removeEventListener,
     matchMedia: (asked) => ({ matches: asked === '(pointer: coarse)' ? touch : /reduced-motion/.test(asked) ? calm : /standalone/.test(asked) && installed, addEventListener() {} }),
     getComputedStyle: () => ({ backgroundColor: 'rgb(16, 16, 17)', color: 'rgb(1, 1, 1)', opacity: '1', fontSize: '13px', borderTopLeftRadius: '0px' }),
     MutationObserver: makeObserver(document),
@@ -270,17 +289,17 @@ class Browser {
     const { left, top, width, height } = one.getBoundingClientRect();
     return { clientX: left + width / 2, clientY: top + height / 2 };
   }
-  /** A finger: down, up, and the click that follows. The picture is left where it is. */
-  tap(what) {
+  /** A finger: down, up, and the click that follows. The picture is left where it is. `how`: what else is true of the press, as `pointerType`. */
+  tap(what, how) {
     const one = typeof what === 'string' ? this.one(what) : what;
-    const at = this.middle(one);
+    const at = { ...this.middle(one), ...how };
     this.fire(one, 'pointerdown', at);
     this.fire(one, 'pointerup', at);
     if (one.isConnected) this.fire(one, 'click', at);
   }
   /** The same, and then everything comes to rest. */
-  click(what) {
-    this.tap(what);
+  click(what, how) {
+    this.tap(what, how);
     this.settle();
   }
   double(what) {

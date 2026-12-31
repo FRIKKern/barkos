@@ -77,9 +77,8 @@ export const writing = (plant) => [
   ...plant('writing', 'apps/document/writing/paper.js', [['what a helper put on the page is drawn over', 'if (!this.composing) this.view.read();', '']]),
   ...plant('keeping', 'store/barkpark/usable.js', [['an emptied title comes back with a name nobody has written', 'page: { title: text,', 'page: { title: name,']]),
   ...plant('keeping', 'apps/document/page.js', [['a page without a title is silent to who can’t see it', 'written.title || host.file.title', 'written.title']]),
-  ...plant('keeping', 'desk/desk.js', [['signing out forgets the last words', '      this.saveAll();\n      leave();', '      leave();']]),
   ...plant('letters', 'store/drafts.js', [['a page loaded again forgets what wasn’t saved', '          take(JSON.parse(text));\n', '']]),
-  ...plant('letters', 'gate/enter.js', [['nothing keeps what is written on Barkpark', 'return { store, leave, drafts, ', 'return { store, leave, ']]),
+  ...plant('letters', 'gate/enter.js', [['nothing keeps what is written on Barkpark', 'return { store, ...ways, keeps: () => signed.keeps, drafts, ', 'return { store, ...ways, keeps: () => signed.keeps, ']]),
 
   // ---------- taken back, with somebody else there ----------
   ...plant('clash', 'apps/document/writing/history.js', [

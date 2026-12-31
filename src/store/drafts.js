@@ -15,11 +15,16 @@
 /** @param {string} person */
 const prefix = (person) => `barkos draft ${person} `;
 
+/** Before the name of what is only half written: a number, a question, a task. It is no page, and nothing saves it but the person. */
+export const HALF = 'half-written ';
+/** @param {string} page */
+export const isHalf = (page) => page.startsWith(HALF);
+
 /** Which pages may need another window to carry on saving. @param {Storage} storage @param {string} person */
 export function draftPages(storage, person) {
   const start = prefix(person);
   const names = Object.keys(storage).filter((name) => name.startsWith(start));
-  return new Set(names.map((name) => name.slice(start.length, name.lastIndexOf(' '))));
+  return new Set(names.map((name) => name.slice(start.length, name.lastIndexOf(' '))).filter((page) => !isHalf(page)));
 }
 
 /** Where nothing outlives the window, there is nothing to keep it for. @returns {Drafts} */
@@ -30,9 +35,10 @@ export const forgetful = () => ({ find() {}, write: () => true, any: () => false
  * @param {Storage} options.storage @param {{ request: any }} options.locks as navigator.locks
  * @param {string} options.person their account @param {string} options.page
  * @param {string} options.window another for each window, and for each time it is loaded
+ * @param {() => boolean} [options.isOn] whether they are still signed in. Nothing is written for somebody who isn't
  * @returns {Drafts}
  */
-export function draftsIn({ storage, locks, person, page, window }) {
+export function draftsIn({ storage, locks, person, page, window, isOn = () => true }) {
   const start = `${prefix(person)}${page} `;
   const mine = start + window;
   const forever = () => new Promise(() => {});
@@ -53,6 +59,7 @@ export function draftsIn({ storage, locks, person, page, window }) {
         });
     },
     write(draft) {
+      if (!isOn()) return false;
       try {
         if (draft) storage.setItem(mine, JSON.stringify(draft));
         else storage.removeItem(mine);
