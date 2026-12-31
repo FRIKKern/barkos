@@ -226,12 +226,19 @@
 /* ---------- Tasks ---------- */
 .list { flex: 1 1 0; min-height: 0; padding: 0 8px 8px; overflow-y: auto; overflow-x: hidden; }
 .todo { position: relative; }
-.tk1 { --ring-x: 1.02; --ring-y: 1.1; display: flex; align-items: flex-start; gap: 10px; padding: var(--tp) 8px; width: 100%; text-align: left; }
-.tk1 .ic { margin-top: 1px; color: var(--fg3); }
-.tk1 .tx { flex: 1 1 0; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.tk1, .tkn { --ring-x: 1.02; --ring-y: 1.1; display: flex; align-items: flex-start; gap: 10px; padding: var(--tp) 8px; width: 100%; text-align: left; }
+.tk1 .ic, .tkn .ic { margin-top: 1px; color: var(--fg3); }
+.tk1 .tx, .tkn .tx { flex: 1 1 0; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .tk1 .ow { color: var(--fg2); }
 .tk1 .me { color: var(--fg); font-weight: 500; }
 .tk1.done .tx, .tk1.done .me { color: var(--fg2); }
+
+/* the line for the next one: a button, and in the same place a field as tall as its words */
+.tkn .tx { color: var(--fg3); }
+.tkn.kept .tx { color: var(--fg2); }
+.tkn textarea.tx { field-sizing: content; display: block; padding: 0; overflow: hidden; resize: none; white-space: pre-wrap; color: var(--fg); caret-color: var(--lit); user-select: text; -webkit-user-select: text; cursor: text; }
+.tkn textarea::placeholder { color: var(--fg3); }
+.tkn textarea::selection { background: var(--sel); }
 
 /* the task an answer has sent you to */
 .tk1.on { background: var(--on); }
@@ -346,7 +353,7 @@
   .pane .sum { --sum: 40px; --fs: 24px; --fl: 32px; align-items: center; padding-top: 0; }
   .pane .sum .say { font-size: 13px; line-height: 16px; }
 }
-@media (pointer: coarse) { .field textarea { font-size: 16px; } }
+@media (pointer: coarse) { .field textarea, .tkn textarea { font-size: 16px; } }
 /* where the words of the buttons would push the last one out of sight, their signs say it */
 @container bot (max-width: 439px) {
   .head { gap: 6px; }

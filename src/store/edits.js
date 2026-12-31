@@ -38,12 +38,23 @@ export function applyEdits(docs, edits) {
 }
 
 /**
+ * What somebody made and then took back. Nothing is ever deleted, so it is still there, with nothing in it: whoever took it back can
+ * have it again, and nobody else sees it.
+ * @param {Doc} doc
+ */
+export function isNothing({ type, id, rev, ...fields }) {
+  const values = Object.values(fields);
+  return values.length > 0 && values.every((value) => value === null);
+}
+
+/**
  * The answer to a question, from everything there is.
  * @param {Map<string, Doc>} docs @param {import('./contract.js').Query} query
  */
 export function answer(docs, { type, id }) {
-  if (id !== undefined) return docs.get(keyOf({ type, id })) ?? null;
-  return [...docs.values()].filter((doc) => doc.type === type).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const isThere = (doc) => doc && !isNothing(doc);
+  if (id !== undefined) return [docs.get(keyOf({ type, id }))].find(isThere) ?? null;
+  return [...docs.values()].filter((doc) => doc.type === type && isThere(doc)).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
 /** Whether a person would see any difference. The version is the store's own business. @param {any} a @param {any} b */

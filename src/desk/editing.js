@@ -71,16 +71,29 @@ export class Editing {
     };
   }
 
+  /**
+   * A field for writing one thing after another (`data-lets-go`) is empty as soon as something has been saved from it. Until the next
+   * letter comes there is nothing of its own to take back, and ⌘Z is for what was just saved.
+   * @param {HTMLInputElement | null} field
+   */
+  letsGo(field) {
+    const { fields } = this.desk;
+    return field?.dataset.letsGo !== undefined && !field.value && !fields.can(field, 'undo') && !fields.can(field, 'redo');
+  }
+
   /** The browser remembers what was written in a field, so it is asked to do all of it, but not to take back more than that (fields.js). @param {HTMLInputElement} field @returns {Hand} */
   inField(field) {
     const { document, fields } = this.desk;
     const does = (command, words) => document.execCommand(command, false, words);
-    return {
-      isHere: () => document.activeElement === field,
+    const { canUndo, canRedo, undo, redo } = this.letsGo(field) ? this.onDesk() : {
       canUndo: fields.can(field, 'undo'),
       canRedo: fields.can(field, 'redo'),
       undo: () => fields.turn(field, 'undo'),
       redo: () => fields.turn(field, 'redo'),
+    };
+    return {
+      isHere: () => document.activeElement === field,
+      canUndo, canRedo, undo, redo,
       hasChosen: field.selectionStart !== field.selectionEnd,
       cut: () => does('cut'),
       paste: (words) => does('insertText', words),

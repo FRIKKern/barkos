@@ -7,7 +7,7 @@ import { untold } from './told.js';
  * What ⌘K can offer: lines from every app, and a few from the desk itself.
  *
  * @typedef {object} Line
- * @property {'Files' | 'People' | 'Actions' | string} group
+ * @property {'Files' | 'People' | 'Actions' | 'Tasks' | string} group
  * @property {number} order its place in the group
  * @property {string} title
  * @property {string} about
@@ -21,7 +21,7 @@ import { untold } from './told.js';
  * @property {Record<string, (button: HTMLElement) => void>} [acts] what the other buttons in the answer do
  */
 
-const GROUPS = ['Files', 'People', 'Actions'];
+const GROUPS = ['Files', 'People', 'Actions', 'Tasks'];
 const MOST = 5; // of each kind, when something has been written
 const FIRST = 8;
 

@@ -97,7 +97,7 @@ export class Documents {
       if (fields.length) throw new No(422, 'field_conflict', `another editor changed ${fields.join(', ')}`, { ...details, fields: fields.sort() });
     }
     const counted = Object.fromEntries(Object.entries(inc).map(([field, more]) => [field, (typeof there[field] === 'number' ? there[field] : 0) + more]));
-    return this.put(type, id, { ...fieldsOf(there), ...set, ...counted }, there, events);
+    return this.put(type, id, { ...fieldsOf(there), ...set, ...counted, title: set.title ?? there.title }, there, events); // it never lets go of a title: mutations.ex:1267
   }
 
   put(type, id, fields, there, events) {

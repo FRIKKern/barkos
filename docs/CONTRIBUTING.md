@@ -13,7 +13,7 @@ Edit a file and reload the page to see the change.
 
 **Without code:** open it in Safari or Firefox and tell us what breaks. So far it has only been tested in Chrome.
 
-**With code:** read the map at the top of [SHAPE.md](SHAPE.md), then read one app from start to finish. [Tasks](../src/apps/tasks/index.js) is the best place to start: a whole app in one short file.
+**With code:** read the map at the top of [SHAPE.md](SHAPE.md), then read one app from start to finish. [Tasks](../src/apps/tasks/index.js) is the best place to start: a whole app in two short files.
 
 | To change | Look in |
 |---|---|
