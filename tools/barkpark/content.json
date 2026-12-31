@@ -33,5 +33,5 @@
   {"_type":"osTask","_id":"press","order":6,"title":"Write to the press list","who":"nora","state":"open"},
   {"_type":"osDecision","_id":"february","units":1700,"market":"GB","task":"decide","state":"open","at":null},
   {"_type":"osPicture","_id":"still","photo":"kelvin-two","approver":"aiko","task":"approve","reminded":null},
-  {"_type":"osPage","_id":"launch","title":"Kelvin Two launch","lead":"Kelvin Two ships to fourteen countries from week 3. This page says what is ready, what is short, and what we decide today.","stand":"Where we stand","heading":"What we decide today","what":"Move 1,700 units from the February batch to the United Kingdom, or tell customers there that some orders ship in week 6.","why":"Nora recommends moving the units. It costs four days in Spain and Poland, and no customer is told a new date."}
+  {"_type":"osPage","_id":"launch","title":"Kelvin Two launch","lead":"Kelvin Two ships to fourteen countries from week 3.","stand":"Where we stand","heading":"What we decide today","what":"Move 1,700 units from the February batch to the United Kingdom.","why":"Nora recommends moving the units. It costs four days in Spain and Poland, and no customer is told a new date."}
 ]

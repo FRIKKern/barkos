@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { measures } from '../src/desk/density.js';
 import { layOut } from '../src/scenes.js';
+import { bring } from '../src/start.js';
 import { columnsOf, comesTo, numbers, says } from './help/widths.js';
 import { readStyles, rulesOf } from './stand-in/boxes.js';
 import { open } from './stand-in/browser.js';
@@ -65,14 +67,14 @@ test('so does the table on the page', async () => {
     }
 });
 
-for (const [w, h, markets] of [[375, 667, 4], [390, 844, 7], [480, 960, 7], [480, 1072, 7], [768, 1024, 7], [860, 1400, 7]])
+for (const [w, h, markets] of [[375, 667, 1], [390, 844, 7], [480, 960, 7], [480, 1072, 7], [768, 1024, 7], [860, 1400, 7]])
   test(`on a high and narrow screen, ${w} × ${h}, the page stands above the table, ${markets} markets are seen whole, and what is said covers neither of them`, () => {
     const [table, page] = layOut('', { w, h }).map(({ place }) => place);
     assert.ok(page.y >= 32 && table.y === page.y + page.h + 16 && table.y + table.h <= h - 126, `the table ends at ${table.y + table.h}, and the message begins at ${h - 126}`);
     assert.ok(page.x >= 16 && page.x + page.w <= w - 16 && table.x === page.x && table.w === page.w);
     const ends = 48 + 64 + 33 + 6 + markets * 28;
     assert.ok(ends <= table.h, `the last of them ends at ${ends}, and the table at ${table.h}`);
-    assert.ok(page.h >= 48 + 6 + 24 + 8 + 2 * 24, 'there is room for “Where we stand” and the sentence that changes, on two lines');
+    assert.ok(page.h >= 48 + 6 + 24 + 8 + 2 * 24 + 16 + 3 * 24 + 12 + 28 + 5, 'there is room for what we decide today, from its heading to its two buttons');
   });
 
 test('in the narrow picture in the README the table on the page is seen whole, and the one under it ends right under Italy', () => {
@@ -186,7 +188,43 @@ test('on a phone the message names no keys, for the phone has none', () => {
   assert.match(css, /@media \(pointer: coarse\), \(max-width: 480px\) \{ \.note \.k \{ display: none; \} \}/);
 });
 
-/** The stand-in is only roughly right about heights, so this phone is lower than any. That Italy is seen whole is measured in Chrome. */
+/** The page as its style sheets lay it, line by line. How wide its letters are is added up and not measured: a picture in Chrome has the last word. */
+function lay(win, { w, h }, place, density) {
+  const { pt, lm, hm, lv, lr } = measures(density);
+  const [page, column] = [win.querySelector('.page'), win.querySelector('.col')];
+  const wide = Math.min(600, comesTo(says('.col', 'max-width', place.w), place.w));
+  const lines = (one, letter) => Math.ceil((one.textContent.length * letter) / wide);
+  const [first, second] = win.querySelectorAll('.decide button').map(({ textContent }) => textContent.length * 6.6 + 22);
+  const above = { lead: lm, H2: hm, P: 8, more: 16, block: lv };
+  let [y, before] = [pt, ''];
+  for (const one of column.children.filter(({ classList }) => !classList.contains('others'))) {
+    const kind = one.classList.contains('lead') ? 'lead' : one.classList.contains('live') || one.classList.contains('decide') ? 'block' : one.tag.toUpperCase();
+    const high = one.classList.contains('live') ? 9 + lr * (1 + one.querySelectorAll('.lr').length) : one.classList.contains('decide') ? (first + 8 + second > wide ? 64 : 28) : kind === 'H1' ? 40 * lines(one, 15) : kind === 'lead' ? 26 * lines(one, 9) : 24 * lines(one, 7.5);
+    const top = (y += kind === 'P' && before === 'P' ? above.more : (above[kind] ?? 0));
+    one.getBoundingClientRect = () => ({ top: place.y + 48 + top - page.scrollTop, bottom: place.y + 48 + top + high - page.scrollTop });
+    [y, before] = [y + high, kind];
+  }
+  page.getBoundingClientRect = () => ({ top: place.y + 48, bottom: place.y + place.h });
+  page.scrollTop = 0;
+}
+
+for (const [w, h, isWhole] of [[1280, 720, true], [1280, 800, true], [1440, 900, true], [1920, 1200, true], [1280, 640, false], [390, 844, false], [390, 664, false], [375, 667, false], [768, 1024, false]])
+  test(`opened at ${w} × ${h} the white button is seen without scrolling${isWhole ? ', and so is all of the page above it' : ''}`, async () => {
+    const b = await open('', { size: { w, h } });
+    const [win, { place, density, shows }] = [b.win('launch'), layOut('', { w, h }).at(-1)];
+    const [page, button] = [win.querySelector('.page'), win.querySelector('.decide')];
+    assert.match(button.textContent, /^Move 1,700 units/);
+    lay(win, { w, h }, place, density);
+    bring(win, shows);
+    const [edge, box] = [page, button].map((one) => one.getBoundingClientRect());
+    assert.ok(box.top >= edge.top && box.bottom <= edge.bottom, `it stands from ${box.top} to ${box.bottom}, and the page is seen from ${edge.top} to ${edge.bottom}`);
+    assert.equal(page.scrollTop === 0, isWhole);
+    if (isWhole) return;
+    const cut = win.querySelector('.col').children.filter((one) => !one.classList.contains('others')).filter((one) => { const { top, bottom } = one.getBoundingClientRect(); return top < edge.top && bottom > edge.top; });
+    assert.deepEqual(cut.map(({ textContent }) => textContent), [], 'no line is cut at the top');
+  });
+
+/** The stand-in is only roughly right about heights, so this phone is lower than any. That the button is seen is measured in Chrome. */
 test('on a low phone both windows are scrolled to what the scene is about, and on a large screen neither is', async () => {
   const down = async (size) => {
     const b = await open('', { size });
@@ -203,7 +241,7 @@ for (const [w, h] of [[1280, 840], [1440, 900], [1470, 840], [1512, 860]])
 
 for (const [w, h] of [[1280, 800], [1280, 840], [1440, 900], [1512, 860]])
   test(`at ${w} × ${h} the page is high enough for its two buttons`, () => {
-    assert.ok(layOut('', { w, h }).at(-1).place.h >= 650); // measured in Chrome at 1280 × 800: they end at 682 px, and the page begins at 46
+    assert.ok(layOut('', { w, h }).at(-1).place.h >= 568); // added up from the style sheets: they end 555 px down in it
   });
 
 for (const [w, h] of [[1100, 850], [1194, 834]])

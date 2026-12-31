@@ -35,10 +35,11 @@ test('no word on the page moves when it grows past its window and gets a scroll 
   for (const wide of [343, 420, 664, 696, 697, 816, 1920]) {
     const places = BARS.map((bar) => {
       const [, , , left] = /^(\S+) (\S+) (\S+) (.+)$/.exec(says('.col', 'margin', wide)).slice(1);
+      const own = says('.col', 'margin-left', wide); // on a phone
       const most = comesTo(says('.col', 'max-width', wide), wide, bar);
-      return [comesTo(left, wide, bar), Math.min(600, most)];
+      return [comesTo(own ?? left, wide, bar), Math.min(600, most)];
     });
-    const across = Math.min(600, wide - 96);
+    const across = Math.min(600, wide - (wide < 420 ? 40 : 96));
     for (const place of places) assert.deepEqual(place, [(wide - across) / 2, across], `at ${wide} px`);
   }
 });

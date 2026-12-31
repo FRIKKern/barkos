@@ -5,7 +5,7 @@
 const DENSITIES = {
   36: { rh: 36, ch: 28, sum: 92, sumt: 14, fs: 40, fl: 48, pt: 44, tp: 9, lm: 12, hm: 36, lv: 20, lr: 36 },
   32: { rh: 32, ch: 26, sum: 84, sumt: 12, fs: 40, fl: 48, pt: 28, tp: 8, lm: 12, hm: 28, lv: 20, lr: 36 },
-  28: { rh: 28, ch: 24, sum: 64, sumt: 8, fs: 32, fl: 40, pt: 20, tp: 7, lm: 8, hm: 24, lv: 16, lr: 32 },
+  28: { rh: 28, ch: 24, sum: 64, sumt: 8, fs: 32, fl: 40, pt: 20, tp: 7, lm: 8, hm: 20, lv: 12, lr: 28 },
 };
 
 /** @typedef {36 | 32 | 28} Density */

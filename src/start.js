@@ -88,13 +88,20 @@ async function settled({ document, element, backdrop }) {
   await Promise.allSettled([...faces, ...pictures, backdrop.readCopies()]);
 }
 
-/** Where there isn't room for all of it, a window is scrolled to what the scene is about. @param {HTMLElement | undefined} element @param {{ first?: string, last: string }} shows */
-function bring(element, { first, last }) {
-  const [top, end] = [first ?? last, last].map((one) => element?.querySelector(one));
+/**
+ * Where there isn't room for all of it, a window is scrolled to what the scene is about: down to `last`, from the earliest place
+ * in `from` that leaves room for it, so no line is cut at the top.
+ * @param {HTMLElement | undefined} element @param {{ from?: string[], last: string }} shows
+ */
+export function bring(element, { from = [], last }) {
+  const end = element?.querySelector(last);
   const box = end?.closest('[data-scrolls]');
-  if (!top || !box) return;
-  const [edge, from, to] = [box, top, end].map((one) => one.getBoundingClientRect());
-  if (to.bottom > edge.bottom) box.scrollTop += first ? from.top - edge.top - 6 : to.bottom - edge.bottom + 5;
+  if (!box) return;
+  const [edge, to] = [box, end].map((one) => one.getBoundingClientRect());
+  if (to.bottom <= edge.bottom) return;
+  const least = to.bottom - edge.bottom + 5;
+  const tops = from.map((one) => element.querySelector(one)).filter(Boolean).map((one) => one.getBoundingClientRect().top - edge.top - 6);
+  box.scrollTop += tops.find((top) => top >= least) ?? least;
 }
 
 /** From the second picture on, what goes on by itself may go on, and what comes next is made ready. */

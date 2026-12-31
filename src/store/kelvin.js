@@ -106,10 +106,10 @@ export const kelvin = () => [
     type: 'page',
     id: 'launch',
     title: 'Kelvin Two launch',
-    lead: 'Kelvin Two ships to fourteen countries from week 3. This page says what is ready, what is short, and what we decide today.',
+    lead: 'Kelvin Two ships to fourteen countries from week 3.',
     stand: 'Where we stand',
     heading: 'What we decide today',
-    what: 'Move 1,700 units from the February batch to the United Kingdom, or tell customers there that some orders ship in week 6.',
+    what: 'Move 1,700 units from the February batch to the United Kingdom.',
     why: 'Nora recommends moving the units. It costs four days in Spain and Poland, and no customer is told a new date.',
   },
 ];

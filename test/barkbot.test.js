@@ -48,6 +48,9 @@ test('something cited comes to the front in the window its file has, at the righ
 test('the paragraph that is cited stands in the middle of the page, and from where it begins if there isn’t room for it', async () => {
   const b = await sit();
   const part = (name) => b.one(`.win[data-file="launch"] ${name}`);
+  b.desk.open('launch');
+  new Pen(b).at('Move 1,700').type(' The factory has said yes, and the units can be on their way on Monday.');
+  b.settle();
   const lead = (h) => {
     b.win('launch').style.height = `${h}px`;
     part('.page').scrollTop = 0;
