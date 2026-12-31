@@ -16,7 +16,7 @@ const LEAST = 420; // px, the narrowest a window can be made: see windows.js
 const PHONE = 343; // px, and the narrowest one is opened, on a phone: see scenes.js
 const TAB = 304; // px, a table in a tab beside a conversation, on the smallest phone
 
-const SMALLEST = 288; // px, and that tab when its window is made as small as it can be there
+const SMALLEST = 258; // px, the page on a phone of 640 × 360, on its side
 
 const css = readStyles();
 
@@ -205,10 +205,10 @@ function lay(win, { w, h }, place, density) {
     [y, before] = [y + high, kind];
   }
   page.getBoundingClientRect = () => ({ top: place.y + 48, bottom: place.y + place.h });
-  page.scrollTop = 0;
+  Object.assign(page, { scrollTop: 0, scrollHeight: Math.max(y + 64, place.h - 48), clientHeight: place.h - 48 });
 }
 
-for (const [w, h, isWhole] of [[1280, 720, true], [1280, 800, true], [1440, 900, true], [1920, 1200, true], [1280, 640, false], [390, 844, false], [390, 664, false], [375, 667, false], [768, 1024, false]])
+for (const [w, h, isWhole] of [[1280, 720, true], [1280, 800, true], [1440, 900, true], [1920, 1200, true], [1280, 640, false], [1280, 570, false], [390, 844, false], [430, 932, false], [390, 664, false], [375, 667, false], [768, 1024, false], [375, 553, false], [390, 480, false], [320, 568, false], [320, 497, false], [320, 454, false]])
   test(`opened at ${w} × ${h} the white button is seen without scrolling${isWhole ? ', and so is all of the page above it' : ''}`, async () => {
     const b = await open('', { size: { w, h } });
     const [win, { place, density, shows }] = [b.win('launch'), layOut('', { w, h }).at(-1)];
@@ -216,12 +216,15 @@ for (const [w, h, isWhole] of [[1280, 720, true], [1280, 800, true], [1440, 900,
     assert.match(button.textContent, /^Move 1,700 units/);
     lay(win, { w, h }, place, density);
     bring(win, shows);
+    page.scrollTop = Math.min(page.scrollTop, page.scrollHeight + numbers(page.style['--more'] || '0px')[0] - page.clientHeight); // no browser goes further
     const [edge, box] = [page, button].map((one) => one.getBoundingClientRect());
     assert.ok(box.top >= edge.top && box.bottom <= edge.bottom, `it stands from ${box.top} to ${box.bottom}, and the page is seen from ${edge.top} to ${edge.bottom}`);
     assert.equal(page.scrollTop === 0, isWhole);
     if (isWhole) return;
-    const cut = win.querySelector('.col').children.filter((one) => !one.classList.contains('others')).filter((one) => { const { top, bottom } = one.getBoundingClientRect(); return top < edge.top && bottom > edge.top; });
+    const cut = win.querySelector('.col').children.filter((one) => !one.classList.contains('others')).filter((one) => { const { top, bottom } = one.getBoundingClientRect(); return top < edge.top && bottom > edge.top && !(one.dataset.para === 'launch-why' && (edge.top - top) % 24 === 0); });
     assert.deepEqual(cut.map(({ textContent }) => textContent), [], 'no line is cut at the top');
+    const why = win.querySelector('[data-para="launch-why"]').getBoundingClientRect();
+    assert.ok(why.bottom - edge.top >= 24, 'nobody has to press a button without a word about what it costs');
   });
 
 /** The stand-in is only roughly right about heights, so this phone is lower than any. That the button is seen is measured in Chrome. */
