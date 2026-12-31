@@ -30,7 +30,7 @@
 .o svg { color: var(--fg2); }
 .o.on svg { color: var(--fg); }
 .o .ico { width: 16px; margin-right: 12px; display: flex; align-items: center; justify-content: center; flex: none; }
-.o .nm { font-weight: 500; }
+.o .nm { font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
 .o .mt { margin-left: 10px; color: var(--fg2); font-size: 13px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; flex: 1 1 0; min-width: 0; }
 .o .ent { opacity: 0; margin-left: 8px; }
 .o.on .ent { opacity: 1; }
@@ -57,7 +57,7 @@
 .fx { margin-top: 14px; }
 .fx div { display: flex; justify-content: space-between; height: 26px; align-items: center; font-variant-numeric: tabular-nums; }
 .fx span:first-child { color: var(--fg2); }
-.tale { font-size: 14px; line-height: 20px; letter-spacing: -.006em; margin-top: 12px; white-space: normal; color: var(--fg2); }
+.tale { font-size: 14px; line-height: 20px; letter-spacing: -.006em; margin-top: 12px; overflow-wrap: anywhere; white-space: normal; color: var(--fg2); }
 .tale b { font-weight: 500; color: var(--fg); }
 .go { --r: 8px; --ring-x: 1.022; --ring-y: 1.12; --ground: var(--solid-hover); --pressed: var(--solid-press); height: 36px; width: 100%; margin-top: auto; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; font-weight: 500; background: var(--solid); color: var(--solidfg); flex: none; }
 .ans .go { height: auto; min-height: 36px; gap: 6px; }

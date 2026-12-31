@@ -30,7 +30,8 @@ export function pressKey(desk, event) {
     const front = desk.windows.front();
     front?.work.letter?.(event, front.isTapped); // a finger gave nobody the keys, and the letter would be lost
   }
-  if ((z || redo) && !fieldOf(target)) {
+  const isBack = z || redo;
+  if ((isBack && !fieldOf(target)) || (isBack && desk.editing.letsGo(fieldOf(target)))) {
     event.preventDefault();
     motion.pressed(prefix(document, event.shiftKey) + letter.toUpperCase());
     const hand = desk.editing.hand();

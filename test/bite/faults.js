@@ -11,6 +11,7 @@ import { fits } from './fits.js';
 import { mac } from './mac.js';
 import { speed } from './speed.js';
 import { table } from './table.js';
+import { tasks } from './tasks.js';
 import { then } from './then.js';
 import { theme } from './theme.js';
 import { trial } from './trial.js';
@@ -118,7 +119,7 @@ export const faults = [
 
   ...barkbot(plant), ...fields(plant),
   ...files(plant),
-  ...fits(plant), ...table(plant),
+  ...fits(plant), ...table(plant), ...tasks(plant),
 
   // ---------- light and dark ----------
   ...theme(plant),
@@ -364,7 +365,7 @@ export const faults = [
   ...plant('missing/files', 'desk/lines.js', [['with nobody to look as, ⌘K breaks', '    other && {', '    {']]),
   ...plant('missing/deleted', 'start.js', [['without one file the desk doesn’t open', "if (desk.content.one('file', file)) ", '']]),
   ...plant('missing', 'apps/tasks/index.js', [
-    ['a task that is gone can still be ticked', 'if (!this.tasks.some(({ id }) => id === line.dataset.task)) line.remove();', '{}'],
+    ['a task that is gone can still be ticked', 'if (ids.length !== this.tasks.length || !ids.every(isThere)) return this.comeAndGo();', ''],
   ]),
   ...plant('missing', 'apps/shared/deciding.js', [['a decision that is gone can still be taken', "!decision() ? 'The decision is gone' : ", '']]),
   ...plant('missing', 'apps/sheets/sheet.js', [

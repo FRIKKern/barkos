@@ -1,4 +1,5 @@
 import { keyOf } from '../contract.js';
+import { isNothing } from '../edits.js';
 import { MemoryStore } from '../memory.js';
 import { beganAt } from './began.js';
 import { Doors } from './doors.js';
@@ -80,7 +81,7 @@ export class BarkparkStore extends MemoryStore {
     const known = new Set(here.map(({ type, id }) => `${type} ${id}`));
     const inside = (answer?.results?.documents?.hits ?? [])
       .map((hit) => this.shown.get(`${typeHere(hit._type ?? hit.type ?? '')} ${hit._id ?? hit.id}`))
-      .filter((doc) => doc && doc.type !== 'change' && !known.has(`${doc.type} ${doc.id}`));
+      .filter((doc) => doc && !isNothing(doc) && doc.type !== 'change' && !known.has(`${doc.type} ${doc.id}`));
     return [...here, ...inside.map(({ type, id, title }) => ({ type, id, title }))];
   }
 }

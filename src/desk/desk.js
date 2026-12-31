@@ -161,7 +161,7 @@ export class Desk {
 
   /** An id that leads to nobody, since the person has been deleted, still stands for somebody. @param {string} id */
   person(id) {
-    const name = id === this.me || id === ANYBODY ? 'You' : 'Somebody';
+    const name = [this.me, this.store.me.id, ANYBODY].includes(id) ? 'You' : 'Somebody';
     return this.content.one('person', id) ?? { id, title: name, short: name, role: '' };
   }
 

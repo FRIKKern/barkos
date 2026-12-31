@@ -50,7 +50,7 @@ function inGeneral({ who, theirs, mine, again }) {
   return { says: `${who} changed the same thing while you did.`, choices: [{ text: 'Keep theirs' }, { text: 'Use mine', run: again }] };
 }
 
-/** What was refused after a reload, as the change it was. @param {import('../store/contract.js').Refused} refused @returns {Change} */
+/** What was refused after a reload, as the change it was. @param {import('../store/contract.js').Refused} refused @returns {Change & { undoes?: string }} */
 function asChange({ label, undoes, lost }) {
   const edits = new Map();
   for (const { type, id, field, mine, add } of lost) {
@@ -59,7 +59,7 @@ function asChange({ label, undoes, lost }) {
     else edit.add = { ...edit.add, [field]: add };
     edits.set(`${type} ${id}`, edit);
   }
-  return { label: undoes ? `Take back “${label}”` : label, edits: [...edits.values()] };
+  return { label: undoes ? `Take back “${label}”` : label, edits: [...edits.values()], ...(undoes && { undoes }) };
 }
 
 export class Clashes {
@@ -107,19 +107,25 @@ export class Clashes {
   }
 
   /**
-   * The file is the way back to its drafts. Keep the question until somebody tries again, even through a reload.
+   * The file is the way back to its drafts. What else an app has made out of somebody's words (its `missed`) stands nowhere now, so they are
+   * said whole. Keep the question until somebody tries again, even through a reload.
    * @param {string} key @param {Change} change @param {string} why @param {() => void} seen
    */
   retryFile(key, change, why, seen) {
     const file = change.edits.find(({ type, set }) => type === 'file' && set?.kind);
-    if (!file) return false;
     const { desk } = this;
+    const missed = () => desk.apps.map((app) => app.missed?.(desk.services, change)).find(Boolean);
+    const words = !file && missed();
+    if (!file && !words) return false;
     const run = () => {
+      // another tab may have tried already
+      if (words) return seen(), void (missed() && desk.commit(change));
       seen();
-      if (!desk.content.one('file', file.id)) desk.commit(change); // another tab may have tried already
+      if (!desk.content.one('file', file.id)) desk.commit(change);
       desk.open(file.id);
     };
-    desk.notes.ask(key, () => ({ says: `The ${file.set.kind} you made was not saved. ${why}`, choices: [{ text: 'Not Now' }, { text: 'Try Again', run }] }));
+    const says = words ? `“${words}” was not saved. ${why}` : `The ${file.set.kind} you made was not saved. ${why}`;
+    desk.notes.ask(key, () => ({ says, choices: [{ text: 'Not Now' }, { text: 'Try Again', run }] }));
     return true;
   }
 

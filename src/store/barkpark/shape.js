@@ -1,3 +1,5 @@
+import { takenBack } from './usable.js';
+
 /**
  * What our things are called in Barkpark, and back.
  *
@@ -27,7 +29,8 @@ export const fieldsThere = (fields) => rename(fields, AWAY);
 /** @param {Record<string, any>} there a document as Barkpark gives it @returns {Doc} */
 export function docHere(there) {
   const fields = Object.fromEntries(Object.entries(there).filter(([field]) => !field.startsWith('_')));
-  return { ...rename(fields, HOME), type: typeHere(there._type), id: there._id, rev: there._rev };
+  const doc = { ...rename(fields, HOME), type: typeHere(there._type), id: there._id, rev: there._rev };
+  return takenBack(doc) ?? doc;
 }
 
 /**

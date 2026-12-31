@@ -33,8 +33,10 @@ export function servicesOf(desk) {
     person: (id) => desk.person(id),
     others: (ids) => desk.others(ids),
     here: desk.here,
-    isYours: (id) => id === desk.viewer || (id === ANYBODY && desk.viewer === desk.me),
-    nameOf: (id) => (id === desk.me ? desk.person(ANYBODY).short : desk.person(id).short),
+    isYours: (id) => id === desk.viewer || ([ANYBODY, desk.store.me.id].includes(id) && desk.viewer === desk.me),
+    /** Whose name stands on what you make. If the content doesn’t know you, it is your account: “you” would be somebody else on another desk. */
+    author: desk.me === ANYBODY ? desk.store.me.id : desk.me,
+    nameOf: (id) => ([desk.me, desk.store.me.id].includes(id) ? desk.person(ANYBODY).short : desk.person(id).short),
     whoDid: (change) => desk.whoDid(change),
     lastDone: () => desk.lastDone(),
     theme: () => desk.theme,

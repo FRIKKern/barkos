@@ -54,8 +54,20 @@ export const NEEDS = {
 /** Some have no name, and Barkpark says that in more than one way. @param {Doc} doc */
 const isNameless = ({ type, title }) => NEEDS[type] && !NEEDS[type].title && !title;
 
+/**
+ * A task somebody wrote and took back. Barkpark empties every field but the title, which it never lets go of once it has one, so
+ * here the title goes with the rest. Then everybody sees that it is gone, and it can be had back: each field says that there is nothing in it,
+ * for that is what whoever took it back left there. One that another tool made with only a title looks the same, and has never been shown: it is nobody’s.
+ * @param {Doc} doc @returns {Doc | null} null when it is still there
+ */
+export function takenBack({ type, id, rev, who, state, order }) {
+  return type === 'task' && [who, state, order].every((value) => value === null || value === undefined) ? { type, id, rev, title: null, who: null, state: null, order: null } : null;
+}
+
 /** @param {Doc} doc @returns {Doc | null} the thing as it can be shown, or null when it can't */
 export function usable(doc) {
+  const empty = takenBack(doc);
+  if (empty) return empty;
   const fields = Object.entries(NEEDS[doc.type] ?? {}).map(([field, mend]) => [field, mend(doc[field], doc)]);
   if (fields.some(([, value]) => value === NONE)) return null;
   const mended = { ...doc, ...Object.fromEntries(fields) };
