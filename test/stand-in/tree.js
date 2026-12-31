@@ -54,7 +54,7 @@ function makeStyle(changed) {
   };
   const text = () => Object.entries(set).filter(([, value]) => value !== '').map(([name, value]) => `${kebab(name)}:${value}`).join(';');
   return new Proxy(set, {
-    get: (_, name) => (name === 'cssText' ? text() : name === 'setProperty' ? (key, value) => (set[key] = value) : (set[name] ?? (typeof name === 'string' ? '' : undefined))),
+    get: (_, name) => (name === 'cssText' ? text() : name === 'setProperty' ? (key, value) => (set[key] = value) : name === 'getPropertyValue' ? (key) => set[key] ?? '' : (set[name] ?? (typeof name === 'string' ? '' : undefined))),
     set(_, name, value) {
       if (/NaN|undefined|Infinity/.test(String(value))) throw new Error(`Not a number in ${String(name)}: ${value}`);
       if (name === 'cssText') {

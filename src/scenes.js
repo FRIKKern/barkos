@@ -20,6 +20,7 @@ const WHOLE = 568; // so high a page of that width shows all it says, down to it
 const LONG = 668; // and so high a narrower one, where the words need more lines
 const DECIDES = 268; // so high a page on a phone shows what is to be decided, from its heading to its two buttons
 const ASKS = 171; // and so low a one still shows the last of what is said, and the two buttons under it
+const LEAD = 460; // so wide the words are when the first sentence of the page stands on one line
 const LEAST = 420; // so narrow a window can be made by hand: see windows.js
 
 /** The white button is what the page is opened for, so it is always seen. */
@@ -62,11 +63,14 @@ function workspace({ w, h }) {
 function tableOverPage({ w, h, phone = false }) {
   const free = h - TOP - DOCK;
   const low = isLow(h);
-  const density = low ? 28 : h < 1040 ? 32 : 36;
   const out = low ? 64 : 92;
-  const down = phone && w > h ? 0 : low ? 68 : 150 + measures(density).pt;
   const wide = Math.min(1112, w - 48 - out * 2);
   if (wide < LEAST) return pile(['launch', 'markets'], w, h);
+  const lines = Math.min(816, wide) - (out + 24 - 48) - 96 < LEAD ? 2 : 1; // the words of a page behind begin where the table ends: see .back
+  const left = lines > 1 ? h - 39 : h; // the second line and the room it needs, so every market is still seen under it
+  const density = isLow(left) ? 28 : left < 1040 ? 32 : 36;
+  const { pt, lm, hm } = measures(density);
+  const down = phone && w > h ? 0 : low ? 68 : 48 + pt + 40 + lm + 26 * lines + Math.min(24, hm - 4); // over the heading that comes next
   const high = Math.min(tall(density), free - 32 - down);
   const x = Math.round((w - wide) / 2);
   const y = TOP + Math.max(16, Math.round((free - high - down) / 2));
@@ -121,7 +125,7 @@ function pageAboveTable(w, h) {
 
 /**
  * On a phone the windows lie one over the other, each as wide as the screen. Of those behind only the title bar is seen, and all
- * of it. A table ends under a whole market, and a message on two lines covers none of them.
+ * of it. A table ends under a whole market, also one that is brought to the front, and a message on two lines covers none of them.
  * @param {string[]} files the one at the back first @param {number} w @param {number} h @returns {Laid[]}
  */
 function pile(files, w, h) {
@@ -129,11 +133,12 @@ function pile(files, w, h) {
   const down = bar * (files.length - 1);
   const under = h - NOTE - 22; // the button on its own line adds 18 px of words and a 4 px gap
   const room = under - (TOP + 14) - down;
-  const rows = Math.floor((room - HEAD) / row);
-  const high = files.at(-1) === 'markets' ? (rows > 0 ? Math.min(tall(28), HEAD + rows * row) : room) : Math.min(727, room);
+  const whole = (most) => (most < HEAD + row ? most : Math.min(tall(28), HEAD + Math.floor((most - HEAD) / row) * row));
+  const high = files.at(-1) === 'markets' ? whole(room) : Math.min(727, room);
   const wide = Math.min(816, w - 2 * aside(w));
   const x = Math.round((w - wide) / 2);
   const y = Math.min(under - high - down, TOP + Math.round((h - TOP - DOCK - high - down) / 2));
   // those behind end higher up, so that no edge of theirs is seen under the one in front
-  return files.map((file, i) => ({ file, density: 28, place: { x, y: y + bar * i, w: wide, h: file === files.at(-1) ? high : high + down - bar * i - 40 } }));
+  const behind = (file, i) => (file === 'markets' ? whole : Number)(high + down - bar * i - 40);
+  return files.map((file, i) => ({ file, density: 28, place: { x, y: y + bar * i, w: wide, h: file === files.at(-1) ? high : behind(file, i) } }));
 }

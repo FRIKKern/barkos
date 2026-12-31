@@ -92,8 +92,8 @@ const LINE = 24; // px, of the words on a page: see .col p
 
 /**
  * Where there isn't room for all of it, a window is scrolled to what the scene is about: down to `last`, from the earliest place
- * in `from` that leaves room for it. Without room for even the latest of them, as many whole lines of that one are seen as there
- * is room for. So no line is cut at the top. If it can't be scrolled that far, it gets more room at the end.
+ * in `from` that leaves room for it. Without room for even the latest of them, as much is seen as there is room for without
+ * cutting a line at the top. If it can't be scrolled that far, it gets more room at the end.
  * @param {HTMLElement | undefined} element @param {{ from?: string[], last: string }} shows
  */
 export function bring(element, { from = [], last }) {
@@ -104,11 +104,26 @@ export function bring(element, { from = [], last }) {
   if (to.bottom <= edge.bottom) return;
   const least = to.bottom - edge.bottom + 5;
   const tops = from.map((one) => element.querySelector(one)).filter(Boolean).map((one) => one.getBoundingClientRect().top - edge.top - 6);
-  const lines = tops.length ? tops.at(-1) + 6 + LINE * Math.ceil((least - tops.at(-1) - 6) / LINE) : least;
-  const down = tops.find((top) => top >= least) ?? lines;
+  const down = tops.find((top) => top >= least) ?? (from.length ? uncut(end, edge.top + 6, least) : least);
   const lacks = down - (box.scrollHeight - box.clientHeight - box.scrollTop);
   if (lacks > 0) box.style.setProperty('--more', `${Math.ceil(lacks)}px`);
   box.scrollTop += down;
+}
+
+/**
+ * The first place from `least` on where no line is cut: between two lines of a paragraph, or over what comes after it. Whoever
+ * writes can have taken paragraphs away and put others in, so it asks what stands there now.
+ * @param {HTMLElement} end @param {number} edge where the top of what is seen is now @param {number} least
+ */
+function uncut(end, edge, least) {
+  const blocks = [...end.parentElement.children].filter((one) => !one.matches('.others'));
+  const upTo = blocks.slice(0, blocks.indexOf(end) + 1);
+  const tops = upTo.map((one) => one.getBoundingClientRect().top - edge);
+  const at = tops.slice(0, -1).findLastIndex((top) => top < least);
+  const next = tops[at + 1];
+  if (!upTo[at]?.matches('p:not(.lead)')) return next;
+  const words = tops[at] + 6;
+  return Math.min(next, words + LINE * Math.ceil((least - words) / LINE));
 }
 
 /** From the second picture on, what goes on by itself may go on, and what comes next is made ready. */

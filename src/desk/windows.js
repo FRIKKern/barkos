@@ -330,6 +330,7 @@ export class Windows {
     motion.begin('fill');
     window.frame.becomes(place, () => motion.end('fill'));
     this.desk.notes.giveWay();
+    window.frame.dropExtraRoom();
   }
 
   /** A window behind comes to the front, unless it is only its lights or its scroll bar you want, or it is moved with ⌘ where it lies. */
@@ -351,6 +352,7 @@ export class Windows {
     const moved = () => {
       window.before = null;
       window.turned = undefined;
+      if (edge) window.frame.dropExtraRoom();
     };
     const laid = () => this.desk.notes.giveWay();
     if (edge) resizeWindow(event, window.frame, window.app.least ?? { w: Math.min(420, this.desk.size.w - 32), h: LOWEST }, moved, laid);
@@ -373,6 +375,7 @@ export class Windows {
     const turn = phone && this.across !== (w > h);
     this.across = w > h;
     for (const window of this.list) {
+      const was = window.frame.place;
       // A temporary fit never borrows the place the green light remembers.
       if (turn && !window.before) {
         const place = window.frame.place;
@@ -383,6 +386,8 @@ export class Windows {
       }
       window.frame.place = window.before || window.turned ? this.whole() : this.inReach(window.frame.place);
       window.frame.put();
+      const { place } = window.frame;
+      if (place.w !== was.w || (!phone && place.h !== was.h)) window.frame.dropExtraRoom(); // the keys of a phone only take some of its height
     }
   }
 }

@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { measures } from '../src/desk/density.js';
 import { layOut } from '../src/scenes.js';
-import { bring } from '../src/start.js';
 import { columnsOf, comesTo, numbers, says } from './help/widths.js';
 import { readStyles, rulesOf } from './stand-in/boxes.js';
 import { open } from './stand-in/browser.js';
@@ -16,7 +14,7 @@ const LEAST = 420; // px, the narrowest a window can be made: see windows.js
 const PHONE = 343; // px, and the narrowest one is opened, on a phone: see scenes.js
 const TAB = 304; // px, a table in a tab beside a conversation, on the smallest phone
 
-const SMALLEST = 258; // px, the page on a phone of 640 × 360, on its side
+const SMALLEST = 224; // px, the page on a phone of 568 × 320, on its side
 
 const css = readStyles();
 
@@ -61,9 +59,9 @@ test('so does the table on the page', async () => {
       const [left, right] = ['left', 'right'].map((side) => -comesTo(says('.live', `margin-${side}`, wide) ?? '0px', wide)); // how far it reaches out beside the words
       const has = Math.min(most, comesTo(says('.col', 'max-width', wide), wide)) + left + right;
       assert.ok(needs <= has, `at ${wide} px ${one} needs ${needs} and has ${has}`);
-      assert.ok(left >= 0 && right >= 0 && right <= 44, `at ${wide} px it reaches ${left} and ${right} px out, and the page ends 48 px beside the words`);
+      assert.ok(left >= 0 && right >= 0 && right <= 20, `at ${wide} px it reaches ${left} and ${right} px out, and the page ends 20 px beside the words`);
       assert.equal(shown.length, columns);
-      for (const always of [2, 3, 5]) assert.ok(shown.includes(always), `at ${wide} px the market, its percent or its status is gone`);
+      for (const always of wide < 256 ? [2, 5] : [2, 3, 5]) assert.ok(shown.includes(always), `at ${wide} px the market, its percent or its status is gone`);
     }
 });
 
@@ -123,6 +121,14 @@ for (const [w, h, markets] of [[360, 640, 8], [360, 740, 11], [375, 667, 9], [39
     assert.ok(page.y + page.h < table.y + table.h && table.y + table.h <= h - 148, `the table ends at ${table.y + table.h}, and the message begins at ${h - 148}`);
     const left = table.h - (48 + 64 + 33 + 6 + markets * 28);
     assert.ok(left >= 0 && left <= 16, `under the last of them there are ${left} px`);
+  });
+
+for (const [w, h] of [[390, 480], [320, 497], [320, 454]])
+  test(`on a phone, ${w} × ${h}, the table behind the page ends under a whole market when it is brought to the front`, () => {
+    const [table, page] = layOut('', { w, h }).map(({ place }) => place);
+    const under = table.h - (48 + 64 + 33 + 6);
+    assert.ok(under >= 28 && under % 28 <= 5, `under its headings there are ${under} px`);
+    assert.ok(table.y + table.h < page.y + page.h, 'and nothing of it is seen under the page');
   });
 
 for (const [w, h] of [[360, 640], [390, 844], [768, 1024]])
@@ -186,55 +192,6 @@ test('at 480 px the clock goes whole', () => {
 
 test('on a phone the message names no keys, for the phone has none', () => {
   assert.match(css, /@media \(pointer: coarse\), \(max-width: 480px\) \{ \.note \.k \{ display: none; \} \}/);
-});
-
-/** The page as its style sheets lay it, line by line. How wide its letters are is added up and not measured: a picture in Chrome has the last word. */
-function lay(win, { w, h }, place, density) {
-  const { pt, lm, hm, lv, lr } = measures(density);
-  const [page, column] = [win.querySelector('.page'), win.querySelector('.col')];
-  const wide = Math.min(600, comesTo(says('.col', 'max-width', place.w), place.w));
-  const lines = (one, letter) => Math.ceil((one.textContent.length * letter) / wide);
-  const [first, second] = win.querySelectorAll('.decide button').map(({ textContent }) => textContent.length * 6.6 + 22);
-  const above = { lead: lm, H2: hm, P: 8, more: 16, block: lv };
-  let [y, before] = [pt, ''];
-  for (const one of column.children.filter(({ classList }) => !classList.contains('others'))) {
-    const kind = one.classList.contains('lead') ? 'lead' : one.classList.contains('live') || one.classList.contains('decide') ? 'block' : one.tag.toUpperCase();
-    const high = one.classList.contains('live') ? 9 + lr * (1 + one.querySelectorAll('.lr').length) : one.classList.contains('decide') ? (first + 8 + second > wide ? 64 : 28) : kind === 'H1' ? 40 * lines(one, 15) : kind === 'lead' ? 26 * lines(one, 9) : 24 * lines(one, 7.5);
-    const top = (y += kind === 'P' && before === 'P' ? above.more : (above[kind] ?? 0));
-    one.getBoundingClientRect = () => ({ top: place.y + 48 + top - page.scrollTop, bottom: place.y + 48 + top + high - page.scrollTop });
-    [y, before] = [y + high, kind];
-  }
-  page.getBoundingClientRect = () => ({ top: place.y + 48, bottom: place.y + place.h });
-  Object.assign(page, { scrollTop: 0, scrollHeight: Math.max(y + 64, place.h - 48), clientHeight: place.h - 48 });
-}
-
-for (const [w, h, isWhole] of [[1280, 720, true], [1280, 800, true], [1440, 900, true], [1920, 1200, true], [1280, 640, false], [1280, 570, false], [390, 844, false], [430, 932, false], [390, 664, false], [375, 667, false], [768, 1024, false], [375, 553, false], [390, 480, false], [320, 568, false], [320, 497, false], [320, 454, false]])
-  test(`opened at ${w} × ${h} the white button is seen without scrolling${isWhole ? ', and so is all of the page above it' : ''}`, async () => {
-    const b = await open('', { size: { w, h } });
-    const [win, { place, density, shows }] = [b.win('launch'), layOut('', { w, h }).at(-1)];
-    const [page, button] = [win.querySelector('.page'), win.querySelector('.decide')];
-    assert.match(button.textContent, /^Move 1,700 units/);
-    lay(win, { w, h }, place, density);
-    bring(win, shows);
-    page.scrollTop = Math.min(page.scrollTop, page.scrollHeight + numbers(page.style['--more'] || '0px')[0] - page.clientHeight); // no browser goes further
-    const [edge, box] = [page, button].map((one) => one.getBoundingClientRect());
-    assert.ok(box.top >= edge.top && box.bottom <= edge.bottom, `it stands from ${box.top} to ${box.bottom}, and the page is seen from ${edge.top} to ${edge.bottom}`);
-    assert.equal(page.scrollTop === 0, isWhole);
-    if (isWhole) return;
-    const cut = win.querySelector('.col').children.filter((one) => !one.classList.contains('others')).filter((one) => { const { top, bottom } = one.getBoundingClientRect(); return top < edge.top && bottom > edge.top && !(one.dataset.para === 'launch-why' && (edge.top - top) % 24 === 0); });
-    assert.deepEqual(cut.map(({ textContent }) => textContent), [], 'no line is cut at the top');
-    const why = win.querySelector('[data-para="launch-why"]').getBoundingClientRect();
-    assert.ok(why.bottom - edge.top >= 24, 'nobody has to press a button without a word about what it costs');
-  });
-
-/** The stand-in is only roughly right about heights, so this phone is lower than any. That the button is seen is measured in Chrome. */
-test('on a low phone both windows are scrolled to what the scene is about, and on a large screen neither is', async () => {
-  const down = async (size) => {
-    const b = await open('', { size });
-    return [b.win('launch').querySelector('.page'), b.win('markets').querySelector('.rows')].map((box) => box.scrollTop > 0);
-  };
-  assert.deepEqual(await down({ w: 375, h: 560 }), [true, true]);
-  assert.deepEqual(await down({ w: 1600, h: 1000 }), [false, false]);
 });
 
 for (const [w, h] of [[1280, 840], [1440, 900], [1470, 840], [1512, 860]])

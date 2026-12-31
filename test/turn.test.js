@@ -42,6 +42,20 @@ for (const [from, to] of [[upright, across], [across, upright]]) {
   });
 }
 
+test('the room a page got at its end stays when the keys of the phone come up, and goes with a turn', async () => {
+  const b = await open('', { size: { w: 390, h: 480 }, touch: true });
+  b.tap(b.win('launch').querySelector('[data-window-act="fill"]')); // so the keys make it lower
+  b.settle();
+  const { style } = b.win('launch').querySelector('.page');
+  style.setProperty('--more', '40px');
+  const { h } = b.desk.windows.get('launch').frame.place;
+  resize(b, { w: 390, h: 400 });
+  assert.ok(b.desk.windows.get('launch').frame.place.h < h);
+  assert.equal(style.getPropertyValue('--more'), '40px', 'or what you write would jump');
+  resize(b, { w: 480, h: 390 });
+  assert.equal(style.getPropertyValue('--more'), '');
+});
+
 test('turned while search is open, it asks in words there is room for, and what is written stays', async () => {
   const b = await open('#desk', { size: across, touch: true });
   b.ask('Ital');

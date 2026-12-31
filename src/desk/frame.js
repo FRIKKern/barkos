@@ -54,6 +54,11 @@ export class Frame {
     this.element.style.setProperty('--end', `${x + w}px`);
   }
 
+  /** It has another size, so the room a page got at its end for the size it was opened in is no longer needed: see `bring` in start.js. */
+  dropExtraRoom() {
+    for (const box of all(this.element, '[data-scrolls]')) box.style.setProperty('--more', '');
+  }
+
   show() {
     const { style } = this.element;
     const [x, y, wide, high] = OFF.map((name) => this[name].now);

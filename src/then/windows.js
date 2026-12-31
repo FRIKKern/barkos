@@ -39,7 +39,7 @@ export class WindowsThen {
     element.style.cssText = frame.element.style.cssText;
     Object.assign(element.style, { transform: '', opacity: '', willChange: '' });
     this.element.append(element);
-    return { id, like: work.stands?.(), element, slot: element.querySelector('.slot'), scrolled: all(frame.element, '[data-scrolls]').map((box) => box.scrollTop), reads: new Set(['file']) };
+    return { id, like: work.stands?.(), element, slot: element.querySelector('.slot'), scrolled: all(frame.element, '[data-scrolls]').map((box) => ({ top: box.scrollTop, more: box.style.getPropertyValue('--more') })), reads: new Set(['file']) };
   }
 
   /** Only what is another now is drawn again. @param {number} point @param {import('../desk/time.js').Time} time */
@@ -73,6 +73,10 @@ export class WindowsThen {
     say(element.querySelector('.title'), content.one('file', id)?.title ?? '');
     this.mount({ ...services, content, watch: noting(services.watch), ownWindow: (file, listen) => (listen(Boolean(this.desk.windows.get(file))), () => {}) }, { element: inside, file: id, like: window.like, bar });
     element.querySelector('.app').replaceWith(inside);
-    all(inside, '[data-scrolls]').forEach((box, i) => scrolled[i] && (box.scrollTop = scrolled[i]));
+    all(inside, '[data-scrolls]').forEach((box, i) => {
+      if (!scrolled[i]) return;
+      box.style.setProperty('--more', scrolled[i].more); // without it a page can't be scrolled as far as it was
+      box.scrollTop = scrolled[i].top;
+    });
   }
 }

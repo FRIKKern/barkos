@@ -174,7 +174,7 @@
 .lr .cv { height: var(--lr, 36px); }
 .lr .cv .n { font-weight: 600; }
 .lr:first-child .m { top: -4px; }
-/* on a narrow page first the units go, then the line. The percent and the word stay */
+/* on a narrow page first the units go, then the line. The word stays, and so does the percent on all but the smallest */
 @container (max-width: 663px) {
   .cap, .lr { grid-template-columns: 16px 1fr 204px 68px; }
   .cap > :nth-child(4), .lr > :nth-child(4) { display: none; }
@@ -201,6 +201,12 @@
    the words: to the left as far as its own edge, so the names stand under them, and to the right as far as the 244 px it needs */
 @container (max-width: 283px) {
   .live { margin-left: -8px; margin-right: min(0px, 100cqw - 276px); }
+}
+/* and on the smallest there is no room for the percent: the word says how it stands, so the word is what stays */
+@container (max-width: 255px) {
+  .live { margin-right: min(0px, 100cqw - 224px); }
+  .cap, .lr { grid-template-columns: 1fr 68px; }
+  .cap > :nth-child(3), .lr > :nth-child(3) { display: none; }
 }
 
 .mk { background: color-mix(in srgb, var(--c) 26%, transparent); position: relative; }

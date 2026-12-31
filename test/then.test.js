@@ -136,6 +136,20 @@ test('the first stop is what stands there now, and nothing has another place', a
   assert.notDeepEqual(living(), now, 'opened anew it would be another order');
 });
 
+test('a page that was scrolled further than its words go stands on the same line there', async () => {
+  const b = await sit();
+  await save(b, 12000);
+  const page = b.win('launch').querySelector('.page');
+  page.style.setProperty('--more', '40px');
+  page.scrollTop = 120;
+  b.fire(b.one('.win.files [data-opens="launch"]'), 'pointerdown');
+  b.draw(24);
+  const then = b.was('launch').querySelector('.page');
+  assert.deepEqual([then.style.getPropertyValue('--more'), then.scrollTop], ['40px', 120]);
+  b.letGo();
+  b.settle();
+});
+
 test('a key that would press a button there presses nothing, and neither does a hand that has let go', async () => {
   const b = await sit();
   await save(b, 7000);
