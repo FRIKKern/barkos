@@ -69,7 +69,7 @@ test('however low the window is, the market an answer led to is seen whole over 
   const head = px('.thead', 'height')[0] + px('.hr', 'height')[0];
   const [above] = px('.rows', 'padding');
   const bar = px('.tb', 'height')[0];
-  const b = await sit({ address: '#beside', isOpen: false });
+  const b = await sit({ address: '', isOpen: false });
   const edge = b.win('markets').querySelector('[data-edge="s"]');
   b.fire(edge, 'pointerdown', { clientX: 900, clientY: 800 });
   b.fire(edge, 'pointermove', { clientX: 900, clientY: 0 });

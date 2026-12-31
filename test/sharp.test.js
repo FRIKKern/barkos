@@ -122,7 +122,7 @@ test('changed before the desk is ready, each theme has its photograph', async ()
 });
 
 test('the camera waits until the large one hangs there', async () => {
-  const b = await visit('?theme=light&camera=1#beside');
+  const b = await visit('?theme=light&camera=1');
   assert.ok(!isReady(b));
   large('light').come();
   await lookAt(b);

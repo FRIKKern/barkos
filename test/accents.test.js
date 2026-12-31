@@ -35,12 +35,12 @@ for (const [first, word] of [['に', '日本'], ['´', 'é']])
     test(`one Undo restores both sides of a sentence boundary after ${word}, with ${wait} ms between keys`, async () => {
       const { nora, mateo, run } = await two();
       const before = page(nora);
-      nora.pen.choose(['Kelvin Two ships', 52], ['Where we stand', 9]).begins(first);
+      nora.pen.choose(['Kelvin Two ships', 51], ['Where we stand', 9]).begins(first);
       await run(wait);
       nora.pen.begins(word).ends();
       await run(1500);
       const after = page(nora);
-      assert.equal(after[1], before[1].slice(0, 52) + word + 'stand');
+      assert.equal(after[1], before[1].slice(0, 51) + word + 'stand');
       assert.equal(after.length, before.length - 1);
       assert.deepEqual(page(mateo), after);
       nora.pen.undo();

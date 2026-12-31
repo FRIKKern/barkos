@@ -9,7 +9,7 @@ const page = readFileSync(join(import.meta.dirname, '../index.html'), 'utf8');
 
 /** Stop at the door to the store, so the browser can be given or denied one thing at a time. */
 function visit(site = false) {
-  const { browser: { window, document, element } } = begin({ address: '#beside' }, () => new Promise(() => {}));
+  const { browser: { window, document, element } } = begin({ address: '' }, () => new Promise(() => {}));
   const warning = document.createElement('p');
   warning.hidden = true;
   const messages = [];

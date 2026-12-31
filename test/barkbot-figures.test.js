@@ -226,7 +226,7 @@ test('somebody has made the sentence their own, and it still has the number when
 });
 
 test('pressed twice, a number at the bottom is written in, though what stands under the table came in between', async () => {
-  const b = await sit({ address: '#beside', isOpen: false });
+  const b = await sit({ address: '', isOpen: false });
   const box = '.win[data-file="markets"]';
   const field = () => b.all(`${box} .cell input`).map((one) => one.closest('.tr').dataset.market);
   b.tap(`${box} .tr[data-market="GB"] [data-stock]`);
@@ -244,7 +244,7 @@ test('pressed twice, a number at the bottom is written in, though what stands un
 });
 
 test('pressed twice under the table when a menu was open, no other market than the one that stands there is written in', async () => {
-  const b = await sit({ address: '#beside', isOpen: false });
+  const b = await sit({ address: '', isOpen: false });
   const box = '.win[data-file="markets"]';
   b.tap(`${box} .tr[data-market="GB"] [data-stock]`);
   b.press('ArrowDown');
@@ -259,7 +259,7 @@ test('pressed twice under the table when a menu was open, no other market than t
 });
 
 test('what a narrow table has no columns for, stands under it about the market you go to, and not before you go', async () => {
-  const b = await sit({ address: '#beside', isOpen: false });
+  const b = await sit({ address: '', isOpen: false });
   const { sheet } = b.desk.windows.get('markets').work;
   const rest = () => said(b.one('.win[data-file="markets"] .rest'));
   assert.equal(rest(), '', 'the markets have all the height');

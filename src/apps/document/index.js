@@ -45,7 +45,7 @@ export const document = {
   makes: { name: 'Page', run: make },
   shares: true,
   writes: ['passage', 'page'],
-  size: () => [816, 777],
+  size: () => [816, 727],
   lines,
   met: (desk, met) => (met.type === 'decision' ? deciding(desk).met(met) : undefined),
   resume(host) {

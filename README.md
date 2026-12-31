@@ -25,7 +25,7 @@ cd barkos
 npm start
 ```
 
-Open **http://127.0.0.1:8970/#beside** to get the two windows above.
+Open **http://127.0.0.1:8970** to get the two windows above.
 
 1. **Change Italy’s stock from 2,400 to 2,900.** Double-click the number, type 2900 and press Enter. The page goes from “Eleven of fourteen markets have the stock they need” to “Twelve of fourteen”.
 2. **Undo it** with ⌘Z on a Mac, or Ctrl+Z on Linux. The wide film was made on Linux, so it shows Ctrl+Z.

@@ -251,7 +251,7 @@ for (const [w, h] of [[1280, 800], [1440, 900], [1600, 1000], [1920, 1200]])
 
 for (const [w, h] of [[1280, 720], [1440, 900], [1600, 1000], [1920, 1200]])
   test(`at ${w} × ${h} the page and the table stand beside each other, whole, and a number changed in one is told in the other`, async () => {
-    const b = await open('#beside', { size: { w, h } });
+    const b = await open('', { size: { w, h } });
     const [page, table] = [box(b.win('launch')), box(b.win('markets'))];
     assert.ok(page.left >= 32 && table.left - page.right === 16 && table.right <= w - 32);
     assert.ok(page.top === table.top && page.bottom === table.bottom && page.top >= 32 && page.bottom <= h - 76);
@@ -263,6 +263,21 @@ for (const [w, h] of [[1280, 720], [1440, 900], [1600, 1000], [1920, 1200]])
     b.key('Enter');
     b.settle();
     assert.match(b.text('.win.document'), /Twelve of fourteen markets have the stock they need/);
+  });
+
+for (const size of [{ w: 1440, h: 900 }, { w: 390, h: 844 }])
+  test(`with no name in the address, at ${size.w} × ${size.h}, the page is in front, and one press on it changes the table`, async () => {
+    const b = await open('', { size });
+    assert.deepEqual([b.desk.windows.front().id, b.all('.win').length], ['launch', 2]);
+    const stock = () => b.text('.tr[data-market="GB"] [data-stock-now]');
+    assert.equal(stock(), '6,200');
+    b.tap(b.button(/^Move 1,700/, '.decide button'));
+    b.settle();
+    assert.equal(stock(), '7,900');
+    assert.match(b.text('.win.document'), /Twelve of fourteen markets have the stock they need/);
+    b.tap(b.button(/^Undo/, '.decide button'));
+    b.settle();
+    assert.equal(stock(), '6,200');
   });
 
 test('a smaller screen leaves no window out of reach', async () => {

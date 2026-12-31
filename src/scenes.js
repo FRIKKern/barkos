@@ -3,10 +3,11 @@ import { tasks } from './apps/tasks/index.js';
 import { isLow, measures } from './desk/density.js';
 
 /**
- * How the desk is laid when it is opened, by the name in the address: `#desk`, `#write`, `#beside`, `#command`.
+ * How the desk is laid when it is opened. With no name in the address the page is in front, with the table beside it. The
+ * names are `#desk`, `#write` and `#command`.
  *
- * @typedef {{ file: string, place: import('./desk/frame.js').Place, density: import('./desk/density.js').Density, behind?: number, shows?: { first?: string, last: string } }} Laid
- *   `shows`: what must be seen when there isn't room for all of it: down to `last`, with `first` at the top
+ * @typedef {{ file: string, place: import('./desk/frame.js').Place, density: import('./desk/density.js').Density, behind?: number, shows?: { from?: string[], last: string } }} Laid
+ *   `shows`: what must be seen when there isn't room for all of it: down to `last`, from the earliest place in `from` there is room for
  */
 
 const TOP = 32;
@@ -15,9 +16,13 @@ const STILL = 160; // px: its title bar, some of its picture and its button
 const NOTE = 126; // from the bottom of the screen to the top of what is said there: see .note
 const PAGE = 664; // so wide the table on the page has all its columns
 const HEAD = 156; // of a table: all that stands above its markets, and 5 px under the last one, so no words of the next are seen
-const WHOLE = 650; // so high a page of that width shows all it says, down to its two buttons
-const STORY = 524; // so high a page on a phone shows the whole table on it, and nothing of the next heading
+const WHOLE = 568; // so high a page of that width shows all it says, down to its two buttons
+const LONG = 668; // and so high a narrower one, where the words need more lines
+const DECIDES = 268; // so high a page on a phone shows what is to be decided, from its heading to its two buttons
 const LEAST = 420; // so narrow a window can be made by hand: see windows.js
+
+/** The white button is what the page is opened for, so it is always seen. */
+const BUTTON = { from: ['[data-para="lead"]', '[data-para="headline"]', '.live', '[data-para="launch-heading"]'], last: '.decide' };
 
 /** What is free on each side of a window that is as wide as the screen. On the narrowest phones the table needs the rest. @param {number} w */
 const aside = (w) => (w < 375 ? 8 : 16);
@@ -25,7 +30,7 @@ const aside = (w) => (w < 375 ? 8 : 16);
 /** @param {{ w: number, h: number, phone?: boolean }} size @returns {Laid[]} the window at the back first */
 export function layOut(scene, size) {
   if (scene === 'write') return workspace(size);
-  return scene === 'beside' ? pageBesideTable(size) : tableOverPage(size);
+  return scene === 'desk' || scene === 'command' ? tableOverPage(size) : pageBesideTable(size);
 }
 
 /** The page, with the tasks and the still beside it, all ending on one line. */
@@ -37,7 +42,7 @@ function workspace({ w, h }) {
   const side = w < 1400 ? 380 : 400;
   if (w - side - gap - 80 < LEAST) return pile(['still', 'tasks', 'launch'], w, h);
   const wide = Math.min(816, w - side - gap - 80);
-  const high = low ? free - 28 : 777; // the page ends 64 px under its last button
+  const high = low ? free - 28 : 727; // the page ends 64 px under its last button
   const list = Math.min(tasks.size(low)[1], high - gap - STILL); // on a very low screen the tasks are scrolled
   const x = Math.round((w - wide - gap - side) / 2);
   const y = TOP + Math.round((free - high) / 2);
@@ -85,29 +90,30 @@ function pageBesideTable({ w, h }) {
   const table = room - page;
   // what just happened is said right under the windows, if the page still has room for all it says and the table for every market
   const clear = h - NOTE - 8 - (TOP + 14);
-  const high = low ? (page >= PAGE && clear >= WHOLE ? clear : free - 28) : 777;
+  const high = low ? (page >= PAGE && clear >= WHOLE ? clear : free - 28) : 727;
   const x = Math.round((w - room - gap) / 2);
   const y = low ? TOP + 14 : TOP + Math.round((free - high) / 2);
   return [
-    { file: 'launch', density, place: { x, y, w: page, h: high } },
     { file: 'markets', density, place: { x: x + page + gap, y, w: table, h: high } },
+    { file: 'launch', density, shows: BUTTON, place: { x, y, w: page, h: high } },
   ];
 }
 
 /**
  * The same two on a screen that is higher than it is wide, and what is said under them has room of its own. The table shows whole
- * markets down to Italy, the seventh, and on a low phone only the last of those: the page needs room for the sentence that changes.
+ * markets down to Italy, the seventh, and on a low phone fewer: the page needs room for the button. The United Kingdom, which the
+ * button changes, is always one of them.
  * @param {number} w @param {number} h */
 function pageAboveTable(w, h) {
   const [side, gap, top, row] = [aside(w), 16, TOP + 14, 28];
   const both = h - NOTE - 8 - gap - top;
-  const rows = Math.max(1, Math.min(7, Math.floor((both * 0.6 - HEAD) / row)));
-  const page = Math.min(STORY, both - HEAD - rows * row);
+  const rows = Math.max(1, Math.min(7, Math.floor((both - DECIDES - HEAD) / row)));
   const wide = Math.min(696, w - 2 * side);
+  const page = Math.min(wide < PAGE ? LONG : WHOLE, both - HEAD - rows * row);
   const place = { x: Math.round((w - wide) / 2), y: top, w: wide };
   return [
-    { file: 'launch', density: 28, shows: { first: '[data-para="headline"]', last: '[data-para="launch-stand"]' }, place: { ...place, h: page } },
-    { file: 'markets', density: 28, shows: { last: '[data-market="IT"]' }, place: { ...place, y: place.y + page + gap, h: both - page } },
+    { file: 'markets', density: 28, shows: { last: '[data-market="GB"]' }, place: { ...place, y: place.y + page + gap, h: both - page } },
+    { file: 'launch', density: 28, shows: BUTTON, place: { ...place, h: page } },
   ];
 }
 
@@ -122,7 +128,7 @@ function pile(files, w, h) {
   const under = h - NOTE - 22; // the button on its own line adds 18 px of words and a 4 px gap
   const room = under - (TOP + 14) - down;
   const rows = Math.floor((room - HEAD) / row);
-  const high = files.at(-1) === 'markets' ? (rows > 0 ? Math.min(tall(28), HEAD + rows * row) : room) : Math.min(777, room);
+  const high = files.at(-1) === 'markets' ? (rows > 0 ? Math.min(tall(28), HEAD + rows * row) : room) : Math.min(727, room);
   const wide = Math.min(816, w - 2 * aside(w));
   const x = Math.round((w - wide) / 2);
   const y = Math.min(under - high - down, TOP + Math.round((h - TOP - DOCK - high - down) / 2));

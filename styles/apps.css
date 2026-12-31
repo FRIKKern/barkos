@@ -169,7 +169,7 @@
 .cap, .lr { height: var(--lr, 36px); display: grid; grid-template-columns: 16px 1fr 204px 72px 68px; column-gap: 20px; align-items: center; padding: 0 14px; white-space: nowrap; }
 .cap { font-size: 12px; line-height: 16px; color: var(--fg2); }
 .cap .rel { position: relative; height: var(--lr, 36px); }
-.cap .hun { left: 114px; top: 10px; }
+.cap .hun { left: 114px; top: calc(var(--lr, 36px) / 2 - 8px); }
 .lr .co { font-weight: 500; }
 .lr .cv { height: var(--lr, 36px); }
 .lr .cv .n { font-weight: 600; }
@@ -191,13 +191,11 @@
   .live .tk, .live .hun { display: none; }
 }
 @container (max-width: 419px) {
+  /* on a phone the words get the room the margins had, so the button they lead to is seen without scrolling */
+  .col { max-width: calc(100cqw - 40px); margin-left: 20px; }
+  .back .col { max-width: calc(100cqw - 96px); }
   .cap, .lr { grid-template-columns: 1fr 44px 68px; column-gap: 8px; padding: 0 8px; }
   .cap > :nth-child(1), .lr > :nth-child(1) { display: none; }
-}
-/* in a tab on the smallest phone the page is narrower than the longest name, its percent and its word. So the table reaches out beside
-   the words: to the left as far as its own edge, so the names stand under them, and to the right as far as the 244 px it needs */
-@container (max-width: 339px) {
-  .live { margin-left: -8px; margin-right: min(0px, 100cqw - 332px); }
 }
 
 .mk { background: color-mix(in srgb, var(--c) 26%, transparent); position: relative; }
