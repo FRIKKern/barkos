@@ -88,9 +88,12 @@ async function settled({ document, element, backdrop }) {
   await Promise.allSettled([...faces, ...pictures, backdrop.readCopies()]);
 }
 
+const LINE = 24; // px, of the words on a page: see .col p
+
 /**
  * Where there isn't room for all of it, a window is scrolled to what the scene is about: down to `last`, from the earliest place
- * in `from` that leaves room for it, so no line is cut at the top. If it can't be scrolled that far, it gets more room at the end.
+ * in `from` that leaves room for it. Without room for even the latest of them, as many whole lines of that one are seen as there
+ * is room for. So no line is cut at the top. If it can't be scrolled that far, it gets more room at the end.
  * @param {HTMLElement | undefined} element @param {{ from?: string[], last: string }} shows
  */
 export function bring(element, { from = [], last }) {
@@ -101,7 +104,8 @@ export function bring(element, { from = [], last }) {
   if (to.bottom <= edge.bottom) return;
   const least = to.bottom - edge.bottom + 5;
   const tops = from.map((one) => element.querySelector(one)).filter(Boolean).map((one) => one.getBoundingClientRect().top - edge.top - 6);
-  const down = tops.find((top) => top >= least) ?? least;
+  const lines = tops.length ? tops.at(-1) + 6 + LINE * Math.ceil((least - tops.at(-1) - 6) / LINE) : least;
+  const down = tops.find((top) => top >= least) ?? lines;
   const lacks = down - (box.scrollHeight - box.clientHeight - box.scrollTop);
   if (lacks > 0) box.style.setProperty('--more', `${Math.ceil(lacks)}px`);
   box.scrollTop += down;

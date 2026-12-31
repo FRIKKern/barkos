@@ -19,10 +19,11 @@ const HEAD = 156; // of a table: all that stands above its markets, and 5 px und
 const WHOLE = 568; // so high a page of that width shows all it says, down to its two buttons
 const LONG = 668; // and so high a narrower one, where the words need more lines
 const DECIDES = 268; // so high a page on a phone shows what is to be decided, from its heading to its two buttons
+const ASKS = 171; // and so low a one still shows the last of what is said, and the two buttons under it
 const LEAST = 420; // so narrow a window can be made by hand: see windows.js
 
 /** The white button is what the page is opened for, so it is always seen. */
-const BUTTON = { from: ['[data-para="lead"]', '[data-para="headline"]', '.live', '[data-para="launch-heading"]'], last: '.decide' };
+const BUTTON = { from: ['[data-para="lead"]', '[data-para="headline"]', '.live', '[data-para="launch-heading"]', '[data-para="launch-what"]', '[data-para="launch-why"]'], last: '.decide' };
 
 /** What is free on each side of a window that is as wide as the screen. On the narrowest phones the table needs the rest. @param {number} w */
 const aside = (w) => (w < 375 ? 8 : 16);
@@ -102,12 +103,13 @@ function pageBesideTable({ w, h }) {
 /**
  * The same two on a screen that is higher than it is wide, and what is said under them has room of its own. The table shows whole
  * markets down to Italy, the seventh, and on a low phone fewer: the page needs room for the button. The United Kingdom, which the
- * button changes, is always one of them.
+ * button changes, is always one of them. On the lowest there isn't room for both, so the page lies over the table.
  * @param {number} w @param {number} h */
 function pageAboveTable(w, h) {
   const [side, gap, top, row] = [aside(w), 16, TOP + 14, 28];
   const both = h - NOTE - 8 - gap - top;
   const rows = Math.max(1, Math.min(7, Math.floor((both - DECIDES - HEAD) / row)));
+  if (both - HEAD - row < ASKS) return pile(['markets', 'launch'], w, h).map((one) => (one.file === 'launch' ? { ...one, shows: BUTTON } : one));
   const wide = Math.min(696, w - 2 * side);
   const page = Math.min(wide < PAGE ? LONG : WHOLE, both - HEAD - rows * row);
   const place = { x: Math.round((w - wide) / 2), y: top, w: wide };
