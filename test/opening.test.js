@@ -56,20 +56,21 @@ for (const [what, change] of [
   ['there is a heading of your own over the buttons', (win) => para(win, 'launch-why').after(draw(win.ownerDocument, html`<h2>On Monday</h2>`))],
 ])
   test(`where ${what}, no line is cut at the top either`, async () => {
-    for (let h = 440; h <= 580; h += 4) {
-      const size = { w: 375, h };
+    for (let seen = 70; seen <= 260; seen += 3) { // px of the page: lower than any phone shows, so what is your own is reached too
+      const size = { w: 375, h: 480 };
       const b = await open('', { size });
-      const [win, { place, density, shows }] = [b.win('launch'), layOut('', size).at(-1)];
+      const [win, { place: { y }, density, shows }] = [b.win('launch'), layOut('', size).at(-1)];
+      const place = { y, h: 48 + seen, w: 359 };
       const [page, button] = [win.querySelector('.page'), win.querySelector('.decide')];
       change(win);
       lay(win, size, place, density);
       bring(win, shows);
       const [edge, box] = [page, button].map((one) => one.getBoundingClientRect());
-      assert.ok(box.top >= edge.top && box.bottom <= edge.bottom, `at ${h} px the buttons stand from ${box.top} to ${box.bottom}`);
+      assert.ok(box.top >= edge.top && box.bottom <= edge.bottom, `with ${seen} px the buttons stand from ${box.top} to ${box.bottom}`);
       for (const one of win.querySelector('.col').children.filter(({ classList }) => !classList.contains('others'))) {
         const { top, bottom } = one.getBoundingClientRect();
         const isCut = top < edge.top && bottom > edge.top && !(one.matches('p:not(.lead)') && (edge.top - top) % 24 === 0);
-        assert.ok(!isCut, `at ${h} px “${one.textContent.slice(0, 30)}” is cut`);
+        assert.ok(!isCut, `with ${seen} px “${one.textContent.slice(0, 30)}” is cut`);
       }
     }
   });

@@ -254,7 +254,7 @@ test('nothing is told in advance about things at rest', async () => {
   assert.deepEqual(b.all('[style]').filter((one) => one.style.willChange).map((one) => one.className), []);
 });
 
-for (const [w, h] of [[768, 1024], [1280, 800], [1440, 900], [1600, 1000], [1920, 1200]])
+for (const [w, h] of [[768, 954], [768, 1024], [768, 1041], [820, 1180], [834, 1194], [1280, 800], [1440, 900], [1600, 1000], [1920, 1200]])
   test(`at ${w} × ${h} fourteen whole markets can be seen, and no word is cut`, async () => {
     const b = await open('#desk', { size: { w, h } });
     const variable = (file, name) => Number(new RegExp(`--${name}:(\\d+)px`).exec(b.win(file).style.cssText)[1]);
@@ -262,7 +262,7 @@ for (const [w, h] of [[768, 1024], [1280, 800], [1440, 900], [1600, 1000], [1920
     assert.equal(table.height, 48 + variable('markets', 'sum') + 33 + 6 + 14 * variable('markets', 'rh') + 16);
     assert.ok(table.bottom <= h - 76);
     const title = page.top + 48 + variable('launch', 'pt');
-    const lines = Math.min(600, page.width - 96) < 460 ? 2 : 1; // as Chrome drew it
+    const lines = Math.min(600, page.width - (variable('launch', 'bm') - 48) - 96) < 460 ? 2 : 1; // as Chrome drew it, and as .back is laid out
     const sentence = title + 40 + variable('launch', 'lm') + 26 * lines;
     assert.ok(page.left + variable('launch', 'bm') >= table.left + 16);
     assert.ok(table.top >= sentence + 16 || table.top <= title, 'the table cuts the first sentence of the page');

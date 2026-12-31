@@ -112,7 +112,7 @@ export const fits = (plant) => [
     ['the date is cut off in the middle of the day', '.clock { display: none; }', ''],
   ]),
   ...plant('windows', 'scenes.js', [
-    ['the table cuts a heading on the page behind it', '150 + measures', '176 + measures'],
+    ['the table cuts a heading on the page behind it', 'Math.min(24, hm - 4)', '26 + Math.min(24, hm - 4)'],
     ['BarkOS opens with the table over the page', "scene === 'desk' || scene === 'command' ?", 'true ?'],
     ['on a laptop BarkOS opens with the table in front', "    { file: 'launch', density, shows: BUTTON, place: { x, y, w: page, h: high } },\n  ];", "    { file: 'launch', density, shows: BUTTON, place: { x, y, w: page, h: high } },\n  ].reverse();"],
     ['on a phone BarkOS opens with the table in front', "place: { ...place, h: page } },\n  ];", "place: { ...place, h: page } },\n  ].reverse();"],
@@ -125,7 +125,7 @@ export const fits = (plant) => [
     ['with a paragraph of your own over the buttons, it is cut in half', 'return Math.min(next, words', 'return Math.max(0, words'],
   ]),
   ...plant('fits', 'scenes.js', [['on a low phone the table cuts a market in half when it comes to the front', "(file === 'markets' ? whole : Number)", 'Number']]),
-  ...plant('windows', 'scenes.js', [['on a tablet the table lies over the second line of the first sentence', '(816, wide) - 96 < LEAD ? 26 : 0', '(816, wide) - 96 < LEAD ? 0 : 0']]),
+  ...plant('windows', 'scenes.js', [['on a tablet the last market is cut off', 'lines > 1 ? h - 39 : h', 'h'], ['on a large tablet the table lies over the second line of the first sentence', ' - (out + 24 - 48) - 96', ' - 96'], ['on a tablet the table lies over the second line of the first sentence', '< LEAD ? 2 : 1', '< LEAD ? 1 : 1']]),
   ...plant('windows', 'desk/windows.js', [
     ['a page that fills the desk ends in empty room', "this.desk.notes.giveWay();\n    window.frame.dropExtraRoom();", "this.desk.notes.giveWay();"],
     ['a page made larger by hand ends in empty room', 'if (edge) window.frame.dropExtraRoom();', ''],

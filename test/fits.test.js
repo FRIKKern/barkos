@@ -127,7 +127,7 @@ for (const [w, h] of [[390, 480], [320, 497], [320, 454]])
   test(`on a phone, ${w} × ${h}, the table behind the page ends under a whole market when it is brought to the front`, () => {
     const [table, page] = layOut('', { w, h }).map(({ place }) => place);
     const under = table.h - (48 + 64 + 33 + 6);
-    assert.ok(under >= 28 && under % 28 <= 16, `under its headings there are ${under} px`);
+    assert.ok(under >= 28 && under % 28 <= 5, `under its headings there are ${under} px`);
     assert.ok(table.y + table.h < page.y + page.h, 'and nothing of it is seen under the page');
   });
 

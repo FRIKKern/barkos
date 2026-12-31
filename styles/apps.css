@@ -174,7 +174,7 @@
 .lr .cv { height: var(--lr, 36px); }
 .lr .cv .n { font-weight: 600; }
 .lr:first-child .m { top: -4px; }
-/* on a narrow page first the units go, then the line. The percent and the word stay */
+/* on a narrow page first the units go, then the line. The word stays, and so does the percent on all but the smallest */
 @container (max-width: 663px) {
   .cap, .lr { grid-template-columns: 16px 1fr 204px 68px; }
   .cap > :nth-child(4), .lr > :nth-child(4) { display: none; }

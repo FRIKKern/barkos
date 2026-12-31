@@ -63,12 +63,14 @@ function workspace({ w, h }) {
 function tableOverPage({ w, h, phone = false }) {
   const free = h - TOP - DOCK;
   const low = isLow(h);
-  const density = low ? 28 : h < 1040 ? 32 : 36;
   const out = low ? 64 : 92;
   const wide = Math.min(1112, w - 48 - out * 2);
   if (wide < LEAST) return pile(['launch', 'markets'], w, h);
-  const more = Math.min(816, wide) - 96 < LEAD ? 26 : 0; // its second line
-  const down = phone && w > h ? 0 : low ? 68 : 150 + measures(density).pt + more;
+  const lines = Math.min(816, wide) - (out + 24 - 48) - 96 < LEAD ? 2 : 1; // the words of a page behind begin where the table ends: see .back
+  const left = lines > 1 ? h - 39 : h; // the second line and the room it needs, so every market is still seen under it
+  const density = isLow(left) ? 28 : left < 1040 ? 32 : 36;
+  const { pt, lm, hm } = measures(density);
+  const down = phone && w > h ? 0 : low ? 68 : 48 + pt + 40 + lm + 26 * lines + Math.min(24, hm - 4); // over the heading that comes next
   const high = Math.min(tall(density), free - 32 - down);
   const x = Math.round((w - wide) / 2);
   const y = TOP + Math.max(16, Math.round((free - high - down) / 2));
