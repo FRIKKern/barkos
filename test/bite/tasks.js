@@ -11,6 +11,7 @@ export const tasks = (plant) => [
     ['what is too long is saved all the same', 'const isLong = title.length > MOST;', 'const isLong = false;'],
     ['what is too long is cut', 'const title = asTitle(this.kept.words);', 'const title = asTitle(this.kept.words).slice(0, MOST);'],
     ['Enter in the middle of a letter makes a task', "!keys(event).plain || !['Enter'", "!['Enter'"],
+    ['on a phone Enter only breaks the line', '/^insert(LineBreak|Paragraph)$/.test(event.inputType)', 'false'],
     ['Tab leaves half a task behind', 'if (this.byTab) return void motion.after(0, () => this.finish());', ''],
     ['Done on a phone leaves half a task with nobody', 'if (document.activeElement === document.body) this.finish();', ''],
     ['the page goes, and the half written task with it', 'this.kept.save = () => this.finish({ stay: true });', ''],

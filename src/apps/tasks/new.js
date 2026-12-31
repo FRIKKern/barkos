@@ -89,6 +89,8 @@ export class NewTask {
     field.value = words;
     field.addEventListener('input', () => this.note(field.value));
     field.addEventListener('keydown', (event) => this.key(event));
+    // some keyboards on a screen say only what Enter would have put there
+    field.addEventListener('beforeinput', (event) => /^insert(LineBreak|Paragraph)$/.test(event.inputType) && (event.preventDefault(), this.finish({ byKeys: true })));
     field.addEventListener('focusout', (event) => this.left(event));
     field.focus();
     field.setSelectionRange(words.length, words.length);

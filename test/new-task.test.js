@@ -63,6 +63,14 @@ test('Enter that ends a letter put together with several keys adds nothing', asy
   assert.equal(b.one(FIELD).value, 'かな');
 });
 
+test('Enter on a keyboard on the screen, which says only that a line should break, adds the task', async () => {
+  const b = await open('#write', { touch: true });
+  write(b, 'Call the printer');
+  assert.ok(b.fire(b.one(FIELD), 'beforeinput', { inputType: 'insertLineBreak' }).prevented);
+  assert.deepEqual(saved(b.place), ['Call the printer']);
+  assert.ok(hasKeys(b), 'and the keyboard stays');
+});
+
 test('two people see each other’s, and what one is in the middle of writing stays in the hand', async () => {
   const { place, nora, mateo, run } = await two();
   write(mateo, 'Half a ta');
