@@ -126,6 +126,26 @@ test('its edges change its size, down to the least it can be', async () => {
   assert.deepEqual([now.left, now.top, now.width, now.height], [left, top, 420, 276]);
 });
 
+test('the room a page got at its end for the size it was opened in goes with that size', async () => {
+  for (const change of [
+    (b) => b.click(act(b, 'launch', 'fill')),
+    (b) => {
+      const edge = b.win('launch').querySelector('[data-edge="se"]');
+      b.fire(edge, 'pointerdown', { clientX: 700, clientY: 800 });
+      b.fire(edge, 'pointermove', { clientX: 650, clientY: 800 });
+      b.frame();
+      b.fire(edge, 'pointerup', { clientX: 650, clientY: 800 });
+    },
+  ]) {
+    const b = await open();
+    const { style } = b.win('launch').querySelector('.page');
+    style.setProperty('--more', '40px');
+    change(b);
+    b.settle();
+    assert.equal(style.getPropertyValue('--more'), '');
+  }
+});
+
 test('a press brings it to the front at once: surface, shadow, title and the mark in the Dock', async () => {
   const b = await open();
   b.tap(b.win('launch').querySelector('.title'));
@@ -234,7 +254,7 @@ test('nothing is told in advance about things at rest', async () => {
   assert.deepEqual(b.all('[style]').filter((one) => one.style.willChange).map((one) => one.className), []);
 });
 
-for (const [w, h] of [[1280, 800], [1440, 900], [1600, 1000], [1920, 1200]])
+for (const [w, h] of [[768, 1024], [1280, 800], [1440, 900], [1600, 1000], [1920, 1200]])
   test(`at ${w} × ${h} fourteen whole markets can be seen, and no word is cut`, async () => {
     const b = await open('#desk', { size: { w, h } });
     const variable = (file, name) => Number(new RegExp(`--${name}:(\\d+)px`).exec(b.win(file).style.cssText)[1]);
@@ -242,10 +262,12 @@ for (const [w, h] of [[1280, 800], [1440, 900], [1600, 1000], [1920, 1200]])
     assert.equal(table.height, 48 + variable('markets', 'sum') + 33 + 6 + 14 * variable('markets', 'rh') + 16);
     assert.ok(table.bottom <= h - 76);
     const title = page.top + 48 + variable('launch', 'pt');
-    const sentence = title + 40 + variable('launch', 'lm') + 26;
+    const lines = Math.min(600, page.width - 96) < 460 ? 2 : 1; // as Chrome drew it
+    const sentence = title + 40 + variable('launch', 'lm') + 26 * lines;
     assert.ok(page.left + variable('launch', 'bm') >= table.left + 16);
     assert.ok(table.top >= sentence + 16 || table.top <= title, 'the table cuts the first sentence of the page');
     assert.ok(table.top <= sentence + variable('launch', 'hm'), 'the table cuts the heading under it');
+    if (w < 1000) return; // there what you write on lies over the others
     const c = await open('#write', { size: { w, h } });
     assert.equal(box(c.win('launch')).bottom, box(c.win('still')).bottom);
   });

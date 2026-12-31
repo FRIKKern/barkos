@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { kelvin } from '../src/store/kelvin.js';
 import { here } from '../src/store/lines.js';
@@ -68,7 +69,7 @@ test('the field is as high as its words in every browser, so no line of them is 
   assert.equal(behind(), 'Call the printer\nabout the box', 'also when they were left there');
   b.key('Enter');
   assert.equal(behind(), '');
-  const css = readFileSync(new URL('../styles/apps.css', import.meta.url), 'utf8');
+  const css = readFileSync(join(import.meta.dirname, '../styles/apps.css'), 'utf8');
   assert.match(css, /\.tkn span\[data-words\]::after \{ content: attr\(data-words\) " "; visibility: hidden; \}/);
   assert.match(css, /\(pointer: coarse\)[^@]*font-size: 16px; \} \.tkn span\[data-words\] \{ line-height: 20px;/, 'and on a phone, where the letters are bigger');
   assert.match(css, /\.tkn textarea, \.tkn span\[data-words\]::after \{ grid-area: 1 \/ 1;[^}]*white-space: pre-wrap;/, 'on the very same place, with the same lines');

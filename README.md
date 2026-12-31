@@ -27,7 +27,7 @@ npm start
 
 Open **http://127.0.0.1:8970** to get the two windows above.
 
-1. **Change Italy’s stock from 2,400 to 2,900.** Double-click the number, type 2900 and press Enter. The page goes from “Eleven of fourteen markets have the stock they need” to “Twelve of fourteen”. On a phone, scroll the page up to see it.
+1. **Change Italy’s stock from 2,400 to 2,900.** Double-click the number, type 2900 and press Enter. The page goes from “Eleven of fourteen markets have the stock they need” to “Twelve of fourteen”. On a phone, scroll the page up to see it. If the screen is lower than about 550 px, the table lies behind the page: press its title bar first.
 2. **Undo it** with ⌘Z on a Mac, or Ctrl+Z on Linux. The wide film was made on Linux, so it shows Ctrl+Z.
 3. **Write on the page.** Click in the first paragraph and type. The one that counts the markets can be written in too, but then it keeps your words and stops counting.
 4. **Make a page of your own.** Open Files, the first icon in the Dock, and press New Page. In this demo it is gone when you close or reload the last tab.

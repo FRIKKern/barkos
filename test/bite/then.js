@@ -64,6 +64,7 @@ export const then = (plant) => [
   ]),
   ...plant('then', 'then/windows.js', [
     ['what others do meanwhile changes a stop', 'like: window.like', "like: this.desk.windows.get(id).work.stands?.()"],
+    ['a page that is scrolled to its end stands on another line there', "box.style.setProperty('--more', scrolled[i].more);", ''],
     ['one window stays behind', 'reads.add(what.type ?? what)', 'what'],
     ['a page is there before it is made', 'if (!file || (app.holds && !content.one(app.holds, id))) fill(', 'if (false) fill('],
   ]),

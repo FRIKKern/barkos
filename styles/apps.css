@@ -202,6 +202,12 @@
 @container (max-width: 283px) {
   .live { margin-left: -8px; margin-right: min(0px, 100cqw - 276px); }
 }
+/* and on the smallest there is no room for the percent: the word says how it stands, so the word is what stays */
+@container (max-width: 255px) {
+  .live { margin-right: min(0px, 100cqw - 224px); }
+  .cap, .lr { grid-template-columns: 1fr 68px; }
+  .cap > :nth-child(3), .lr > :nth-child(3) { display: none; }
+}
 
 .mk { background: color-mix(in srgb, var(--c) 26%, transparent); position: relative; }
 .car { position: relative; display: inline-block; width: 0; height: 18px; vertical-align: -4px; }
