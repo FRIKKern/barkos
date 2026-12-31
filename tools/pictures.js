@@ -176,7 +176,7 @@ try {
   const runs = (/** @type {string} */ file) => `${readFileSync(join(import.meta.dirname, 'pictures', file), 'utf8')};void 0`;
   for (const { name, size, isPhone = false } of SHAPES)
     for (const theme of ['light', 'dark']) {
-      const hand = await chrome.page(`${home}?theme=${theme}&camera=1#beside`, size);
+      const hand = await chrome.page(`${home}?theme=${theme}&camera=1`, size);
       await hand.until("document.documentElement.dataset.ready === '1'", 'the desk is ready');
       await wait(600);
       await hand.press(`${ITALY} .co`);

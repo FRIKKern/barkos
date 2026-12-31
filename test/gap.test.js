@@ -95,7 +95,7 @@ test('a question that comes as a note goes, or after another one, is alone in it
 
 for (const [w, h] of [[1000, 600], [1093, 504], [1200, 720], [1280, 800], [1366, 630], [1600, 1000]])
   test(`at ${w} × ${h} the longest question and a note cover nothing, wherever you put the window in front`, async () => {
-    for (const scene of ['#desk', '#beside', '#write'])
+    for (const scene of ['#desk', '', '#write'])
       for (const grip of ['[data-drag]', '[data-edge="s"]']) {
         const b = await open(scene, { size: { w, h } });
         b.desk.notes.say(...NOTE);
@@ -110,7 +110,7 @@ for (const [w, h] of [[1000, 600], [1093, 504], [1200, 720], [1280, 800], [1366,
   });
 
 test('a message on either side leaves room for six icons in the Dock', async () => {
-  const b = await open('#beside', { size: { w: 1149, h: 504 } });
+  const b = await open('', { size: { w: 1149, h: 504 } });
   b.desk.notes.say(...NOTE);
   b.desk.notes.ask('long', () => LONG);
   assert.deepEqual([at(said(b)), at(question(b))], ['right', 'left']);
@@ -167,7 +167,7 @@ test('it gives way to what you lay on it, and otherwise stays, also when its wor
 });
 
 test('a screen that gets lower, and one that is too narrow', async () => {
-  const b = await open('#beside', { size: { w: 1280, h: 1000 } });
+  const b = await open('', { size: { w: 1280, h: 1000 } });
   asks(b, 'one');
   assert.equal(at(question(b)), 'over');
   b.window.innerHeight = b.document.view.h = 950;

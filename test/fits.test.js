@@ -19,7 +19,7 @@ const SMALLEST = 288; // px, and that tab when its window is made as small as it
 const css = readStyles();
 
 test('the table shows whole columns at every width its window can have', async () => {
-  const b = await open('#beside');
+  const b = await open('');
   const row = b.win('markets').querySelector('.tr');
   assert.equal(row.children.length, 8);
   const steps = new Set();
@@ -49,7 +49,7 @@ test('in the narrowest tables the longest name, the frame of somebody who is the
 });
 
 test('so does the table on the page', async () => {
-  const b = await open('#beside');
+  const b = await open('');
   const [head, row] = ['.cap', '.lr'].map((one) => b.win('launch').querySelector(one));
   assert.deepEqual([head.children.length, row.children.length], [5, 5]);
   const most = numbers(says('.col', 'width', LEAST))[0];
@@ -67,7 +67,7 @@ test('so does the table on the page', async () => {
 
 for (const [w, h, markets] of [[375, 667, 4], [390, 844, 7], [480, 960, 7], [480, 1072, 7], [768, 1024, 7], [860, 1400, 7]])
   test(`on a high and narrow screen, ${w} × ${h}, the page stands above the table, ${markets} markets are seen whole, and what is said covers neither of them`, () => {
-    const [page, table] = layOut('beside', { w, h }).map(({ place }) => place);
+    const [table, page] = layOut('', { w, h }).map(({ place }) => place);
     assert.ok(page.y >= 32 && table.y === page.y + page.h + 16 && table.y + table.h <= h - 126, `the table ends at ${table.y + table.h}, and the message begins at ${h - 126}`);
     assert.ok(page.x >= 16 && page.x + page.w <= w - 16 && table.x === page.x && table.w === page.w);
     const ends = 48 + 64 + 33 + 6 + markets * 28;
@@ -76,7 +76,7 @@ for (const [w, h, markets] of [[375, 667, 4], [390, 844, 7], [480, 960, 7], [480
   });
 
 test('in the narrow picture in the README the table on the page is seen whole, and the one under it ends right under Italy', () => {
-  const [page, table] = layOut('beside', { w: 480, h: 1072 }).map(({ place }) => place);
+  const [table, page] = layOut('', { w: 480, h: 1072 }).map(({ place }) => place);
   assert.ok(page.h >= 524, `the page is ${page.h} px`); // added up from the style sheets; npm run pictures measures it in Chrome and stops if it is cut
   assert.equal(table.h, 48 + 64 + 33 + 6 + 7 * 28 + 5);
 });
@@ -189,7 +189,7 @@ test('on a phone the message names no keys, for the phone has none', () => {
 /** The stand-in is only roughly right about heights, so this phone is lower than any. That Italy is seen whole is measured in Chrome. */
 test('on a low phone both windows are scrolled to what the scene is about, and on a large screen neither is', async () => {
   const down = async (size) => {
-    const b = await open('#beside', { size });
+    const b = await open('', { size });
     return [b.win('launch').querySelector('.page'), b.win('markets').querySelector('.rows')].map((box) => box.scrollTop > 0);
   };
   assert.deepEqual(await down({ w: 375, h: 560 }), [true, true]);
@@ -198,23 +198,23 @@ test('on a low phone both windows are scrolled to what the scene is about, and o
 
 for (const [w, h] of [[1280, 840], [1440, 900], [1470, 840], [1512, 860]])
   test(`what is said under the windows at ${w} × ${h} covers neither of them, and every market is seen`, () => {
-    for (const { place } of layOut('beside', { w, h })) assert.ok(place.y + place.h <= h - 126 && place.h >= 48 + 64 + 33 + 6 + 14 * 28 + 16);
+    for (const { place } of layOut('', { w, h })) assert.ok(place.y + place.h <= h - 126 && place.h >= 48 + 64 + 33 + 6 + 14 * 28 + 16);
   });
 
 for (const [w, h] of [[1280, 800], [1280, 840], [1440, 900], [1512, 860]])
   test(`at ${w} × ${h} the page is high enough for its two buttons`, () => {
-    assert.ok(layOut('beside', { w, h })[0].place.h >= 650); // measured in Chrome at 1280 × 800: they end at 682 px, and the page begins at 46
+    assert.ok(layOut('', { w, h }).at(-1).place.h >= 650); // measured in Chrome at 1280 × 800: they end at 682 px, and the page begins at 46
   });
 
 for (const [w, h] of [[1100, 850], [1194, 834]])
   test(`at ${w} × ${h} the page is narrow and its words need more lines, so it keeps all the height there is`, () => {
-    const [{ place }] = layOut('beside', { w, h });
+    const { place } = layOut('', { w, h }).at(-1);
     assert.ok(place.w < 664 && place.h === h - 32 - 76 - 28);
   });
 
 for (const [w, h] of [[1280, 720], [1280, 800], [1440, 900], [1470, 840], [1512, 860], [1600, 1000]])
   test(`side by side at ${w} × ${h} the table on the page has all its columns, and the one beside it the stock and the status`, () => {
-    const [page, table] = layOut('beside', { w, h }).map(({ place }) => place.w);
+    const [table, page] = layOut('', { w, h }).map(({ place }) => place.w);
     assert.equal(columnsOf('.lr', 5, page).columns, 5, `the page is ${page} px`);
     assert.ok(columnsOf('.row', 8, table).columns >= 4, `the table is ${table} px`);
   });

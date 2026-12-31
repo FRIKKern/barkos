@@ -308,7 +308,7 @@ test('search, another window and another tab leave the number in the field', asy
 });
 
 test('without Promise.withResolvers Italy can be changed, taken back and written about', async (t) => {
-  const b = await open('#beside');
+  const b = await open('');
   const before = Promise.withResolvers;
   t.after(() => (Promise.withResolvers = before));
   Promise.withResolvers = undefined;

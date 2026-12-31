@@ -130,7 +130,7 @@ for (const [when, room] of [['always there', 15], ['there only while you scroll'
   });
 
   test(`with scroll bars that are ${when}, a number stays half written while you look further down, in the table and on the page beside it`, async () => {
-    const b = await open('#beside');
+    const b = await open('');
     b.double('.tr[data-market="GB"] [data-stock]');
     b.write('.rows input', '73');
     const field = b.one('.rows input');

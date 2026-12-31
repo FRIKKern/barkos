@@ -251,7 +251,7 @@ for (const [w, h] of [[1280, 800], [1440, 900], [1600, 1000], [1920, 1200]])
 
 for (const [w, h] of [[1280, 720], [1440, 900], [1600, 1000], [1920, 1200]])
   test(`at ${w} × ${h} the page and the table stand beside each other, whole, and a number changed in one is told in the other`, async () => {
-    const b = await open('#beside', { size: { w, h } });
+    const b = await open('', { size: { w, h } });
     const [page, table] = [box(b.win('launch')), box(b.win('markets'))];
     assert.ok(page.left >= 32 && table.left - page.right === 16 && table.right <= w - 32);
     assert.ok(page.top === table.top && page.bottom === table.bottom && page.top >= 32 && page.bottom <= h - 76);

@@ -229,7 +229,7 @@ test('the press that leaves a menu cannot save a number or close a window', asyn
 });
 
 test('a number stays in the hand through ⌘-drag, a light behind and a look in the Dock', async () => {
-  const b = await open('?theme=light#beside');
+  const b = await open('?theme=light');
   const field = half(b);
   const page = b.win('launch');
   const before = page.getBoundingClientRect();

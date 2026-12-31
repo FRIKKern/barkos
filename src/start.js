@@ -25,7 +25,7 @@ export const TYPES = ['workspace', 'market', 'file', 'person', 'task', 'decision
  * Lays the desk. Everything it needs from the outside is given to it, so a page and a test start it in the same way.
  *
  * The address says how: `?theme=light`, `?calm=1` for reduced motion, `?camera=1` for the camera's clock, and `#desk`,
- * `#write`, `#beside` or `#command` for the opening scene.
+ * `#write` or `#command` for another opening scene.
  *
  * @param {object} options
  * @param {Window & typeof globalThis} options.window

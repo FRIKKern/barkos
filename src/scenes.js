@@ -3,7 +3,8 @@ import { tasks } from './apps/tasks/index.js';
 import { isLow, measures } from './desk/density.js';
 
 /**
- * How the desk is laid when it is opened, by the name in the address: `#desk`, `#write`, `#beside`, `#command`.
+ * How the desk is laid when it is opened. With no name in the address the page is in front, with the table beside it. The
+ * names are `#desk`, `#write` and `#command`.
  *
  * @typedef {{ file: string, place: import('./desk/frame.js').Place, density: import('./desk/density.js').Density, behind?: number, shows?: { first?: string, last: string } }} Laid
  *   `shows`: what must be seen when there isn't room for all of it: down to `last`, with `first` at the top
@@ -25,7 +26,7 @@ const aside = (w) => (w < 375 ? 8 : 16);
 /** @param {{ w: number, h: number, phone?: boolean }} size @returns {Laid[]} the window at the back first */
 export function layOut(scene, size) {
   if (scene === 'write') return workspace(size);
-  return scene === 'beside' ? pageBesideTable(size) : tableOverPage(size);
+  return scene === 'desk' || scene === 'command' ? tableOverPage(size) : pageBesideTable(size);
 }
 
 /** The page, with the tasks and the still beside it, all ending on one line. */
@@ -89,8 +90,8 @@ function pageBesideTable({ w, h }) {
   const x = Math.round((w - room - gap) / 2);
   const y = low ? TOP + 14 : TOP + Math.round((free - high) / 2);
   return [
-    { file: 'launch', density, place: { x, y, w: page, h: high } },
     { file: 'markets', density, place: { x: x + page + gap, y, w: table, h: high } },
+    { file: 'launch', density, place: { x, y, w: page, h: high } },
   ];
 }
 
@@ -106,8 +107,8 @@ function pageAboveTable(w, h) {
   const wide = Math.min(696, w - 2 * side);
   const place = { x: Math.round((w - wide) / 2), y: top, w: wide };
   return [
-    { file: 'launch', density: 28, shows: { first: '[data-para="headline"]', last: '[data-para="launch-stand"]' }, place: { ...place, h: page } },
     { file: 'markets', density: 28, shows: { last: '[data-market="IT"]' }, place: { ...place, y: place.y + page + gap, h: both - page } },
+    { file: 'launch', density: 28, shows: { first: '[data-para="headline"]', last: '[data-para="launch-stand"]' }, place: { ...place, h: page } },
   ];
 }
 
