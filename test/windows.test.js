@@ -269,7 +269,7 @@ for (const size of [{ w: 1440, h: 900 }, { w: 390, h: 844 }])
   test(`with no name in the address, at ${size.w} × ${size.h}, the page is in front, and one press on it changes the table`, async () => {
     const b = await open('', { size });
     assert.deepEqual([b.desk.windows.front().id, b.all('.win').length], ['launch', 2]);
-    const stock = () => b.text('.tr[data-market="GB"] [data-stock]');
+    const stock = () => b.text('.tr[data-market="GB"] [data-stock-now]');
     assert.equal(stock(), '6,200');
     b.tap(b.button(/^Move 1,700/, '.decide button'));
     b.settle();
