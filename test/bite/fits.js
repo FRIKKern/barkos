@@ -111,6 +111,11 @@ export const fits = (plant) => [
     ['faces cover part of a trial warning', '.menubar:has(.lent) > .pp, ', ''],
     ['the date is cut off in the middle of the day', '.clock { display: none; }', ''],
   ]),
+  ...plant('windows', 'scenes.js', [
+    ['BarkOS opens with the table over the page', "scene === 'desk' || scene === 'command' ?", 'true ?'],
+    ['on a laptop BarkOS opens with the table in front', "    { file: 'launch', density, place: { x, y, w: page, h: high } },\n  ];", "    { file: 'launch', density, place: { x, y, w: page, h: high } },\n  ].reverse();"],
+    ['on a phone BarkOS opens with the table in front', "place: { ...place, h: page } },\n  ];", "place: { ...place, h: page } },\n  ].reverse();"],
+  ]),
   ...plant('fits', 'start.js', [['on a low phone neither Italy nor the sentence that changes is seen', 'if (shows) bring(', 'if (false) bring(']]),
   ...plant('fits', 'scenes.js', [['on a laptop what is said lies over the windows', '(page >= PAGE && clear >= WHOLE ? clear : free - 28)', 'free - 28'],
     ['on a narrow page, where the words need more lines, the two buttons are pushed out of sight', 'page >= PAGE && ', ''],

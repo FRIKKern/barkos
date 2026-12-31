@@ -12,7 +12,7 @@ import { open } from './stand-in/browser.js';
 
 const LEAST = 420; // px, the narrowest a window can be made: see windows.js
 const PHONE = 343; // px, and the narrowest one is opened, on a phone: see scenes.js
-const TAB = 304; // px, and the narrowest a table is seen in: beside a conversation on the smallest phone
+const TAB = 304; // px, a table in a tab beside a conversation, on the smallest phone
 
 const SMALLEST = 288; // px, and that tab when its window is made as small as it can be there
 
