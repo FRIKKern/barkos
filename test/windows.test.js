@@ -242,9 +242,10 @@ for (const [w, h] of [[1280, 800], [1440, 900], [1600, 1000], [1920, 1200]])
     assert.equal(table.height, 48 + variable('markets', 'sum') + 33 + 6 + 14 * variable('markets', 'rh') + 16);
     assert.ok(table.bottom <= h - 76);
     const title = page.top + 48 + variable('launch', 'pt');
-    const sentence = title + 104;
+    const sentence = title + 40 + variable('launch', 'lm') + 26;
     assert.ok(page.left + variable('launch', 'bm') >= table.left + 16);
     assert.ok(table.top >= sentence + 16 || table.top <= title, 'the table cuts the first sentence of the page');
+    assert.ok(table.top <= sentence + variable('launch', 'hm'), 'the table cuts the heading under it');
     const c = await open('#write', { size: { w, h } });
     assert.equal(box(c.win('launch')).bottom, box(c.win('still')).bottom);
   });

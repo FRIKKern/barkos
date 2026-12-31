@@ -63,7 +63,7 @@ function tableOverPage({ w, h, phone = false }) {
   const low = isLow(h);
   const density = low ? 28 : h < 1040 ? 32 : 36;
   const out = low ? 64 : 92;
-  const down = phone && w > h ? 0 : low ? 68 : 176 + measures(density).pt;
+  const down = phone && w > h ? 0 : low ? 68 : 150 + measures(density).pt;
   const wide = Math.min(1112, w - 48 - out * 2);
   if (wide < LEAST) return pile(['launch', 'markets'], w, h);
   const high = Math.min(tall(density), free - 32 - down);

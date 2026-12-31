@@ -141,7 +141,7 @@
 
 /* ---------- Agility: a page ---------- */
 /* it keeps you on your line itself (writing/face.js), so the browser must not */
-.page { overflow-anchor: none; flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: var(--pt, 44px) 0 64px; outline: 0; user-select: text; -webkit-user-select: text; cursor: text; caret-color: var(--lit); }
+.page { overflow-anchor: none; flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: var(--pt, 44px) 0 calc(64px + var(--more, 0px)); outline: 0; user-select: text; -webkit-user-select: text; cursor: text; caret-color: var(--lit); }
 .page::selection, .page *::selection { background: var(--sel); }
 /* in the middle of the window and not of what a scroll bar leaves, or every word would move when one comes */
 .col { width: 600px; max-width: calc(100cqw - 96px); margin: 0 0 0 max(48px, 50cqw - 300px); position: relative; }
@@ -196,6 +196,11 @@
   .back .col { max-width: calc(100cqw - 96px); }
   .cap, .lr { grid-template-columns: 1fr 44px 68px; column-gap: 8px; padding: 0 8px; }
   .cap > :nth-child(1), .lr > :nth-child(1) { display: none; }
+}
+/* on a small phone on its side the page is narrower than the longest name, its percent and its word. So the table reaches out beside
+   the words: to the left as far as its own edge, so the names stand under them, and to the right as far as the 244 px it needs */
+@container (max-width: 283px) {
+  .live { margin-left: -8px; margin-right: min(0px, 100cqw - 276px); }
 }
 
 .mk { background: color-mix(in srgb, var(--c) 26%, transparent); position: relative; }

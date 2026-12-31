@@ -90,7 +90,7 @@ async function settled({ document, element, backdrop }) {
 
 /**
  * Where there isn't room for all of it, a window is scrolled to what the scene is about: down to `last`, from the earliest place
- * in `from` that leaves room for it, so no line is cut at the top.
+ * in `from` that leaves room for it, so no line is cut at the top. If it can't be scrolled that far, it gets more room at the end.
  * @param {HTMLElement | undefined} element @param {{ from?: string[], last: string }} shows
  */
 export function bring(element, { from = [], last }) {
@@ -101,7 +101,10 @@ export function bring(element, { from = [], last }) {
   if (to.bottom <= edge.bottom) return;
   const least = to.bottom - edge.bottom + 5;
   const tops = from.map((one) => element.querySelector(one)).filter(Boolean).map((one) => one.getBoundingClientRect().top - edge.top - 6);
-  box.scrollTop += tops.find((top) => top >= least) ?? least;
+  const down = tops.find((top) => top >= least) ?? least;
+  const lacks = down - (box.scrollHeight - box.clientHeight - box.scrollTop);
+  if (lacks > 0) box.style.setProperty('--more', `${Math.ceil(lacks)}px`);
+  box.scrollTop += down;
 }
 
 /** From the second picture on, what goes on by itself may go on, and what comes next is made ready. */
