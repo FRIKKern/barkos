@@ -163,7 +163,7 @@ test('back to its size on a screen that has become smaller, a window is still wi
   const b = await open();
   const bar = b.win('markets').querySelector('.tb');
   b.fire(bar, 'pointerdown', { clientX: 600, clientY: 280 });
-  b.fire(bar, 'pointerup', { clientX: 2600, clientY: 1280 });
+  b.fire(bar, 'pointerup', { clientX: 1590, clientY: 900 });
   b.settle();
   const { width, height } = lies(b);
   act(b, 'markets', 'fill');

@@ -90,7 +90,7 @@ test('the Edit menu opens the cell, and the Window menu knows every window', asy
   assert.ok(b.has('.rows input'));
   b.key('Escape');
   b.click(b.button(/^Window$/, '.mi'));
-  assert.match(b.text('.menu'), /Minimise ?Fill the Desk ?Launch markets ?Kelvin Two launch ?Front page still ?Tasks/);
+  assert.match(b.text('.menu'), /Minimise ?Fill the Desk ?Left Half ?Right Half ?Launch markets ?Kelvin Two launch ?Front page still ?Tasks/);
   b.click(b.button(/^Tasks/, '.menu button'));
   assert.equal(b.all('.win.on')[0].dataset.file, 'tasks');
 });

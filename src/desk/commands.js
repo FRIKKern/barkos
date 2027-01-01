@@ -1,4 +1,5 @@
 import { html } from '../html.js';
+import { hasRoom, lay } from './halves.js';
 import { APP, DOCK, HOME, TRIAL } from './menubar.js';
 
 /**
@@ -106,6 +107,13 @@ function view(desk) {
   ];
 }
 
+/** On a Mac these have keys of their own, and none of them comes to a page in a browser. @param {import('./windows.js').Windows} windows @param {string} text @param {'left' | 'right'} part @returns {Line} */
+function half(windows, text, part) {
+  const front = windows.front();
+  const isThere = front?.before && front.part === part;
+  return { text, run: front && !isThere && hasRoom(windows, front.app, part) ? () => lay(windows, front, part) : undefined };
+}
+
 /** @param {Desk} desk @returns {Lines} */
 function windowMenu(desk) {
   const { windows } = desk;
@@ -113,6 +121,8 @@ function windowMenu(desk) {
   return [
     { text: 'Minimise', run: front && (() => windows.minimise(front.id)) },
     { text: front?.before ? 'Back to Size' : 'Fill the Desk', run: front && (() => windows.fill(front.id)) },
+    half(windows, 'Left Half', 'left'),
+    half(windows, 'Right Half', 'right'),
     null,
     ...desk.files().map(({ id, title }) => ({ text: title, icon: windows.get(id)?.away ? IN_DOCK : checked(front?.id === id), run: () => desk.open(id) })),
   ];

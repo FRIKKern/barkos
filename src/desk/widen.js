@@ -28,8 +28,8 @@ export function narrow(desk, window) {
   become(desk, window, isMoved ? { ...place, w: from.w } : from);
 }
 
-/** As when it fills the desk. @param {Desk} desk @param {Open} window @param {import('./frame.js').Place} place */
-function become({ motion, notes }, window, place) {
+/** It takes another place and size, as when it fills the desk. @param {Desk} desk @param {Open} window @param {import('./frame.js').Place} place */
+export function become({ motion, notes }, window, place) {
   motion.begin('fill');
   window.frame.becomes(place, () => motion.end('fill'));
   notes.giveWay();

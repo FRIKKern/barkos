@@ -34,6 +34,8 @@ export class Frame {
     this.high = value(1, show, 0.0005);
     /** Set while it is on its way into or out of the Dock: its scale there. */
     this.small = 0;
+    /** Set while its size changes in the hand: how many px from its left side it is held when it has come to rest. That place stands still. */
+    this.lean = 0;
     this.old = null;
     this.put();
   }
@@ -61,7 +63,7 @@ export class Frame {
 
   show() {
     const { style } = this.element;
-    const [x, y, wide, high] = OFF.map((name) => this[name].now);
+    const [x, y, wide, high] = [this.across, this.y.now, this.wide.now, this.high.now];
     const scaled = wide !== 1 || high !== 1;
     const moved = Boolean(x || y || scaled);
     style.transform = moved ? `translate3d(${px(x)}px,${px(y)}px,0)${scaled ? ` scale(${wide.toFixed(4)},${high.toFixed(4)})` : ''}` : '';
@@ -81,15 +83,28 @@ export class Frame {
     this.element.classList.toggle('on', on);
   }
 
+  /** How far to the side of its place it is seen. */
+  get across() {
+    return this.x.now + this.lean * (1 - this.wide.now);
+  }
+
   /** What is seen right now. @returns {Place} */
   seen() {
     const { x, y, w, h } = this.place;
-    return { x: x + this.x.now, y: y + this.y.now, w: w * this.wide.now, h: h * this.high.now };
+    return { x: x + this.across, y: y + this.y.now, w: w * this.wide.now, h: h * this.high.now };
+  }
+
+  /** It is held no more, and nothing is seen of that. */
+  free() {
+    const { across } = this;
+    this.lean = 0;
+    if (across !== this.x.now) this.x.set(across);
   }
 
   /** It belongs somewhere else from now on; nothing is seen to move yet. @param {Place} place */
   moveTo(place) {
     const { x, y, w, h } = this.seen();
+    this.lean = 0;
     this.place = place;
     this.put();
     this.x.set(x - place.x);
@@ -100,6 +115,7 @@ export class Frame {
 
   /** Caught by an edge: from now on it is this, on whole pixels and in its own size, and nothing in it is on its way any more. @param {Place} place */
   holdAt(place) {
+    this.lean = 0;
     this.place = place;
     this.put();
     this.x.set(0);
@@ -114,7 +130,7 @@ export class Frame {
     const goal = (name) => (name === 'x' || name === 'y' ? 0 : 1);
     const home = () => {
       if (this.small) this.element.style.opacity = '';
-      this.small = 0;
+      this.small = this.lean = 0;
       done?.();
     };
     if (this.motion.calm) {
@@ -145,11 +161,13 @@ export class Frame {
     this.moves.fade(this.element, 0, 1, this.motion.calm ? light.come : light.arrive, done);
   }
 
-  /** The hand let go: it stands there, on whole pixels. If it was still growing, it grows on where it stands. */
+  /** The hand let go: it stands there, on whole pixels. If its size was still changing, that goes on where it stands. */
   stay() {
-    const left = this.wide.live ? this.wide.until - this.motion.now() : 1;
-    const { x, y } = this.seen();
-    this.moveTo({ ...this.place, x: Math.round(x), y: Math.round(y) });
+    const size = this.wide.live ? this.wide : this.high;
+    const left = size.live ? size.until - this.motion.now() : 1;
+    const { x, y } = this.place;
+    this.place = { ...this.place, x: Math.round(x + this.x.now), y: Math.round(y + this.y.now) };
+    this.put();
     this.x.set(0);
     this.y.set(0);
     this.home(left);
@@ -163,6 +181,7 @@ export class Frame {
 
   /** @param {Spot} spot @param {() => void} done */
   intoDock(spot, done) {
+    this.free();
     this.element.style.pointerEvents = 'none';
     if (this.motion.calm) return this.moves.fade(this.element, null, 0, this.T.light.shut, () => (done(), this.moves.fade(this.element, null, 1, 1)));
     const to = this.inDock(spot);
@@ -188,6 +207,7 @@ export class Frame {
 
   /** @param {() => void} done */
   leave(done) {
+    this.free();
     const { w, h } = this.place;
     const size = 0.985;
     const way = { light: this.T.light.shut };
@@ -210,6 +230,20 @@ export class Frame {
    * @param {Place} place @param {() => void} done
    */
   becomes(place, done) {
+    this.home(this.turnTo(place), done);
+  }
+
+  /** The same while a hand has it: from now on the hand says where it is, and it takes its new size round the place it is held by. @param {Place} place @param {number} share how far to the right in it that is, 0 to 1 */
+  inHand(place, share) {
+    const ms = this.turnTo(place);
+    this.lean = share * place.w;
+    this.x.set(0);
+    this.y.set(0);
+    this.home(ms);
+  }
+
+  /** It is the other rectangle, with its words on their way, and is still seen as the old one. @param {Place} place @returns {number} ms to get there */
+  turnTo(place) {
     const ms = this.timeTo(place);
     const out = Math.min(this.T.light.gone, ms * 0.4);
     this.old?.remove();
@@ -218,7 +252,7 @@ export class Frame {
     const words = this.part('.clip');
     this.moves.fade(words, 0, 0, 1);
     this.moves.rows.wait(words, out, () => this.moves.fade(words, null, 1, Math.min(this.T.light.come, ms - out)));
-    this.home(ms, done);
+    return ms;
   }
 
   /** How long the way there is, from what is seen now. @param {Place} place */
