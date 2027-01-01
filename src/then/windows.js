@@ -17,7 +17,7 @@ function servicesThen(desk, docs, types, time) {
   const pace = { watch: (query, listen) => store.watch(query, ({ value }) => listen({ value, truth: value, moment: 'start' })) };
   const content = createContent(/** @type {any} */ (store), types, desk.apps.flatMap(({ own }) => own ?? []));
   const here = { areOthers: desk.here.areOthers, listen: () => () => {}, inWindow: () => [], inFile: () => [] }; // it is never saved who was there
-  const then = { store, pace, content, time, here, drafts: forgetful, lasting: new Map(), commit: never, perform: never, undo: never, open: never, menus: { under: never } };
+  const then = { store, pace, content, time, here, drafts: forgetful, lasting: new Map(), commit: never, perform: never, undo: never, open: never, menus: { under: never, offer() {} } };
   return Object.assign(Object.create(desk), then).makeServices();
 }
 

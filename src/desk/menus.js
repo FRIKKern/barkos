@@ -5,12 +5,24 @@ import { all, focus } from './dom.js';
 import { isWriting } from './editing.js';
 import { DOCK, MENUS, TRIAL } from './menubar.js';
 
-const HERE = 'here'; // under a button in a window
+const HERE = 'here'; // under a button in a window, or on a thing in it
+const SLIP = 4; // px a hand moves without meaning to
+
+/** The second button, or ctrl with the only one. @param {any} event */
+const isSecond = (event) => event.button === 2 || (event.ctrlKey && !event.button);
+
+/**
+ * @typedef {object} Thing something in a window that has a menu of its own
+ * @property {string} title
+ * @property {{ type: string, id: string }[]} of what it is made of. If any of that goes, so does the menu
+ * @property {import('./commands.js').Lines} lines
+ */
 
 /**
  * The menus. One opens under the finger, not after it, so a single stroke can open it, slide and choose.
  *
- * An icon in the Dock has one too, on the second button, with ctrl, when it is held, and on arrow up.
+ * An icon in the Dock has one too, on the second button, with ctrl, when it is held, and on arrow up. So has a thing in a
+ * window, on the second button and with ctrl, if its app offers one.
  *
  * The keys stay where the person was: a menu is only a look away from the words, and the caret must be there afterwards. So
  * while a menu is open it hears the keys before anybody else does.
@@ -21,13 +33,19 @@ export class Menus {
     this.desk = desk;
     /** @type {string | null} */
     this.open = null;
-    /** @type {HTMLElement | null} the icon whose menu is open */
+    /** @type {HTMLElement | null} the icon, the button or the thing whose menu is open */
     this.icon = null;
     /** @type {{ off(): void } | undefined} an icon that is held, and not long enough yet */
     this.holding = undefined;
     /** @type {import('./commands.js').Lines} */
     this.lines = [];
     this.stroke = false;
+    /** Who knows what can be done with the things in a part of a window. @type {WeakMap<Element, (target: Element, isBehind: boolean) => Thing | null>} */
+    this.offers = new WeakMap();
+    /** @type {PointerEvent | null} the press that opened the menu of a thing, until it is lifted */
+    this.began = null;
+    /** @type {(() => void)[]} stops looking after the thing whose menu is open */
+    this.stops = [];
     /** Whether the last press was beside an open menu, and only closed it. */
     this.wasBeside = false;
     /** @type {HTMLElement | null} the line that is lit */
@@ -39,6 +57,7 @@ export class Menus {
     const { document, element } = desk;
     for (const name of ['pointerdown', 'mousedown', 'click']) document.addEventListener(name, (event) => this.isBeside(event) && (event.preventDefault(), event.stopPropagation()), true);
     element.addEventListener('pointerdown', (event) => this.touch(event));
+    element.addEventListener('mousedown', (event) => this.began && event.preventDefault()); // or the browser would give the keys to the thing
     element.addEventListener('pointermove', (event) => this.slide(event));
     element.addEventListener('pointerup', (event) => this.lift(event));
     element.addEventListener('pointercancel', () => this.stroke && this.show(null));
@@ -52,8 +71,17 @@ export class Menus {
     this.show(HERE, button, lines);
   }
 
-  /** There at once. @param {string | null} name @param {HTMLElement | null} [icon] in the Dock, or another button that has one @param {import('./commands.js').Lines} [lines] */
-  show(name, icon = null, lines = undefined) {
+  /** What the second button brings up in a part of a window. @param {Element} element @param {(target: Element, isBehind: boolean) => Thing | null} find */
+  offer(element, find) {
+    this.offers.set(element, find);
+  }
+
+  /**
+   * There at once.
+   * @param {string | null} name @param {HTMLElement | null} [icon] in the Dock, or something else that has one @param {import('./commands.js').Lines} [lines]
+   * @param {{ title: string, x: number, y: number }} [at] the thing it is about, and where the pointer is
+   */
+  show(name, icon = null, lines = undefined, at = undefined) {
     const { element, document } = this.desk;
     const old = this.element();
     this.open = name;
@@ -61,6 +89,7 @@ export class Menus {
     this.icon = icon;
     this.mark(null);
     this.typed = '';
+    for (const stop of this.stops.splice(0)) stop();
     for (const button of all(element, '.mi, .di, [aria-haspopup]')) {
       const on = Boolean(name) && (icon ? button === icon : button.dataset.menu === name);
       button.classList.toggle('open', on);
@@ -71,8 +100,9 @@ export class Menus {
     else if (old) this.fadeOut(old);
     if (!name) return this.giveBack();
     this.lines = lines ?? linesOf(this.desk, name, icon?.dataset.app);
-    const menu = draw(document, html`<div class="menu${name === DOCK && ' above'}" role="menu" aria-label="${icon?.getAttribute('aria-label') ?? name}">${name === TRIAL && this.trialHtml()}${this.lines.map((line, i) => this.html(line, i))}</div>`);
+    const menu = draw(document, html`<div class="menu${name === DOCK && ' above'}" role="menu" aria-label="${at?.title ?? icon?.getAttribute('aria-label') ?? name}">${name === TRIAL && this.trialHtml()}${this.lines.map((line, i) => this.html(line, i))}</div>`);
     element.appendChild(menu);
+    if (at) return this.stand(menu, at.x, at.y);
     if (name === HERE) return this.atButton(icon, menu);
     menu.style.left = `${icon ? this.overIcon(icon, menu) : this.underTitle(/** @type {HTMLElement} */ (element.querySelector(`[data-menu="${name}"]`)), menu)}px`;
   }
@@ -82,12 +112,17 @@ export class Menus {
     return Math.min(title.offsetLeft, Math.max(8, this.desk.element.offsetWidth - menu.offsetWidth - 8));
   }
 
-  /** From its left edge, as far in and as far up as it must be to be seen whole. @param {HTMLElement} button @param {HTMLElement} menu */
+  /** From its left edge. @param {HTMLElement} button @param {HTMLElement} menu */
   atButton(button, menu) {
-    const { offsetWidth: w, offsetHeight: h } = this.desk.element;
     const { left, bottom } = button.getBoundingClientRect();
+    this.stand(menu, left, bottom + 4);
+  }
+
+  /** With its corner here, or as far in and as far up as it must be to be seen whole. @param {HTMLElement} menu @param {number} left @param {number} top */
+  stand(menu, left, top) {
+    const { offsetWidth: w, offsetHeight: h } = this.desk.element;
     menu.style.left = `${Math.round(Math.max(8, Math.min(left, w - menu.offsetWidth - 8)))}px`;
-    menu.style.top = `${Math.round(Math.max(8, Math.min(bottom + 4, h - menu.offsetHeight - 8)))}px`;
+    menu.style.top = `${Math.round(Math.max(8, Math.min(top, h - menu.offsetHeight - 8)))}px`;
   }
 
   /** In the middle above it, on a whole pixel. @param {HTMLElement} icon @param {HTMLElement} menu */
@@ -178,8 +213,10 @@ export class Menus {
 
   touch(event) {
     this.holding?.off();
+    this.began = null;
     const inDock = event.target.closest('.di');
     if (inDock) return this.touchIcon(event, inDock);
+    if (isSecond(event) && this.touchThing(event)) return;
     if (event.button) return void (this.open && !event.target.closest('.menu') && this.show(null));
     const title = event.target.closest('.mi');
     this.stroke = Boolean(event.target.closest('.menu')); // begun on one line, it can end on another
@@ -194,7 +231,7 @@ export class Menus {
   touchIcon(event, icon) {
     const { motion, press } = this.desk;
     this.stroke = false;
-    if (event.button === 2 || (event.ctrlKey && !event.button)) this.above(event, icon);
+    if (isSecond(event)) this.above(event, icon);
     else if (this.open) {
       press.callOff();
       this.show(null);
@@ -203,10 +240,33 @@ export class Menus {
 
   /** The press is for the menu now, and the same stroke can go on and choose in it. @param {PointerEvent} event @param {HTMLElement} icon */
   above(event, icon) {
-    this.desk.press.callOff();
-    if (icon.hasPointerCapture?.(event.pointerId)) icon.releasePointerCapture(event.pointerId);
+    this.takeOver(event, icon);
     this.stroke = true;
     this.show(DOCK, icon);
+  }
+
+  /** What was pressed isn't, and lets the pointer go. @param {PointerEvent} event @param {Element | null} button */
+  takeOver(event, button) {
+    this.desk.press.callOff();
+    if (button?.hasPointerCapture?.(event.pointerId)) button.releasePointerCapture(event.pointerId);
+  }
+
+  /** A window behind stays there, and whoever has the keys has them still. @param {any} event @returns {boolean} whether there was a thing under the pointer */
+  touchThing(event) {
+    const { content, store, windows } = this.desk;
+    const { target } = event;
+    let part = target;
+    while (part && !this.offers.has(part)) part = part.parentElement;
+    if (!part || isWriting(target)) return false;
+    if (this.open) this.show(null);
+    const thing = this.offers.get(part)(target, windows.at(part) !== windows.front());
+    if (!thing?.of.every(({ type, id }) => content.one(type, id))) return false; // it may be seen a little longer than it is there
+    this.takeOver(event, target.closest('button'));
+    this.stroke = true;
+    this.began = event;
+    this.show(HERE, target, thing.lines, { title: thing.title, x: event.clientX, y: event.clientY });
+    this.stops = thing.of.map((one) => store.watch(one, ({ value }) => value === null && this.show(null)));
+    return true;
   }
 
   slide(event) {
@@ -221,11 +281,13 @@ export class Menus {
     this.show(title.dataset.menu);
   }
 
-  /** Let go on a line, a stroke chooses it. Let go beside the menu, it has changed its mind. */
+  /** Let go on a line, a stroke chooses it. Let go beside the menu, it has changed its mind. Let go where it began, it was only a press, whatever lies there now. */
   lift(event) {
-    const { stroke } = this;
+    const { began, stroke } = this;
     this.stroke = false;
+    this.began = null;
     if (!stroke || !this.open) return;
+    if (began && Math.hypot(event.clientX - began.clientX, event.clientY - began.clientY) < SLIP) return;
     const line = event.target.closest('.menu:not(.leaving) button');
     if (line && !line.disabled) this.choose(line);
     if (!event.target.closest('.mi, .di, .menu')) this.show(null);
