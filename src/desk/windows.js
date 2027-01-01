@@ -3,6 +3,7 @@ import { asStyle, isLow } from './density.js';
 import { onBar, onPress, say } from './dom.js';
 import { dragWindow, resizeWindow, TOP } from './drag.js';
 import { Frame } from './frame.js';
+import { giveBack, Landing, lay, partOf } from './halves.js';
 import { LIGHTS } from './lights.js';
 import { discs, followPeople } from './people.js';
 
@@ -17,7 +18,9 @@ import { discs, followPeople } from './people.js';
  * @property {boolean} away in the Dock
  * @property {number} put when it was put there, counted: the last one comes back first
  * @property {boolean} hidden with its whole app, and only that: a window that is away stays in the Dock
- * @property {import('./frame.js').Place | null} before where it was before it filled the desk
+ * @property {import('./frame.js').Place | null} before where it was before it was given the desk, or a part of it
+ * @property {import('./halves.js').Part} [part] which part, as long as there is a `before`
+ * @property {Landing} [landing] while it is in the hand
  * @property {import('./frame.js').Place} [turned] where it stood before the phone turned
  * @property {{ density?: import('./density.js').Density, behind?: number, widened?: Record<'from' | 'to', import('./frame.js').Place> }} laid how its lines were laid when it was opened, and what it was before it took more room
  * @property {any} work what the app gave back when it was mounted
@@ -103,7 +106,7 @@ export class Windows {
 
   make(id, { instantly, ...how }) {
     const { desk } = this;
-    const { place, before = null, ...laid } = { ...this.stood.get(id), ...how };
+    const { place, before = null, part, ...laid } = { ...this.stood.get(id), ...how };
     const file = desk.content.one('file', id);
     const app = desk.appFor(file.kind);
     const isRunning = this.list.some((window) => window.app === app);
@@ -112,8 +115,8 @@ export class Windows {
     const low = isLow(desk.size.h);
     const element = draw(desk.document, this.html(file, app, laid.density ?? (low ? 28 : 36), laid.behind));
     desk.element.insertBefore(element, desk.bar.element);
-    const frame = new Frame(element, before ? this.whole() : place ? this.inReach(place) : this.freePlace(app.size(low)), desk.moves);
-    const window = { id, app, frame, z: this.highest() + 1, away: false, put: 0, hidden: false, before, laid, work: null };
+    const frame = new Frame(element, before ? partOf(this, app, part) : place ? this.inReach(place) : this.freePlace(app.size(low)), desk.moves);
+    const window = { id, app, frame, z: this.highest() + 1, away: false, put: 0, hidden: false, before, part, laid, work: null };
     this.list.push(window);
     window.work = app.mount(desk.host(window));
     this.order();
@@ -175,6 +178,11 @@ export class Windows {
     const { size } = this.desk;
     const x = size.phone && size.w < 375 ? 8 : 12;
     return { x, y: TOP + 4, w: size.w - 2 * x, h: size.h - 138 };
+  }
+
+  /** So small it can be made by hand. */
+  leastOf({ least }) {
+    return least ?? { w: Math.min(420, this.desk.size.w - 32), h: LOWEST };
   }
 
   highest() {
@@ -264,7 +272,7 @@ export class Windows {
     if (!window) return;
     this.letGo(window);
     this.list = this.list.filter((other) => other !== window);
-    this.stood.set(id, { place: window.frame.place, before: window.before, ...window.laid });
+    this.stood.set(id, { place: window.frame.place, before: window.before, part: window.part, ...window.laid });
     this.tell(id, false);
     this.order();
     this.giveKeys();
@@ -275,7 +283,8 @@ export class Windows {
   }
 
   /** What is half written in it is saved, and the keys don't go on in something that isn't in front. @param {Open} window */
-  letGo({ frame, work }) {
+  letGo({ frame, work, landing }) {
+    landing?.end();
     work.save?.();
     const { activeElement } = this.desk.document;
     if (frame.element.contains(activeElement)) /** @type {HTMLElement} */ (activeElement).blur();
@@ -323,14 +332,8 @@ export class Windows {
   /** Fills the desk, or goes back to the size it had. @param {string} id */
   fill(id) {
     const window = this.get(id);
-    const { motion } = this.desk;
-    const place = window.before ? this.inReach(window.before) : this.whole();
-    window.before = window.before ? null : (window.turned ?? window.frame.place);
-    window.turned = undefined;
-    motion.begin('fill');
-    window.frame.becomes(place, () => motion.end('fill'));
-    this.desk.notes.giveWay();
-    window.frame.dropExtraRoom();
+    if (window.before) giveBack(this, window);
+    else lay(this, window, 'whole');
   }
 
   /** A window behind comes to the front, unless it is only its lights or its scroll bar you want, or it is moved with ⌘ where it lies. */
@@ -349,14 +352,14 @@ export class Windows {
     if (!edge && !bar) return;
     event.preventDefault();
     this.desk.motion.pressed(edge ? 'edge' : 'title bar');
-    const moved = () => {
-      window.before = null;
-      window.turned = undefined;
-      if (edge) window.frame.dropExtraRoom();
+    const resized = () => {
+      Object.assign(window, { before: null, turned: undefined });
+      window.frame.dropExtraRoom();
     };
     const laid = () => this.desk.notes.giveWay();
-    if (edge) resizeWindow(event, window.frame, window.app.least ?? { w: Math.min(420, this.desk.size.w - 32), h: LOWEST }, moved, laid);
-    else dragWindow(event, window.frame, this.desk.size, moved, laid);
+    if (edge) return resizeWindow(event, window.frame, this.leastOf(window.app), resized, laid);
+    window.landing = new Landing(this, window);
+    dragWindow(event, window.frame, this.desk.size, window.landing, laid);
   }
 
   /** @param {string} act @param {Element} button */
@@ -368,7 +371,7 @@ export class Windows {
     if (act === 'share') this.desk.palette.share(id);
   }
 
-  /** The screen has another size: what fills the desk goes on filling it, and nothing else is out of reach. */
+  /** The screen has another size: what fills the desk or a part of it goes on doing so, and nothing else is out of reach. */
   fit() {
     this.stood.clear();
     const { w, h, phone } = this.desk.size;
@@ -384,7 +387,7 @@ export class Windows {
           window.turned = undefined;
         } else if (place.x + place.w > w || place.y + place.h > h - DOCK) window.turned = place;
       }
-      window.frame.place = window.before || window.turned ? this.whole() : this.inReach(window.frame.place);
+      window.frame.place = window.before || window.turned ? partOf(this, window.app, window.before && window.part) : this.inReach(window.frame.place);
       window.frame.put();
       const { place } = window.frame;
       if (place.w !== was.w || (!phone && place.h !== was.h)) window.frame.dropExtraRoom(); // the keys of a phone only take some of its height
