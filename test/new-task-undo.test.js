@@ -284,3 +284,29 @@ for (const reload of [false, true])
     b.click(b.button(/^Try Again$/, `${ASKS} button`));
     await until(mateo, () => row(mateo, 'Call the printer')?.classList.contains('done'), 'it is back, with her tick');
   });
+
+test('Try Again on a task that somebody has put back meanwhile asks about your tick, and doesn’t lose it', async () => {
+  const park = await lend();
+  const [nora, mateo] = [await comeIn(park, 'nora'), await comeIn(park, 'mateo')];
+  for (const b of [nora, mateo]) b.desk.open('tasks');
+  add(mateo, 'Call the printer');
+  mateo.key('Escape');
+  await until(nora, () => row(nora, 'Call the printer'), 'Nora sees it');
+  await until(mateo, () => mateo.store.state === 'live', 'it is saved');
+  nora.net.pull();
+  mateo.desk.undo();
+  await until(mateo, () => mateo.store.state === 'live' && !row(mateo, 'Call the printer'), 'it is taken away');
+  nora.click(row(nora, 'Call the printer'));
+  nora.net.cut = false;
+  await until(nora, () => nora.has(ASKS) && nora.store.state === 'live', 'she is asked');
+  park.instead.push(() => new No(403, 'forbidden', 'not now'));
+  nora.click(nora.button(/^Put it back$/, `${ASKS} button`));
+  await until(nora, () => nora.has(ASKS) && /was not saved/.test(nora.text(ASKS)) && !row(nora, 'Call the printer'), 'it is refused');
+  redo(mateo);
+  await until(nora, () => row(nora, 'Call the printer'), 'he has put it back');
+  nora.click(nora.button(/^Try Again$/, `${ASKS} button`));
+  assert.equal(nora.text(`${ASKS} span`), 'Mateo opened “Call the printer” while you did the opposite.');
+  nora.click(nora.button(/^Tick it$/, `${ASKS} button`));
+  await until(mateo, () => row(mateo, 'Call the printer').classList.contains('done'), 'her tick is on it');
+  assert.ok(!(await again(park, nora)).has(ASKS), 'and nobody is asked twice');
+});

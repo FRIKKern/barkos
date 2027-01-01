@@ -54,7 +54,8 @@ export const tasks = (plant) => [
   ]),
   ...plant('new-task-undo', 'desk/clash.js', [
     ['a task that couldn’t be put back is taken for a new one', '!isMet && missed()', 'missed()'],
-    ['a task that couldn’t be put back has no way back when nobody was first', "code === 'clash' && change", 'change'],
+    ['a tick is lost when somebody else has put the task back first', '!missed() && !this.isAsWanted(change)', 'false'],
+    ['a task that couldn’t be put back has no way back when nobody was first', "code === 'clash' && wasThere", 'wasThere'],
     ['Try Again after a reload doesn’t say what a task is put back on top of', 'store.version(edit) ?? edit.rev', 'edit.rev'],
   ]),
   ...plant('new-task-undo', 'desk/fields.js', [

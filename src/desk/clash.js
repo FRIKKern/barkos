@@ -116,11 +116,14 @@ export class Clashes {
     const file = change.edits.find(({ type, set }) => type === 'file' && set?.kind);
     const { desk } = this;
     // somebody was first with what the store has a version of: then the question is who, and what they did
-    const isMet = code === 'clash' && change.edits.some((edit) => desk.store.version(edit) !== undefined);
+    const wasThere = change.edits.some((edit) => desk.store.version(edit) !== undefined);
+    const isMet = code === 'clash' && wasThere;
     const missed = () => desk.apps.map((app) => app.missed?.(desk.services, change)).find(Boolean);
     const words = !file && !isMet && missed();
     if (!file && !words) return false;
     const run = () => {
+      // somebody may have put it back meanwhile, and not as you left it
+      if (words && wasThere && !missed() && !this.isAsWanted(change)) return this.ask(key, change, {}, seen);
       // another tab may have tried already
       if (words) return seen(), void (missed() && desk.commit(this.onTopOfNow(change)));
       seen();
