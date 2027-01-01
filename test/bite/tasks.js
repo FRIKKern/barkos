@@ -52,6 +52,7 @@ export const tasks = (plant) => [
     ['⌘Z that took nothing is counted', 'if (desk.lastDone()?.id !== last) at.beyond += 1;', 'at.beyond += 1;'],
     ['⇧⌘Z never comes back to the letters', 'at.beyond = Math.max(0, at.beyond - 1);', ''],
   ]),
+  ...plant('new-task-undo', 'desk/clash.js', [['a task that couldn’t be put back is taken for a new one, and Try Again loses it', 'isNew() && desk.apps', 'desk.apps']]),
   ...plant('new-task-undo', 'desk/fields.js', [
     ['a new letter stands behind a task that was taken back before it', "...(last === 'write' && { beyond: 0 })", ''],
     ['the letters can’t be had again when the list is drawn anew around the field', 'queueMicrotask(leave)', 'leave()'],

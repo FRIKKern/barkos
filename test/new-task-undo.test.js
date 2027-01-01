@@ -226,3 +226,36 @@ for (const wasDone of [false, true])
     assert.deepEqual([task().who, task().order, task().state], [who, order, wasDone ? 'open' : 'done']);
     assert.ok(!(await again(park, later)).has(ASKS), 'and nobody is asked twice');
   });
+
+test('a task that couldn’t be put back, for it stood there again, and is gone once more can be put back after a reload', async () => {
+  const park = await lend();
+  const [nora, mateo] = [await comeIn(park, 'nora'), await comeIn(park, 'mateo')];
+  for (const b of [nora, mateo]) b.desk.open('tasks');
+  add(mateo, 'Call the printer');
+  mateo.key('Escape');
+  const task = () => park.store.list('osTask').find(({ title }) => title === 'Call the printer');
+  const takesAway = async () => {
+    mateo.desk.undo();
+    await until(mateo, () => mateo.store.state === 'live' && !task().who, 'it is taken away');
+  };
+  await until(nora, () => row(nora, 'Call the printer'), 'Nora sees it');
+  await until(mateo, () => mateo.store.state === 'live', 'it is saved');
+  nora.net.pull();
+  await takesAway();
+  nora.click(row(nora, 'Call the printer'));
+  nora.net.cut = false;
+  await until(nora, () => nora.has(ASKS) && nora.store.state === 'live', 'she is asked');
+  nora.net.pull();
+  await until(nora, () => nora.store.state === 'offline', 'the net is gone');
+  nora.click(nora.button(/^Put it back$/, `${ASKS} button`));
+  redo(mateo);
+  await until(mateo, () => mateo.store.state === 'live' && task().who, 'he has it back');
+  nora.net.cut = false;
+  await until(nora, () => nora.has(ASKS), 'she is asked again');
+  await takesAway();
+  const later = await again(park, nora);
+  await until(later, () => later.has(ASKS), 'and after a reload');
+  assert.equal(later.text(`${ASKS} span`), 'Mateo took “Call the printer” away while you ticked it.');
+  later.click(later.button(/^Put it back$/, `${ASKS} button`));
+  await until(mateo, () => row(mateo, 'Call the printer')?.classList.contains('done'), 'it is back, with her tick');
+});

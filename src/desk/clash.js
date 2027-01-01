@@ -115,7 +115,9 @@ export class Clashes {
   retryFile(key, change, why, seen) {
     const file = change.edits.find(({ type, set }) => type === 'file' && set?.kind);
     const { desk } = this;
-    const missed = () => desk.apps.map((app) => app.missed?.(desk.services, change)).find(Boolean);
+    // what the store has a version of was there before, and has been taken away: that is another question
+    const isNew = () => change.edits.every((edit) => desk.store.version(edit) === undefined);
+    const missed = () => isNew() && desk.apps.map((app) => app.missed?.(desk.services, change)).find(Boolean);
     const words = !file && missed();
     if (!file && !words) return false;
     const run = () => {
