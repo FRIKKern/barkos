@@ -39,7 +39,8 @@ export const tasks = (plant) => [
   ...plant('new-task', 'desk/clash.js', [
     ['a refused task is gone, and only the reason is said', 'if (!file && !words) return false;', 'if (!file) return false;'],
     ['a refused task is lost when your tick on it still waits', 'desk.content.one(type, id)?.title', 'desk.content.one(type, id)'],
-    ['Try Again on a task does nothing', 'if (words) return void desk.commit(this.onTopOfNow(change));', 'if (words) return;'],
+    ['Try Again on a task does nothing', 'if (words) return void desk.commit(this.onTopOfNow(this.withYours(change)));', 'if (words) return;'],
+    ['Try Again on a task takes your tick off it', 'this.withYours(change)', 'change'],
   ]),
   ...plant('new-task', 'desk/hosts.js', [['the task of somebody without a name is yours on every desk', 'author: desk.me === ANYBODY ? desk.store.me.id : desk.me,', 'author: desk.me,']]),
   ...plant('new-task', 'store/edits.js', [['a task that is taken back leaves an empty line', 'return values.length > 0 && values.every((value) => value === null);', 'return false;']]),

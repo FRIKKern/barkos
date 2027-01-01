@@ -129,13 +129,26 @@ export class Clashes {
     const run = () => {
       if (words && stands()) return settle();
       seen();
-      if (words) return void desk.commit(this.onTopOfNow(change));
+      if (words) return void desk.commit(this.onTopOfNow(this.withYours(change)));
       if (!desk.content.one('file', file.id)) desk.commit(change);
       desk.open(file.id);
     };
     const says = words ? `“${words}” was not saved. ${say}` : `The ${file.set.kind} you made was not saved. ${say}`;
     desk.notes.ask(key, () => ({ says, choices: [{ text: 'Not Now' }, { text: 'Try Again', run }] }));
     return true;
+  }
+
+  /**
+   * What you have done since with a thing that was refused, as a tick, and not what it was made with. The thing itself can't be shown
+   * without its words, but the list of what has been done knows, whether the tick still waits or is saved.
+   * @param {Change} change @returns {Change}
+   */
+  withYours(change) {
+    const changes = this.desk.content.all('change'); // the last first
+    const since = changes.filter((one) => !one.undone && isDoing(changes, one)).flatMap(({ edits }) => edits);
+    const last = ({ type, id }, field) => since.find((edit) => edit.type === type && edit.id === id && edit.set && field in edit.set);
+    const yours = (edit) => Object.fromEntries(Object.entries(edit.set).map(([field, first]) => [field, last(edit, field)?.set[field] ?? first]));
+    return { ...change, edits: change.edits.map((edit) => (edit.set ? { ...edit, set: yours(edit) } : edit)) };
   }
 
   /** @param {string} key @param {Change} change @param {How} how @param {() => void} [answered] */
