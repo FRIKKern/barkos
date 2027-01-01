@@ -47,10 +47,11 @@ export const tasks = (plant) => [
   ...plant('new-task', 'store/barkpark/shape.js', [['on a Barkpark the clock stops for the day when a task is brought back', 'return takenBack(doc) ?? doc;', 'return doc;']]),
   ...plant('new-task-undo', 'desk/editing.js', [
     ['⌘Z stops when the letters are taken back', "return what === 'undo' || !fields", 'return !fields'],
-    ['⇧⌘Z brings back the letters before the task', ' || Boolean(fields.at.beyond && desk.lastUndone())', ''],
-    ['⇧⌘Z waits for a task that never went', 'Boolean(fields.at.beyond && desk.lastUndone())', 'Boolean(fields.at.beyond)'],
-    ['⌘Z that took nothing is counted', 'if (desk.lastDone()?.id !== last) at.beyond += 1;', 'at.beyond += 1;'],
-    ['⇧⌘Z never comes back to the letters', 'at.beyond = Math.max(0, at.beyond - 1);', ''],
+    ['⇧⌘Z brings back the letters before the task', ' || fields.at.beyond.has(desk.lastUndone()?.undoes)', ''],
+    ['a task that couldn’t be taken back is in the way of the letters', 'fields.at.beyond.has(desk.lastUndone()?.undoes)', 'Boolean(fields.at.beyond.size && desk.lastUndone())'],
+    ['⇧⌘Z waits for a task that never went', 'fields.at.beyond.has(desk.lastUndone()?.undoes)', 'Boolean(fields.at.beyond.size)'],
+    ['a task that couldn’t be brought back is in the way of the letters', '        at.beyond.delete(desk.lastUndone()?.undoes);\n', ''],
+    ['⇧⌘Z brings back first what was gone before the letters', 'fields.at.beyond.has(desk.lastUndone()?.undoes)', 'Boolean(desk.lastUndone())'],
   ]),
   ...plant('new-task-undo', 'desk/clash.js', [
     ['a task that couldn’t be put back is taken for a new one', '!isMet && missed()', 'missed()'],
@@ -59,7 +60,7 @@ export const tasks = (plant) => [
     ['Try Again after a reload doesn’t say what a task is put back on top of', 'store.version(edit) ?? edit.rev', 'edit.rev'],
   ]),
   ...plant('new-task-undo', 'desk/fields.js', [
-    ['a new letter stands behind a task that was taken back before it', "...(last === 'write' && { beyond: 0 })", ''],
+    ['a new letter stands behind a task that was taken back before it', "...(last === 'write' && { beyond: new Set() })", ''],
     ['the letters can’t be had again when the list is drawn anew around the field', 'queueMicrotask(leave)', 'leave()'],
   ]),
   ...plant('new-task-undo', 'apps/tasks/index.js', [

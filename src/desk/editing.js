@@ -81,10 +81,10 @@ export class Editing {
     const { desk } = this;
     const { fields } = desk;
     if (field?.dataset.letsGo === undefined || field.value || fields.can(field, 'undo')) return false;
-    return what === 'undo' || !fields.can(field, 'redo') || Boolean(fields.at.beyond && desk.lastUndone());
+    return what === 'undo' || !fields.can(field, 'redo') || fields.at.beyond.has(desk.lastUndone()?.undoes);
   }
 
-  /** ⌘Z and ⇧⌘Z on the desk, from a field that lets go: it is counted how far beyond its own letters the person has gone. @returns {Hand} */
+  /** ⌘Z and ⇧⌘Z on the desk, from a field that lets go: what ⌘Z takes back is remembered, for it comes back before the letters do. @returns {Hand} */
   beyond() {
     const { desk } = this;
     const { at } = desk.fields;
@@ -92,12 +92,12 @@ export class Editing {
     return {
       ...hand,
       undo: () => {
-        const last = desk.lastDone()?.id;
+        const last = desk.lastDone();
+        if (last) at.beyond.add(last.id);
         hand.undo();
-        if (desk.lastDone()?.id !== last) at.beyond += 1;
       },
       redo: () => {
-        at.beyond = Math.max(0, at.beyond - 1);
+        at.beyond.delete(desk.lastUndone()?.undoes);
         hand.redo();
       },
     };

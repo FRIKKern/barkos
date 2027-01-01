@@ -18,7 +18,7 @@ export class Fields {
   /** @param {Document} document */
   constructor(document) {
     this.document = document;
-    /** The field the person is in, what it held then, what it holds now, what was last done in it, and how many times ⌘Z has gone beyond it (editing.js). @type {{ field: HTMLInputElement, was: string, is: string, last: 'write' | 'undo' | 'redo' | null, beyond: number } | null} */
+    /** The field the person is in, what it held then, what it holds now, what was last done in it, and the changes ⌘Z has taken back beyond it (editing.js). @type {{ field: HTMLInputElement, was: string, is: string, last: 'write' | 'undo' | 'redo' | null, beyond: Set<string | null | undefined> } | null} */
     this.at = null;
     const on = (name, listen) => document.addEventListener(name, (event) => listen(event, fieldOf(event.target)), true);
     on('focusin', (_, field) => field && this.see(field));
@@ -47,14 +47,14 @@ export class Fields {
   /** @param {HTMLInputElement} field */
   see(field) {
     const { value } = field;
-    if (this.at?.field !== field || this.at.is !== value) this.at = { field, was: value, is: value, last: null, beyond: 0 };
+    if (this.at?.field !== field || this.at.is !== value) this.at = { field, was: value, is: value, last: null, beyond: new Set() };
     return this.at;
   }
 
   /** @param {HTMLInputElement} field @param {'write' | 'undo' | 'redo'} last */
   did(field, last) {
     const at = this.at?.field === field ? this.at : this.see(field);
-    Object.assign(at, { is: field.value, last, ...(last === 'write' && { beyond: 0 }) });
+    Object.assign(at, { is: field.value, last, ...(last === 'write' && { beyond: new Set() }) });
   }
 
   /** @param {HTMLInputElement} field @param {'undo' | 'redo'} what */

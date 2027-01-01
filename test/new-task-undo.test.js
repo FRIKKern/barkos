@@ -107,6 +107,40 @@ test('a letter after ⌘Z begins anew: ⇧⌘Z brings back that letter, and no t
   assert.equal(row(mateo, 'Call the printer'), undefined);
 });
 
+test('a task that couldn’t be taken back is not in the way: ⇧⌘Z brings back the letters', async () => {
+  const park = await lend();
+  const nora = await comeIn(park, 'nora');
+  nora.desk.open('tasks');
+  add(nora, 'Call the printer');
+  add(nora, 'Order the tape');
+  nora.command('z');
+  await until(nora, () => nora.store.state === 'live' && !row(nora, 'Order the tape'), 'one is taken away before she writes');
+  write(nora, 'Ord');
+  nora.command('z');
+  park.instead.push(() => new No(403, 'forbidden', 'not now'));
+  nora.command('z');
+  await until(nora, () => /You can see this, but not change it/.test(nora.document.body.textContent) && row(nora, 'Call the printer'), 'it is refused');
+  redo(nora);
+  assert.equal(nora.one(FIELD).value, 'Ord');
+  assert.equal(row(nora, 'Order the tape'), undefined);
+});
+
+test('nor is a task that couldn’t be brought back: the next ⇧⌘Z brings back the letters', async () => {
+  const park = await lend();
+  const nora = await comeIn(park, 'nora');
+  nora.desk.open('tasks');
+  add(nora, 'Call the printer');
+  write(nora, 'Ord');
+  nora.command('z');
+  nora.command('z');
+  await until(nora, () => nora.store.state === 'live' && !row(nora, 'Call the printer'), 'it is taken away');
+  park.instead.push(() => new No(403, 'forbidden', 'not now'));
+  redo(nora);
+  await until(nora, () => /You can see this, but not change it/.test(nora.document.body.textContent) && !row(nora, 'Call the printer'), 'it is refused');
+  redo(nora);
+  assert.equal(nora.one(FIELD).value, 'Ord');
+});
+
 for (const [choice, isBack] of [[/^Leave it so$/, false], [/^Put it back$/, true]])
   test(`a task that was taken away while you ticked it is asked about (${isBack ? 'it comes back, ticked' : 'it stays away'})`, async () => {
     const { nora, mateo, run } = await two();
