@@ -95,8 +95,9 @@ class Node {
   }
   remove() {
     if (!this.parentNode) return;
-    const { parentNode } = this;
-    this.ownerDocument.selection.removing(this);
+    const { ownerDocument, parentNode } = this;
+    for (let at = ownerDocument.activeElement; at; at = at.parentNode) if (at === this) ownerDocument.body.takeFocus(); // as in Chrome, before it is gone
+    ownerDocument.selection.removing(this);
     parentNode.childNodes.splice(parentNode.childNodes.indexOf(this), 1);
     this.parentNode = null;
     this.ownerDocument.changed(parentNode, 'childList');
@@ -332,12 +333,12 @@ export class Element extends Node {
     if (!this.isConnected || before === this) return;
     for (let node = this; node; node = node.parentNode) if (node.inert) return;
     this.ownerDocument.activeElement = this;
-    const tell = (type, target) => {
+    const tell = (type, target, relatedTarget = null) => {
       const path = [this.ownerDocument];
       for (let node = target; node; node = node.parentNode) path.splice(-1, 0, node);
-      for (const listen of [...(this.ownerDocument.listeners.get(`${type} first`) ?? []), ...path.flatMap((node) => node.listeners.get(type) ?? [])]) listen({ type, target });
+      for (const listen of [...(this.ownerDocument.listeners.get(`${type} first`) ?? []), ...path.flatMap((node) => node.listeners.get(type) ?? [])]) listen({ type, target, relatedTarget });
     };
-    tell('focusout', before);
+    tell('focusout', before, this === this.ownerDocument.body ? null : this);
     if (this.ownerDocument.activeElement === this) tell('focusin', this);
   }
   blur() {

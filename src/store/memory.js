@@ -161,10 +161,15 @@ export class MemoryStore {
     }
   }
 
+  /** @param {{ type: string, id: string }} thing */
+  version(thing) {
+    return this.shown.get(keyOf(thing))?.rev;
+  }
+
   /** @param {Change} change */
   commit({ label, edits }) {
     for (const edit of edits) {
-      const isThere = this.shown.get(keyOf(edit))?.rev !== undefined;
+      const isThere = this.version(edit) !== undefined;
       if (edit.set && edit.rev === undefined && isThere) throw new Error(`“${label}” doesn’t say what it is written on top of; see onTopOf`);
     }
     return this.make({ label, edits, undoes: null });

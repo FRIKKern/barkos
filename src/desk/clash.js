@@ -8,7 +8,7 @@ import { onTopOf, sameContent } from '../store/edits.js';
  *
  * It is the same whether the no comes at once or to something that waited through a reload, when whoever made the change is
  * no longer there to explain it. So the words belong to the thing and not to the button: an app says how a clash in its own
- * things is told (`met`), and what no app knows is told in general.
+ * things is told (`met`, or `gone` when somebody has taken the thing away), and what no app knows is told in general.
  *
  * The question follows along. If the other value changes again while you think, you see that, and your choice is made on top
  * of what you see.
@@ -26,6 +26,7 @@ import { onTopOf, sameContent } from '../store/edits.js';
  * @property {any} [mine]
  * @property {any} theirs
  * @property {Record<string, any>} set everything you put in the same thing
+ * @property {string} [rev] the version `theirs` is from, also when the whole thing is gone
  * @property {string} who the last one, besides you, to change it since you saw it
  * @property {boolean} isLast whether `theirs` is as they left it, or you have changed it since, in another way or another window
  * @property {boolean} isUndo you didn't write `mine` now: it is what undo would have brought back
@@ -231,12 +232,12 @@ export class Clashes {
         const since = this.since({ type, id, field, saw });
         const other = since.find((one) => one.by !== store.me.id);
         const who = other ? capital(this.desk.whoDid(other)) : 'You, in another window,';
-        return { type, id, field, mine, set, theirs: this.now({ type, id }, field), who, isLast: !other || other === since[0], isUndo: Boolean(how.back), again };
+        return { type, id, field, mine, set, theirs: this.now({ type, id }, field), rev: store.version({ type, id }), who, isLast: !other || other === since[0], isUndo: Boolean(how.back), again };
       }),
     );
     for (const app of apps)
       for (const value of values) {
-        const told = this.desk.content.one(value.type, value.id) && app.met?.(services, value);
+        const told = this.desk.content.one(value.type, value.id) ? app.met?.(services, value) : app.gone?.(services, value);
         if (told) return { ...told, choices: told.choices.length ? told.choices : [PUT_AWAY] };
       }
     const other = values.find(({ mine, theirs }) => !sameContent(mine, theirs));

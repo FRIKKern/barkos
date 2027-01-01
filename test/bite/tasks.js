@@ -35,7 +35,7 @@ export const tasks = (plant) => [
     ['marking what is written, and letting go beside it, saves it half done', "this.isMarking || event.target.closest('.tkn')", "event.target.closest('.tkn')"],
   ]),
   ...plant('new-task', 'styles/apps.css', [['on a phone the field is lower than its words', ' .tkn span[data-words] { line-height: 20px; }', '']]),
-  ...plant('new-task', 'desk/editing.js', [['⌘Z after Enter does nothing', "field?.dataset.letsGo !== undefined && !field.value", 'false && !field.value']]),
+  ...plant('new-task', 'desk/editing.js', [['⌘Z after Enter does nothing', 'if (field?.dataset.letsGo === undefined || field.value', 'if (true || field.value']]),
   ...plant('new-task', 'desk/clash.js', [
     ['a refused task is gone, and only the reason is said', 'if (!file && !words) return false;', 'if (!file) return false;'],
     ['Try Again on a task does nothing', '(missed() && desk.commit(change))', 'missed()'],
@@ -45,4 +45,22 @@ export const tasks = (plant) => [
   ...plant('new-task', 'store/barkpark/usable.js', [['on a Barkpark a task that is taken back stays on the other desks', '  if (empty) return empty;\n', '']]),
   ...plant('new-task', 'store/barkpark/usable.js', [['on a Barkpark a task that is taken back can’t be had again', ', who: null, state: null, order: null }', ' }']]),
   ...plant('new-task', 'store/barkpark/shape.js', [['on a Barkpark the clock stops for the day when a task is brought back', 'return takenBack(doc) ?? doc;', 'return doc;']]),
+  ...plant('new-task-undo', 'desk/editing.js', [
+    ['⌘Z stops when the letters are taken back', "return what === 'undo' || !fields", 'return !fields'],
+    ['⇧⌘Z brings back the letters before the task', ' || Boolean(fields.at.beyond && desk.lastUndone())', ''],
+    ['⇧⌘Z waits for a task that never went', 'Boolean(fields.at.beyond && desk.lastUndone())', 'Boolean(fields.at.beyond)'],
+    ['⌘Z that took nothing is counted', 'if (desk.lastDone()?.id !== last) at.beyond += 1;', 'at.beyond += 1;'],
+    ['⇧⌘Z never comes back to the letters', 'at.beyond = Math.max(0, at.beyond - 1);', ''],
+  ]),
+  ...plant('new-task-undo', 'desk/fields.js', [
+    ['a new letter stands behind a task that was taken back before it', "...(last === 'write' && { beyond: 0 })", ''],
+    ['the letters can’t be had again when the list is drawn anew around the field', 'queueMicrotask(leave)', 'leave()'],
+  ]),
+  ...plant('new-task-undo', 'apps/tasks/index.js', [
+    ['a task that is taken away while you tick it is told as any other clash', '  gone,\n', ''],
+    ['a task that is put back is nobody’s', '{ ...was, state: mine }', '{ title: was.title, state: mine }'],
+    ['a task that is put back doesn’t say what it is put on top of', '{ type, id, rev }', '{ type, id }'],
+    ['a task that is put back has lost your tick', '{ ...was, state: mine }', 'was'],
+    ['undo of a tick is told as a tick', "(mine === 'done') !== isUndo", "mine === 'done'"],
+  ]),
 ];
