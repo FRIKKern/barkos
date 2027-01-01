@@ -12,6 +12,7 @@ import { halfWritten } from './half-written.js';
 import { mac } from './mac.js';
 import { speed } from './speed.js';
 import { table } from './table.js';
+import { questions } from './questions.js';
 import { tasks } from './tasks.js';
 import { then } from './then.js';
 import { theme } from './theme.js';
@@ -120,7 +121,7 @@ export const faults = [
 
   ...barkbot(plant), ...fields(plant),
   ...files(plant),
-  ...fits(plant), ...table(plant), ...tasks(plant), ...halfWritten(plant),
+  ...fits(plant), ...table(plant), ...questions(plant), ...tasks(plant), ...halfWritten(plant),
 
   // ---------- light and dark ----------
   ...theme(plant),
@@ -143,7 +144,6 @@ export const faults = [
     ['it asks though what you wanted stands there', '(this.isAsWanted(change) ? notes.unask(key) : notes.redraw(key))', 'notes.redraw(key)'],
   ]),
   ...plant('meanwhile', 'store/memory.js', [['a question is gone after a reload, and your number with it', '...this.told, ', '']]),
-  ...plant('meanwhile', 'desk/clash.js', [['what settled itself is asked about after a reload', 'this.together(change, how)) return seen();', 'this.together(change, how)) return;']]),
   ...plant('meanwhile', 'store/memory.js', [['what you have undone comes back, or is asked about', 'const isWanted = ended.length % 2 === 1;', 'const isWanted = true;']]),
   ...plant('question', 'desk/palette.js', [['⌘K answers about something else the second time', 'this.lastAnswer = null;', '']]),
   ...plant('gate', 'desk/clash.js', [
@@ -155,7 +155,6 @@ export const faults = [
   ...plant('together', 'desk/desk.js', [
     ['a refused number is said to have been saved', '      this.notes.clear();\n      const seen', '      const seen'],
   ]),
-  ...plant('together', 'desk/notes.js', [['the question goes away before it is answered', "    this.fadeOut(this.note);\n    this.note = null;", "    this.element.replaceChildren();\n    this.note = null;\n    this.questions = [];\n    this.question = null;"]]),
   ...plant('together', 'desk/time.js', [['two people move the same units twice', '${this.now().toISOString()} ${number}', '2027-01-14T14:20:00.000Z']]),
   ...plant('memory-store', 'store/place.js', [
     ['the same thing is taken back twice from two windows', 'if (undone?.undone) return null;', ''],

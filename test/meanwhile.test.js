@@ -188,3 +188,26 @@ test('a question goes away by itself when what stands there is what you wanted',
   set(mateo, 'GB', 6300);
   await until(nora, () => !question(nora), 'he writes the same as she did, and there is nothing to ask');
 });
+
+test('a question behind another goes away by itself too, and isn’t asked after a reload', async () => {
+  const barkpark = await lend();
+  const [first, mateo] = await both(barkpark);
+  for (const [id, his, hers] of [['GB', 7500, '6300'], ['IT', 2600, '2500']]) {
+    first.double(`.tr[data-market="${id}"] [data-stock]`);
+    first.write('.rows input', hers);
+    set(mateo, id, his);
+    await until(mateo, () => barkpark.units(id) === his, 'Mateo has saved');
+    first.key('Enter');
+    await until(first, () => question(first), 'she is asked');
+  }
+  const note = (b) => b.text('.note.asks');
+  await until(first, () => /1 more/.test(note(first)), 'the other waits behind the first');
+  set(mateo, 'IT', 2500);
+  await until(first, () => !/more/.test(note(first)), 'he writes the same as she did, and nothing waits behind');
+  const nora = await again(barkpark, first);
+  await until(nora, () => question(nora), 'the first is asked again');
+  assert.doesNotMatch(note(nora), /more/);
+  nora.click(nora.button(/^Keep 7,500$/, '.note.asks button'));
+  await quiet(nora, mateo);
+  assert.equal(nora.has('.note.asks'), false);
+});
