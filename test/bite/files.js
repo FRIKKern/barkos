@@ -100,11 +100,11 @@ export const files = (plant) => [
     ['the browser takes back one more on Redo', 'else writing.redo();', 'else writing.undo();'],
   ]),
   ...plant('files', 'desk/desk.js', [
-    ['a refused page has no way back', 'if (this.clashes.retryFile(made.id, change, no.say, seen)) return;', ''],
+    ['a refused page has no way back', 'if (this.clashes.retryFile(made.id, change, no, seen)) return;', ''],
     ['others see you looking in Files', 'if (front?.app.own) return this.here.turnTo(undefined);', ''],
   ]),
   ...plant('files', 'desk/clash.js', [
-    ['a reload loses the way back to a refused page', 'if (this.retryFile(one.id, change, one.say, seen)) continue;', ''],
+    ['a reload loses the way back to a refused page', 'if (this.retryFile(one.id, change, one, seen)) continue;', ''],
     ['Try Again makes no file for the draft', "if (!desk.content.one('file', file.id)) desk.commit(change);", ''],
     ['a second tab tries to make a file that has been saved', "if (!desk.content.one('file', file.id)) ", ''],
   ]),

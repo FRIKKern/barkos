@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { again, comeIn, lend, until } from './help/lent.js';
 import { add, FIELD, hasKeys, row, saved, write } from './help/new-task.js';
 import { two } from './help/pages.js';
+import { No } from './store/fake-documents.js';
 
 /** ⌘Z on the line a task is written on goes on to the desk when the letters are taken back, and a task that is gone can be had back with your tick on it. */
 
@@ -259,3 +260,27 @@ test('a task that couldn’t be put back, for it stood there again, and is gone 
   later.click(later.button(/^Put it back$/, `${ASKS} button`));
   await until(mateo, () => row(mateo, 'Call the printer')?.classList.contains('done'), 'it is back, with her tick');
 });
+
+for (const reload of [false, true])
+  test(`a task that couldn’t be put back, though nobody was first, can be tried again${reload ? ' after a reload' : ''}`, async () => {
+    const park = await lend();
+    const [nora, mateo] = [await comeIn(park, 'nora'), await comeIn(park, 'mateo')];
+    for (const b of [nora, mateo]) b.desk.open('tasks');
+    add(mateo, 'Call the printer');
+    mateo.key('Escape');
+    await until(nora, () => row(nora, 'Call the printer'), 'Nora sees it');
+    await until(mateo, () => mateo.store.state === 'live', 'it is saved');
+    nora.net.pull();
+    mateo.desk.undo();
+    await until(mateo, () => mateo.store.state === 'live' && !row(mateo, 'Call the printer'), 'it is taken away');
+    nora.click(row(nora, 'Call the printer'));
+    nora.net.cut = false;
+    await until(nora, () => nora.has(ASKS) && nora.store.state === 'live', 'she is asked');
+    park.instead.push(() => new No(403, 'forbidden', 'not now'));
+    nora.click(nora.button(/^Put it back$/, `${ASKS} button`));
+    await until(nora, () => /You can see this, but not change it/.test(nora.document.body.textContent), 'it is refused');
+    const b = reload ? await again(park, nora) : nora;
+    await until(b, () => b.has(ASKS) && /^“Call the printer” was not saved/.test(b.text(ASKS)), 'she is told in its own words');
+    b.click(b.button(/^Try Again$/, `${ASKS} button`));
+    await until(mateo, () => row(mateo, 'Call the printer')?.classList.contains('done'), 'it is back, with her tick');
+  });

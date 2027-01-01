@@ -100,7 +100,7 @@ export class Clashes {
       }
       const how = { back: one.undoes !== null, undoes: one.undoes ?? undefined };
       late.set(one.id, () => desk.notes.unask(one.id));
-      if (this.retryFile(one.id, change, one.say, seen)) continue;
+      if (this.retryFile(one.id, change, one, seen)) continue;
       if (one.code !== 'clash') desk.notes.ask(one.id, () => ({ says: `“${change.label}” was not saved. ${one.say}`, choices: [PUT_AWAY] }), seen);
       else if (this.together(change, how)) seen();
       else this.ask(one.id, change, how, seen);
@@ -110,24 +110,24 @@ export class Clashes {
   /**
    * The file is the way back to its drafts. What else an app has made out of somebody's words (its `missed`) stands nowhere now, so they are
    * said whole. Keep the question until somebody tries again, even through a reload.
-   * @param {string} key @param {Change} change @param {string} why @param {() => void} seen
+   * @param {string} key @param {Change} change @param {{ say?: string, code?: string }} no @param {() => void} seen
    */
-  retryFile(key, change, why, seen) {
+  retryFile(key, change, { say, code }, seen) {
     const file = change.edits.find(({ type, set }) => type === 'file' && set?.kind);
     const { desk } = this;
-    // what the store has a version of was there before, and has been taken away: that is another question
-    const isNew = () => change.edits.every((edit) => desk.store.version(edit) === undefined);
-    const missed = () => isNew() && desk.apps.map((app) => app.missed?.(desk.services, change)).find(Boolean);
-    const words = !file && missed();
+    // somebody was first with what the store has a version of: then the question is who, and what they did
+    const isMet = code === 'clash' && change.edits.some((edit) => desk.store.version(edit) !== undefined);
+    const missed = () => desk.apps.map((app) => app.missed?.(desk.services, change)).find(Boolean);
+    const words = !file && !isMet && missed();
     if (!file && !words) return false;
     const run = () => {
       // another tab may have tried already
-      if (words) return seen(), void (missed() && desk.commit(change));
+      if (words) return seen(), void (missed() && desk.commit(this.onTopOfNow(change)));
       seen();
       if (!desk.content.one('file', file.id)) desk.commit(change);
       desk.open(file.id);
     };
-    const says = words ? `“${words}” was not saved. ${why}` : `The ${file.set.kind} you made was not saved. ${why}`;
+    const says = words ? `“${words}” was not saved. ${say}` : `The ${file.set.kind} you made was not saved. ${say}`;
     desk.notes.ask(key, () => ({ says, choices: [{ text: 'Not Now' }, { text: 'Try Again', run }] }));
     return true;
   }
@@ -216,9 +216,11 @@ export class Clashes {
     return true;
   }
 
-  /** The same change, made on top of what can be seen now. @param {Change} change @returns {Change} */
+  /** The same change, made on top of what can be seen now, also where something has been taken away. @param {Change} change @returns {Change} */
   onTopOfNow(change) {
-    return { ...change, edits: change.edits.map((edit) => (edit.set ? { ...edit, ...onTopOf(this.desk.content.one(edit.type, edit.id) ?? edit, edit.set) } : edit)) };
+    const { content, store } = this.desk;
+    const now = (edit) => content.one(edit.type, edit.id) ?? { ...edit, rev: store.version(edit) ?? edit.rev };
+    return { ...change, edits: change.edits.map((edit) => (edit.set ? { ...edit, ...onTopOf(now(edit), edit.set) } : edit)) };
   }
 
   /**

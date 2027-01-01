@@ -38,7 +38,7 @@ export const tasks = (plant) => [
   ...plant('new-task', 'desk/editing.js', [['⌘Z after Enter does nothing', 'if (field?.dataset.letsGo === undefined || field.value', 'if (true || field.value']]),
   ...plant('new-task', 'desk/clash.js', [
     ['a refused task is gone, and only the reason is said', 'if (!file && !words) return false;', 'if (!file) return false;'],
-    ['Try Again on a task does nothing', '(missed() && desk.commit(change))', 'missed()'],
+    ['Try Again on a task does nothing', '(missed() && desk.commit(this.onTopOfNow(change)))', 'missed()'],
   ]),
   ...plant('new-task', 'desk/hosts.js', [['the task of somebody without a name is yours on every desk', 'author: desk.me === ANYBODY ? desk.store.me.id : desk.me,', 'author: desk.me,']]),
   ...plant('new-task', 'store/edits.js', [['a task that is taken back leaves an empty line', 'return values.length > 0 && values.every((value) => value === null);', 'return false;']]),
@@ -52,7 +52,11 @@ export const tasks = (plant) => [
     ['⌘Z that took nothing is counted', 'if (desk.lastDone()?.id !== last) at.beyond += 1;', 'at.beyond += 1;'],
     ['⇧⌘Z never comes back to the letters', 'at.beyond = Math.max(0, at.beyond - 1);', ''],
   ]),
-  ...plant('new-task-undo', 'desk/clash.js', [['a task that couldn’t be put back is taken for a new one, and Try Again loses it', 'isNew() && desk.apps', 'desk.apps']]),
+  ...plant('new-task-undo', 'desk/clash.js', [
+    ['a task that couldn’t be put back is taken for a new one', '!isMet && missed()', 'missed()'],
+    ['a task that couldn’t be put back has no way back when nobody was first', "code === 'clash' && change", 'change'],
+    ['Try Again after a reload doesn’t say what a task is put back on top of', 'store.version(edit) ?? edit.rev', 'edit.rev'],
+  ]),
   ...plant('new-task-undo', 'desk/fields.js', [
     ['a new letter stands behind a task that was taken back before it', "...(last === 'write' && { beyond: 0 })", ''],
     ['the letters can’t be had again when the list is drawn anew around the field', 'queueMicrotask(leave)', 'leave()'],
