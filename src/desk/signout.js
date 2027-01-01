@@ -58,7 +58,10 @@ export class SignOut {
     this.asked = LOST;
     this.before = document.activeElement;
     this.room = draw(document, html`<div class="around"></div>`);
-    this.room.addEventListener('click', () => this.stay());
+    // a finger that chose it in the menu is lifted here, and the click a browser makes of that is no answer
+    let isPressed = false;
+    this.room.addEventListener('pointerdown', () => (isPressed = true));
+    this.room.addEventListener('click', () => isPressed && this.stay());
     this.element = draw(document, html`<section class="about leaves" role="alertdialog" aria-modal="true" aria-label="Sign Out" aria-describedby="leaves-says">
       <p id="leaves-says" aria-live="polite">${LOST.says}</p><div class="ways"><button class="bt" data-do="sign-out">${LOST.button}</button><button class="bt do" data-do="stay">Stay</button></div></section>`);
     element.append(this.room, this.element);

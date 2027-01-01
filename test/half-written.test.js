@@ -139,6 +139,29 @@ test('Mateo changes it while hers is waiting for an answer: the line follows', a
   await until(b, () => !b.has(`${LINE} p`), 'he has saved the same, and there is nothing left to decide');
 });
 
+test('he changes it while her field is open, and she uses hers: the line has told her, so she isn’t asked', async () => {
+  const { park, b } = await left();
+  set(await comeIn(park, 'mateo'), 'GB', 5000);
+  await until(b, () => /is 5,000 now/.test(b.text(LINE)), 'she sees it');
+  b.one(FIELD).focus();
+  b.key('Enter');
+  await until(b, () => park.units() === 4300 || b.has('.note.asks'), 'hers is saved');
+  assert.deepEqual([park.units(), b.has('.note.asks')], [4300, false]);
+});
+
+test('the one that was left is decided while another number is written: that one isn’t saved by the press', async () => {
+  const { park, b, was } = await left();
+  const units = park.units('DE');
+  b.click(row(b, 'DE'));
+  b.double(cell(b, 'DE'));
+  b.write(FIELD, '9000');
+  b.click(button(b, /^Keep /));
+  assert.deepEqual([b.one(FIELD).closest('.tr').dataset.market, b.one(FIELD).value, b.has(`${LINE} button`)], ['DE', '9000', false]);
+  await breath();
+  assert.deepEqual([park.units('DE'), stock(b)], [units, was]);
+  b.key('Escape');
+});
+
 test('the market is gone when she is back: it is said, with her number, and nothing is left', async () => {
   const { b } = await left('4300', (park) => park.announce(park.store.apply([{ delete: { type: 'osMarket', id: 'GB' } }]).events));
   assert.match(b.text('.note'), /^United Kingdom is gone, so 4,300 was not saved/);

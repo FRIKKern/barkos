@@ -268,6 +268,20 @@ test('a mouse on either answer saves nothing: Stay leaves the number in its fiel
   }
 });
 
+test('a finger that chooses Sign Out is over when it lets go: the click a browser makes of it afterwards lies on the room, and answers nothing', async () => {
+  const b = await come(await lend(), 'nora');
+  b.desk.open('markets');
+  writes(b, 'GB', '4300');
+  b.click('.lent');
+  const line = b.button(/^Sign Out$/, '.menu button');
+  for (const type of ['pointerdown', 'pointerup']) b.fire(line, type, { ...b.middle(line), pointerType: 'touch' });
+  await asked(b);
+  b.fire(b.one('.around'), 'click', { pointerType: 'touch' });
+  assert.ok(b.has(CARD), 'she is still asked');
+  b.click('.around', { pointerType: 'touch' });
+  assert.deepEqual([b.has(CARD), b.one('.rows input').value], [false, '4300'], 'a new press there is Stay');
+});
+
 test('a tab that still waits for Barkpark hears that she has signed out, and sends nothing when it answers', async () => {
   const park = await lend();
   const one = await come(park, 'nora');

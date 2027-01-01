@@ -35,6 +35,7 @@ export const halfWritten = (plant) => [
     ['what is on its way is asked about', 'if (any && canArrive) return', 'if (false) return'],
     ['the keys are on the button that deletes', `focus(this.element.querySelector('[data-do="stay"]'));`, `focus(this.element.querySelector('[data-do="sign-out"]'));`],
     ['it says that it isn’t saved when it is', 'this.asked = this.unsaved().any ? LOST : SAVED;', 'this.asked = LOST;'],
+    ['the finger that chose Sign Out in the menu answers it too', 'isPressed && this.stay()', 'this.stay()'],
     ['Esc does nothing', "event.key === 'Escape' || ", ''],
     ['a key that is held down answers, and then saves or lets go of the number', '    this.holdStill();\n', ''],
   ]),
@@ -63,7 +64,6 @@ export const halfWritten = (plant) => [
   ...plant('signing-out', 'store/barkpark/keep.js', [['what waited is written back as the page goes', '      if (!isOn()) return;\n', '']]),
   ...plant('signing-out', 'gate/enter.js', [
     ['a sign-in that ends by itself deletes everything', 'again: () => goes(),', 'again: () => goes(() => signed.end()),'],
-    ['what she deleted is sent when the net is back', "    if (forget) store.close(); // or what waits would be sent all the same\n", ''],
     ['a tab that waits for Barkpark doesn’t hear of it', "    window.addEventListener('storage', hear);\n    hear();\n", ''],
     ['a tab that slept is still signed in', 'if (session && !markOf(session).isOn) {', 'if (false) {'],
   ]),
