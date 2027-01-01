@@ -72,25 +72,49 @@ export class Editing {
   }
 
   /**
-   * A field for writing one thing after another (`data-lets-go`) is empty as soon as something has been saved from it. Until the next
-   * letter comes there is nothing of its own to take back, and ⌘Z is for what was just saved.
-   * @param {HTMLInputElement | null} field
+   * A field for writing one thing after another (`data-lets-go`) is empty as soon as something has been saved from it, and when its
+   * letters are taken back. Then there is nothing more of its own to take back, and ⌘Z is for what was saved before. ⇧⌘Z goes the same way
+   * back: first what ⌘Z took from the desk, and then the letters.
+   * @param {HTMLInputElement | null} field @param {'undo' | 'redo'} what
    */
-  letsGo(field) {
-    const { fields } = this.desk;
-    return field?.dataset.letsGo !== undefined && !field.value && !fields.can(field, 'undo') && !fields.can(field, 'redo');
+  letsGo(field, what) {
+    const { desk } = this;
+    const { fields } = desk;
+    if (field?.dataset.letsGo === undefined || field.value || fields.can(field, 'undo')) return false;
+    return what === 'undo' || !fields.can(field, 'redo') || fields.at.beyond.has(desk.lastUndone()?.undoes);
+  }
+
+  /** ⌘Z and ⇧⌘Z on the desk, from a field that lets go: what ⌘Z takes back is remembered, for it comes back before the letters do. @returns {Hand} */
+  beyond() {
+    const { desk } = this;
+    const { at } = desk.fields;
+    const hand = this.onDesk();
+    return {
+      ...hand,
+      undo: () => {
+        const last = desk.lastDone();
+        if (last) at.beyond.add(last.id);
+        hand.undo();
+      },
+      redo: () => {
+        at.beyond.delete(desk.lastUndone()?.undoes);
+        hand.redo();
+      },
+    };
   }
 
   /** The browser remembers what was written in a field, so it is asked to do all of it, but not to take back more than that (fields.js). @param {HTMLInputElement} field @returns {Hand} */
   inField(field) {
     const { document, fields } = this.desk;
     const does = (command, words) => document.execCommand(command, false, words);
-    const { canUndo, canRedo, undo, redo } = this.letsGo(field) ? this.onDesk() : {
+    const own = {
       canUndo: fields.can(field, 'undo'),
       canRedo: fields.can(field, 'redo'),
       undo: () => fields.turn(field, 'undo'),
       redo: () => fields.turn(field, 'redo'),
     };
+    const { canUndo, undo } = this.letsGo(field, 'undo') ? this.beyond() : own;
+    const { canRedo, redo } = this.letsGo(field, 'redo') ? this.beyond() : own;
     return {
       isHere: () => document.activeElement === field,
       canUndo, canRedo, undo, redo,

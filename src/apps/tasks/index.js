@@ -203,7 +203,24 @@ function met(desk, { type, id, field, mine, theirs, who, isUndo, again }) {
   };
 }
 
-/** A new task that was refused is nowhere but in what was refused: its words. @param {any} desk @param {import('../../store/contract.js').Change & { undoes?: string }} change */
+/**
+ * One has taken the task away while the other ticked it. Nothing stands there to put a tick on, so what comes back is the whole task, as it was.
+ * @param {any} desk @param {import('../../desk/clash.js').Met} met
+ */
+function gone(desk, { type, id, field, mine, rev, who, isUndo }) {
+  if (type !== 'task' || field !== 'state' || mine === null) return;
+  const ofIt = (edits) => edits.find((edit) => edit.type === type && edit.id === id)?.set ?? {};
+  const was = ofIt(desk.content.all('change').find(({ edits }) => ofIt(edits).title === null)?.back ?? []);
+  if (!was.title) return;
+  const ticks = (mine === 'done') !== isUndo;
+  const back = () => desk.commit({ label: `Put “${inShort(was.title)}” back`, edits: [onTopOf({ type, id, rev }, { ...was, state: mine })] });
+  return {
+    says: `${who} took “${was.title}” away ${isUndo ? 'after' : 'while'} you ${ticks ? 'ticked it' : 'opened it again'}.`,
+    choices: [{ text: 'Leave it so' }, { text: 'Put it back', run: back }],
+  };
+}
+
+/** A new task that was refused, or one that couldn’t be put back, is nowhere but in what was refused: its words. @param {any} desk @param {import('../../store/contract.js').Change & { undoes?: string }} change */
 const missed = (desk, { undoes, edits: [edit] }) => !undoes && edit?.type === 'task' && !desk.content.one('task', edit.id) && edit.set?.title;
 
 /** Each task is found by its words, and by whose it is. @param {any} desk @param {any} task @returns {import('../../desk/lines.js').Line} */
@@ -243,6 +260,7 @@ export const tasks = {
   least: { w: 320, h: 240 },
   lines,
   met,
+  gone,
   missed,
   mount(host) {
     const list = new Tasks(host);

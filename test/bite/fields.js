@@ -4,6 +4,7 @@
 export const fields = (plant) => [
   ...plant('fields', 'desk/fields.js', [
     ['undo in a field takes words from the page', 'Boolean(isMine) && ', ''],
+    ['back in a field at once after writing on the page, it still has what was done in it', '(relatedTarget ? leave() : queueMicrotask(leave))', 'queueMicrotask(leave)'],
     ['redo in a field does again what was undone on the page', "last !== 'undo') : last;", "last !== 'undo') : true;"],
     ['what she emptied herself can’t be had back', " || (last && last !== 'undo')", ''],
     ['back at the beginning, the next ⌘Z takes words from the page', " && last !== 'undo'", ''],
@@ -18,7 +19,7 @@ export const fields = (plant) => [
     ['the browser’s own Undo in a field isn’t watched', 'else if (field) this.guard(event, field, what);', 'else if (field) this.see(field);'],
     ['what the browser filled in is taken for something written', ' && event.inputType !== undefined', ''],
     ['undo takes away what the browser filled in', ' || this.at.is !== value', ''],
-    ['what is taken back in a field can’t be done again', 'is: field.value, last }', 'is: field.value }'],
+    ['what is taken back in a field can’t be done again', 'is: field.value, last, ', 'is: field.value, '],
     ['⌘Z breaks a letter that is being put together', 'if (composing) event.preventDefault();', 'if (composing) return;'],
   ]),
   ...plant('fields', 'desk/fields.js', [['Alt+Backspace changes a field nobody is in', 'if (old && ', 'if (false && ']]),

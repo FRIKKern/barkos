@@ -228,7 +228,7 @@ export class Desk {
       refused = true;
       this.notes.clear();
       const seen = () => this.store.seen(made.id);
-      if (this.clashes.retryFile(made.id, change, no.say, seen)) return;
+      if (this.clashes.retryFile(made.id, change, no, seen)) return;
       if (no.code === 'clash') return this.clashes.see(change, how, no, seen);
       this.notes.say(no.say ?? 'That could not be saved.');
       seen();

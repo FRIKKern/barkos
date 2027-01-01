@@ -17,6 +17,8 @@
  * @typedef {object} Store
  * @property {(query: Query, listen: (news: News) => void) => () => void} watch
  * @property {(change: Change) => Commit} commit true on screen in the same frame, saved behind
+ * @property {(thing: { type: string, id: string }) => string | undefined} version the one on the screen now, also of what somebody has
+ *   taken back: no answer has that in it, and it is put back on top of its version as anything else
  * @property {(id?: string) => Commit | null} undo takes back that change, or my last one
  * @property {(listen: (list: Refused[]) => void) => () => void} refused what waited through a reload and then got a no, oldest
  *   first. At once, and at every change. It stays, through more reloads too, until you say `seen`. Any other no comes by

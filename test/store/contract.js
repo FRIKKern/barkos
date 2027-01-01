@@ -39,6 +39,7 @@ export { START, until } from './looking.js';
  * @property {(query: { type: string, id?: string }, listen: (news: News) => void) => () => void} watch
  *   `{ type: 'change' }` is what has been done, newest first: `{ id, label, by, at, undoes, undone }`.
  * @property {(change: Change) => Commit} commit
+ * @property {(thing: { type: string, id: string }) => string | undefined} version  Of what is on the screen now, also when somebody has taken it back.
  * @property {(id?: string) => Commit | null} undo  Takes back that change, or my last. `null` when there is none.
  * @property {(words: string) => Promise<{ type: string, id: string, title: string }[]>} find
  * @property {News['state']} state
@@ -236,6 +237,15 @@ export function contract(name, makeWorld) {
       const [first, second] = [nora.commit(lead('Wait')), nora.commit(lead('Wait a week'))];
       await Promise.all([first.done, second.done]);
       await until(() => page.value?.lead === 'Wait a week', 'both, although the first was still on its way');
+    });
+
+    it('tells the version of what is on the screen, and of nothing else', async () => {
+      const { nora, hers } = await two();
+      const first = nora.version({ type: 'market', id: 'GB' });
+      assert.equal(first, market(hers, 'GB').rev);
+      await write(nora, 'GB', 'Move the units').done;
+      await until(() => ![undefined, first].includes(nora.version({ type: 'market', id: 'GB' })), 'a new one, when it is saved');
+      assert.equal(nora.version({ type: 'market', id: 'nowhere' }), undefined);
     });
 
     it('will not undo words that somebody has changed since', async () => {

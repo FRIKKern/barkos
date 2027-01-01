@@ -8,7 +8,7 @@ import { onTopOf, sameContent } from '../store/edits.js';
  *
  * It is the same whether the no comes at once or to something that waited through a reload, when whoever made the change is
  * no longer there to explain it. So the words belong to the thing and not to the button: an app says how a clash in its own
- * things is told (`met`), and what no app knows is told in general.
+ * things is told (`met`, or `gone` when somebody has taken the thing away), and what no app knows is told in general.
  *
  * The question follows along. If the other value changes again while you think, you see that, and your choice is made on top
  * of what you see.
@@ -26,6 +26,7 @@ import { onTopOf, sameContent } from '../store/edits.js';
  * @property {any} [mine]
  * @property {any} theirs
  * @property {Record<string, any>} set everything you put in the same thing
+ * @property {string} [rev] the version `theirs` is from, also when the whole thing is gone
  * @property {string} who the last one, besides you, to change it since you saw it
  * @property {boolean} isLast whether `theirs` is as they left it, or you have changed it since, in another way or another window
  * @property {boolean} isUndo you didn't write `mine` now: it is what undo would have brought back
@@ -99,7 +100,7 @@ export class Clashes {
       }
       const how = { back: one.undoes !== null, undoes: one.undoes ?? undefined };
       late.set(one.id, () => desk.notes.unask(one.id));
-      if (this.retryFile(one.id, change, one.say, seen)) continue;
+      if (this.retryFile(one.id, change, one, seen)) continue;
       if (one.code !== 'clash') desk.notes.ask(one.id, () => ({ says: `“${change.label}” was not saved. ${one.say}`, choices: [PUT_AWAY] }), seen);
       else if (this.together(change, how)) seen();
       else this.ask(one.id, change, how, seen);
@@ -109,22 +110,27 @@ export class Clashes {
   /**
    * The file is the way back to its drafts. What else an app has made out of somebody's words (its `missed`) stands nowhere now, so they are
    * said whole. Keep the question until somebody tries again, even through a reload.
-   * @param {string} key @param {Change} change @param {string} why @param {() => void} seen
+   * @param {string} key @param {Change} change @param {{ say?: string, code?: string }} no @param {() => void} seen
    */
-  retryFile(key, change, why, seen) {
+  retryFile(key, change, { say, code }, seen) {
     const file = change.edits.find(({ type, set }) => type === 'file' && set?.kind);
     const { desk } = this;
+    // somebody was first with what the store has a version of: then the question is who, and what they did
+    const wasThere = change.edits.some((edit) => desk.store.version(edit) !== undefined);
+    const isMet = code === 'clash' && wasThere;
     const missed = () => desk.apps.map((app) => app.missed?.(desk.services, change)).find(Boolean);
-    const words = !file && missed();
+    const words = !file && !isMet && missed();
     if (!file && !words) return false;
     const run = () => {
+      // somebody may have put it back meanwhile, and not as you left it
+      if (words && wasThere && !missed() && !this.isAsWanted(change)) return this.ask(key, change, {}, seen);
       // another tab may have tried already
-      if (words) return seen(), void (missed() && desk.commit(change));
+      if (words) return seen(), void (missed() && desk.commit(this.onTopOfNow(change)));
       seen();
       if (!desk.content.one('file', file.id)) desk.commit(change);
       desk.open(file.id);
     };
-    const says = words ? `“${words}” was not saved. ${why}` : `The ${file.set.kind} you made was not saved. ${why}`;
+    const says = words ? `“${words}” was not saved. ${say}` : `The ${file.set.kind} you made was not saved. ${say}`;
     desk.notes.ask(key, () => ({ says, choices: [{ text: 'Not Now' }, { text: 'Try Again', run }] }));
     return true;
   }
@@ -213,9 +219,11 @@ export class Clashes {
     return true;
   }
 
-  /** The same change, made on top of what can be seen now. @param {Change} change @returns {Change} */
+  /** The same change, made on top of what can be seen now, also where something has been taken away. @param {Change} change @returns {Change} */
   onTopOfNow(change) {
-    return { ...change, edits: change.edits.map((edit) => (edit.set ? { ...edit, ...onTopOf(this.desk.content.one(edit.type, edit.id) ?? edit, edit.set) } : edit)) };
+    const { content, store } = this.desk;
+    const now = (edit) => content.one(edit.type, edit.id) ?? { ...edit, rev: store.version(edit) ?? edit.rev };
+    return { ...change, edits: change.edits.map((edit) => (edit.set ? { ...edit, ...onTopOf(now(edit), edit.set) } : edit)) };
   }
 
   /**
@@ -231,12 +239,12 @@ export class Clashes {
         const since = this.since({ type, id, field, saw });
         const other = since.find((one) => one.by !== store.me.id);
         const who = other ? capital(this.desk.whoDid(other)) : 'You, in another window,';
-        return { type, id, field, mine, set, theirs: this.now({ type, id }, field), who, isLast: !other || other === since[0], isUndo: Boolean(how.back), again };
+        return { type, id, field, mine, set, theirs: this.now({ type, id }, field), rev: store.version({ type, id }), who, isLast: !other || other === since[0], isUndo: Boolean(how.back), again };
       }),
     );
     for (const app of apps)
       for (const value of values) {
-        const told = this.desk.content.one(value.type, value.id) && app.met?.(services, value);
+        const told = this.desk.content.one(value.type, value.id) ? app.met?.(services, value) : app.gone?.(services, value);
         if (told) return { ...told, choices: told.choices.length ? told.choices : [PUT_AWAY] };
       }
     const other = values.find(({ mine, theirs }) => !sameContent(mine, theirs));

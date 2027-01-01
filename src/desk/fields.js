@@ -18,11 +18,14 @@ export class Fields {
   /** @param {Document} document */
   constructor(document) {
     this.document = document;
-    /** The field the person is in, what it held then, what it holds now, and what was last done in it. @type {{ field: HTMLInputElement, was: string, is: string, last: 'write' | 'undo' | 'redo' | null } | null} */
+    /** The field the person is in, what it held then, what it holds now, what was last done in it, and the changes ⌘Z has taken back beyond it (editing.js). @type {{ field: HTMLInputElement, was: string, is: string, last: 'write' | 'undo' | 'redo' | null, beyond: Set<string | null | undefined> } | null} */
     this.at = null;
     const on = (name, listen) => document.addEventListener(name, (event) => listen(event, fieldOf(event.target)), true);
     on('focusin', (_, field) => field && this.see(field));
-    on('focusout', () => document.activeElement !== this.at?.field && (this.at = null)); // another window of the Mac doesn't take the person away
+    // Another window of the Mac doesn't take the person away. Neither does a list that is drawn anew around the field: the browser says that it
+    // is left for nothing else, and it has the keys again before anything happens.
+    const leave = () => document.activeElement !== this.at?.field && (this.at = null);
+    on('focusout', ({ relatedTarget }) => (relatedTarget ? leave() : queueMicrotask(leave)));
     on('beforeinput', (event, field) => {
       const what = WAYS[event.inputType];
       if (!what) return field && this.see(field);
@@ -44,14 +47,14 @@ export class Fields {
   /** @param {HTMLInputElement} field */
   see(field) {
     const { value } = field;
-    if (this.at?.field !== field || this.at.is !== value) this.at = { field, was: value, is: value, last: null };
+    if (this.at?.field !== field || this.at.is !== value) this.at = { field, was: value, is: value, last: null, beyond: new Set() };
     return this.at;
   }
 
   /** @param {HTMLInputElement} field @param {'write' | 'undo' | 'redo'} last */
   did(field, last) {
     const at = this.at?.field === field ? this.at : this.see(field);
-    Object.assign(at, { is: field.value, last });
+    Object.assign(at, { is: field.value, last, ...(last === 'write' && { beyond: new Set() }) });
   }
 
   /** @param {HTMLInputElement} field @param {'undo' | 'redo'} what */
