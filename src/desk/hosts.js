@@ -47,6 +47,8 @@ export function servicesOf(desk) {
     open: (file, at) => desk.open(file, at),
     ownWindow: (file, listen) => desk.windows.ownWindow(file, listen),
     menu: (button, lines) => desk.menus.under(button, lines),
+    offer: (element, find) => desk.menus.offer(element, find),
+    share: (file) => desk.palette.share(file),
     watch: (query, listen) => desk.pace.watch(query, listen),
     commit: (change, how) => desk.commit(change, how),
     perform: (button, word, change, how) => desk.perform(button, word, change, how),
