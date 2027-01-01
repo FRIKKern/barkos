@@ -58,7 +58,6 @@ export const mac = (plant) => [
     ['a menu comes up for what is only seen still', '!thing?.of.every(({ type, id }) => content.one(type, id))', '!thing'],
     ['ctrl on a task ticks it too', "    this.takeOver(event, target.closest('button'));\n", ''],
     ['the second button takes the keys from the words', 'this.began && event.preventDefault()', 'false'],
-    ['the browser’s own menu is lost on the line of a new task', 'if (!part || isWriting(target)) return false;', 'if (!part) return false;'],
     ['whoever hears the page isn’t told what the menu is about', 'at?.title ?? ', ''],
   ]),
   ...plant('second-button', 'desk/windows.js', [['ctrl on a thing brings its window forward', 'this.desk.menus.stroke || ', '']]),

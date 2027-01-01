@@ -120,8 +120,9 @@ test('if somebody else takes the task away the menu goes, and if they tick it fi
   change({ title: null, who: null, state: null, order: null });
   await run(50);
   assert.ok(task(nora, PRESS) && !nora.has('.menu:not(.leaving)'), 'before it has gone from the list');
+  const leaving = nora.all('.menu').length;
   second(nora, task(nora, PRESS));
-  assert.ok(!nora.has('.menu:not(.leaving)'), 'nor does it come up for what is only seen still');
+  assert.equal(nora.all('.menu').length, leaving, 'nor does it come up for what is only seen still');
   await run(1500);
   assert.ok(!task(nora, PRESS));
 });

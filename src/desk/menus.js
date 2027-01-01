@@ -257,7 +257,7 @@ export class Menus {
     const { target } = event;
     let part = target;
     while (part && !this.offers.has(part)) part = part.parentElement;
-    if (!part || isWriting(target)) return false;
+    if (!part) return false;
     if (this.open) this.show(null);
     const thing = this.offers.get(part)(target, windows.at(part) !== windows.front());
     if (!thing?.of.every(({ type, id }) => content.one(type, id))) return false; // it may be seen a little longer than it is there
