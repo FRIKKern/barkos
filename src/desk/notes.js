@@ -174,8 +174,12 @@ export class Notes {
 
   /** @param {string} key it needs no answer any more */
   unask(key) {
-    if (this.questions[0]?.key === key) return this.answer();
-    this.questions = this.questions.filter((one) => one.key !== key);
+    const at = this.questions.findIndex((one) => one.key === key);
+    if (at === 0) return this.answer();
+    if (at < 0) return;
+    const [question] = this.questions.splice(at, 1);
+    question.answered();
+    this.show(); // one less waits behind the first
   }
 
   /** @param {string} key what it is about has changed */
