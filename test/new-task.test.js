@@ -358,8 +358,12 @@ test('a new task you have ticked already is asked about too when only the task i
   const later = await again(park, b);
   await until(later, () => later.has('.note.asks'), 'it is refused');
   assert.match(later.text('.note.asks'), /^“Call the printer” was not saved/);
+  await until(later, () => park.store.list('osTask').some(({ title, state }) => !title && state === 'done'), 'your tick is saved, on a task without words');
   later.click(later.button(/^Try Again$/, '.note.asks button'));
-  await until(later, () => park.store.list('osTask').some(({ title }) => title === 'Call the printer'), 'it is saved');
+  const saved = () => park.store.list('osTask').find(({ title }) => title === 'Call the printer');
+  await until(later, () => saved(), 'it is saved');
+  await until(later, () => later.store.state === 'live' && saved().state === 'done', 'and so is your tick');
+  assert.equal(later.desk.content.all('task').find(({ title }) => title === 'Call the printer').state, 'done');
 });
 
 test('after a crash the half written words are on the line, and a task that was waiting for the net is saved', async () => {

@@ -77,6 +77,15 @@ test('held, drawn and let go on a line it chooses that line; let go where it beg
   assert.equal(front(b), 'files');
   assert.ok(b.has('.menu:not(.leaving)'), 'it has come in under the finger, and stays');
   b.press('Escape');
+  for (const [x, y] of [[5, 5], [60, 8], [-3, 11]]) {
+    const at = down(b, one, SECOND);
+    const slipped = { clientX: at.clientX + x, clientY: at.clientY + y };
+    b.fire(line(b, 'Open'), 'pointermove', { ...slipped, buttons: 2 });
+    b.fire(line(b, 'Open'), 'pointerup', { ...slipped, button: 2 });
+    assert.equal(front(b), 'files', `a hand that slips ${x}, ${y} px chooses nothing`);
+    assert.ok(b.has('.menu:not(.leaving)'));
+    b.press('Escape');
+  }
   for (const [where, then] of [[() => b.one('.wall'), 'files'], [() => line(b, 'Open'), 'tasks']]) {
     down(b, one, SECOND);
     b.fire(where(), 'pointermove', { clientX: 700, clientY: 500, buttons: 2 });
@@ -125,6 +134,16 @@ test('if somebody else takes the task away the menu goes, and if they tick it fi
   assert.equal(nora.all('.menu').length, leaving, 'nor does it come up for what is only seen still');
   await run(1500);
   assert.ok(!task(nora, PRESS));
+});
+
+test('ctrl that is held is sent again and again, and the menu it brought up stays; with another key it goes', async () => {
+  const b = await files();
+  b.window.navigator.platform = 'Win32';
+  second(b, file(b, 'Tasks'), CTRL);
+  b.press('Control', { ctrlKey: true, repeat: true });
+  assert.ok(b.has('.menu:not(.leaving)'));
+  b.press('f', { ctrlKey: true });
+  assert.ok(!b.has('.menu:not(.leaving)'));
 });
 
 test('a window behind stays behind, and the words you are writing have the keys all the time', async () => {

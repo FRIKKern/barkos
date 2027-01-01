@@ -6,7 +6,7 @@ import { isWriting } from './editing.js';
 import { DOCK, MENUS, TRIAL } from './menubar.js';
 
 const HERE = 'here'; // under a button in a window, or on a thing in it
-const SLIP = 4; // px a hand moves without meaning to
+const SLIP = 12; // px down or up before a hand means a line, nearly to the middle of the first one
 
 /** The second button, or ctrl with the only one. @param {any} event */
 const isSecond = (event) => event.button === 2 || (event.ctrlKey && !event.button);
@@ -281,14 +281,15 @@ export class Menus {
     this.show(title.dataset.menu);
   }
 
-  /** Let go on a line, a stroke chooses it. Let go beside the menu, it has changed its mind. Let go where it began, it was only a press, whatever lies there now. */
+  /** Let go on a line, a stroke chooses it. Let go beside the menu, it has changed its mind. Let go about where it began, or on a line beside that, it was only a press. */
   lift(event) {
     const { began, stroke } = this;
     this.stroke = false;
     this.began = null;
     if (!stroke || !this.open) return;
-    if (began && Math.hypot(event.clientX - began.clientX, event.clientY - began.clientY) < SLIP) return;
     const line = event.target.closest('.menu:not(.leaving) button');
+    const isLevel = began && Math.abs(event.clientY - began.clientY) < SLIP;
+    if (isLevel && (line || Math.abs(event.clientX - began.clientX) < SLIP)) return;
     if (line && !line.disabled) this.choose(line);
     if (!event.target.closest('.mi, .di, .menu')) this.show(null);
   }
@@ -300,7 +301,7 @@ export class Menus {
     if (this.desk.palette.isOpen) return false;
     const { plain, command } = keys(event);
     if (!plain) {
-      if (command && this.open) this.show(null);
+      if (command && this.open && !event.repeat) this.show(null); // the one that is held for the press is sent again and again
       return false;
     }
     if (!this.open) return this.keyOnIcon(event);
