@@ -44,14 +44,15 @@ test('it follows the hand one to one, keeps its size and its shadow, and stands 
 test('pulled out of the desk it is held back while it is in the hand, and not afterwards', async () => {
   const b = await open();
   const { down, move, up } = hand(b);
-  down(600, 280);
-  for (const [x, y] of [[-3000, 280], [9000, 280], [600, 9000], [9000, -9000]]) {
+  down(100, 500);
+  for (const [x, y] of [[-3000, 280], [9000, 280], [600, 9000], [1590, 10]]) { // where it is let go is not at the edge
     move(x, y);
     const held = box(b.win('markets'));
     assert.ok(held.right >= 80 && held.left <= 1520 && held.top >= 32 && held.top <= 952, `${x}, ${y}`);
   }
   const held = box(b.win('markets'));
-  up(9000, -9000);
+  assert.deepEqual([held.left, held.top], [1520, 32]);
+  up(1590, 10);
   b.settle();
   assert.deepEqual(box(b.win('markets')), held);
 });
@@ -99,10 +100,10 @@ test('it can be caught in flight, and put down still it lies still', async () =>
 test('no window goes above the menu bar, and where it is let go is what counts', async () => {
   const b = await open();
   const { down, move, up } = hand(b);
-  down(600, 280);
+  down(600, 500);
   move(600, -900);
   assert.equal(box(b.win('markets')).top, 32);
-  up(600, -900);
+  up(600, 10);
   b.settle();
   assert.equal(b.win('markets').style.top, '32px');
   const from = box(b.win('launch')).left;

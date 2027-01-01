@@ -55,9 +55,9 @@ export const fits = (plant) => [
     ['a turn leaves the table under the Dock', 'place.y + place.h > h - DOCK', 'false'],
     ['a turn leaves the status off the screen', 'place.x + place.w > w', 'false'],
     ['a window loses its place on the way back', 'window.frame.place = window.turned;', ''],
-    ['green forgets the place a window had before the turn', '(window.turned ?? window.frame.place)', 'window.frame.place'],
     ['a turn forgets where green should take the window', 'if (turn && !window.before) {', 'if (turn) { window.before = null;'],
   ]),
+  ...plant('turn', 'desk/halves.js', [['green forgets the place a window had before the turn', 'window.before ?? window.turned ?? window.frame.place)', 'window.before ?? window.frame.place)']]),
   ...plant('fits', 'styles/apps.css', [['in the narrowest window the summary is cut off', '  .sum .say { white-space: normal; line-height: 20px; text-wrap: balance; }\n', ''], ['in the narrowest window the summary runs to a third line', '{ .say::after { content: none; } }', '{}'], ['where the totals have no room, nothing says that more is at customs', 'content: attr(data-more); ', '']]),
   ...plant('table', 'apps/sheets/table.js', [['the markets that wait for customs are left out of the count', ' more at customs`', '`']]),
   ...plant('fits', 'styles/apps.css', [
@@ -126,10 +126,8 @@ export const fits = (plant) => [
   ]),
   ...plant('fits', 'scenes.js', [['on a low phone the table cuts a market in half when it comes to the front', "(file === 'markets' ? whole : Number)", 'Number']]),
   ...plant('windows', 'scenes.js', [['on a tablet the last market is cut off', 'lines > 1 ? h - 39 : h', 'h'], ['on a large tablet the table lies over the second line of the first sentence', ' - (out + 24 - 48) - 96', ' - 96'], ['on a tablet the table lies over the second line of the first sentence', '< LEAD ? 2 : 1', '< LEAD ? 1 : 1']]),
-  ...plant('windows', 'desk/windows.js', [
-    ['a page that fills the desk ends in empty room', "this.desk.notes.giveWay();\n    window.frame.dropExtraRoom();", "this.desk.notes.giveWay();"],
-    ['a page made larger by hand ends in empty room', 'if (edge) window.frame.dropExtraRoom();', ''],
-  ]),
+  ...plant('windows', 'desk/halves.js', [['a page that fills the desk ends in empty room', 'partOf(windows, window.app, part));\n  window.frame.dropExtraRoom();', 'partOf(windows, window.app, part));']]),
+  ...plant('windows', 'desk/windows.js', [['a page made larger by hand ends in empty room', '      window.frame.dropExtraRoom();\n    };', '    };']]),
   ...plant('turn', 'desk/windows.js', [
     ['a turned page ends in empty room', 'if (place.w !== was.w ||', 'if (false && place.w !== was.w ||'],
     ['the keys of a phone make the page jump', '(!phone && place.h !== was.h)', 'place.h !== was.h'],

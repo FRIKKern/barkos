@@ -1,7 +1,10 @@
+import { halves } from './halves.js';
+
 /** Faults that somebody who comes from a Mac would notice: in the lights, the Dock, the keys and which window is in front. */
 
 /** @param {(tests: string, file: string, list: [string, string, string][]) => import('./faults.js').Fault[]} plant */
 export const mac = (plant) => [
+  ...halves(plant),
   ...plant('mac', 'desk/lights.js', [['the browser hangs a yellow box on the lights', 'aria-label="${name}">', 'title="${name}" aria-label="${name}">']]),
   ...plant('mac', 'styles/desk.css', [
     ['the lights reach over each other', '.ctl button { width: 20px;', '.ctl button { width: 28px;'],
@@ -22,7 +25,7 @@ export const mac = (plant) => [
     ['Show does nothing when the app is in front', ' && !mine.some(({ hidden }) => hidden)', ''],
     ['the others stay hidden when a file of the same app is opened', '    this.uncover((window) => window.app === app); // if it was hidden, it is there again with all it had\n', ''],
   ]),
-  ...plant('in-place', 'desk/windows.js', [['back to its size, a window is out of reach on a smaller screen', 'this.inReach(window.before)', 'window.before']]),
+  ...plant('in-place', 'desk/halves.js', [['back to its size, a window is out of reach on a smaller screen', 'windows.inReach(window.before)', 'window.before']]),
   ...plant('in-place', 'desk/drag.js', [
     ['a press on an edge stops the window on its way', '    if (last === event && now.clientX === event.clientX && now.clientY === event.clientY) return;\n', ''],
     ['taken by an edge on its way, it stands askew', 'frame.holdAt(now);', 'frame.moveTo(now);'],
@@ -156,9 +159,9 @@ export const mac = (plant) => [
   ]),
   ...plant('gap', 'desk/windows.js', [
     ['the message keeps the keys after a press on a title bar', "activeElement?.closest('.menu, .told, .note')", "activeElement?.closest('.menu')"],
-    ['a window that fills the desk goes in under a question', "motion.end('fill'));\n    this.desk.notes.giveWay();", "motion.end('fill'));"],
     ['a window that is hidden is in the way', 'this.list.filter(({ away, hidden }) => !away && !hidden);', 'this.list;'],
   ]),
+  ...plant('gap', 'desk/widen.js', [['a window that fills the desk goes in under a question', '  notes.giveWay();\n', '']]),
   ...plant('gap', 'desk/desk.js', [
     ['on a screen that gets lower a question lies over a window', '    this.windows.fit();\n    this.notes.giveWay();', '    this.windows.fit();'],
     ['what waits in the menu bar can’t be read', "    if (act === 'read') this.notes.read(button, !event.detail);\n", ''],
@@ -174,7 +177,7 @@ export const mac = (plant) => [
     ['what lay under an app that is hidden is deaf', '    this.order();\n    this.giveKeys();\n  }', '    this.order();\n  }'],
     ['opened again, a window is somewhere else', '{ ...this.stood.get(id), ...how }', 'how'],
     ['opened again, its lines are as high as on another screen', ', ...window.laid });', ' });'],
-    ['a window that fills the desk is left with a gap when the browser grows', 'window.before || window.turned ? this.whole() : this.inReach(window.frame.place)', 'this.inReach(window.frame.place)'],
+    ['a window that fills the desk is left with a gap when the browser grows', 'window.before || window.turned ? partOf(this, window.app, window.before && window.part) : this.inReach(window.frame.place)', 'this.inReach(window.frame.place)'],
     ['an icon bounces for every window', 'if (!isRunning) ', ''],
     ['an icon bobs when a window goes in', "motion.begin('minimise');", "motion.begin('minimise');\n    dock.bounce(window.app.id);"],
   ]),
