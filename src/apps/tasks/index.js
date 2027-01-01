@@ -43,6 +43,7 @@ class Tasks {
     host.watch({ type: 'task' }, (seen) => this.see(seen));
     onPress(host.element, ({ target }) => (this.isMarking = Boolean(target.closest('.tkn'))));
     host.element.addEventListener('click', (event) => this.click(event));
+    host.offer(host.element, (target) => this.offer(target));
   }
 
   /** @param {import('../../store/pace.js').Seen} seen */
@@ -180,7 +181,24 @@ class Tasks {
     const isOnLine = this.isMarking || event.target.closest('.tkn');
     if (button || !isOnLine) this.line.finish(); // not as the press began: the tasks below would have moved from under it
     if (!button) return;
-    const task = this.tasks.find(({ id }) => id === button.dataset.task);
+    this.tick(this.tasks.find(({ id }) => id === button.dataset.task));
+  }
+
+  /** What can be done with the task under the pointer. Somebody else may do it while the menu is open, and then it isn’t done the other way. @param {Element} target @returns {import('../../desk/menus.js').Thing | null} */
+  offer(target) {
+    const find = (id) => this.tasks.find((task) => task.id === id);
+    const task = find(/** @type {HTMLElement | null} */ (target.closest('.tk1'))?.dataset.task);
+    if (!task) return null;
+    const { id, title } = task;
+    const run = () => {
+      const now = find(id);
+      if (now && groupOf(now) === groupOf(task)) this.tick(now);
+    };
+    return { title, of: [{ type: 'task', id }], lines: [{ text: groupOf(task) === 'done' ? 'Open Again' : 'Tick', run }] };
+  }
+
+  /** Or opens it again. @param {any} task as it is seen */
+  tick(task) {
     // nobody is told when a new one is saved, for nothing in it is another. But then it has got its version
     const seen = { ...task, rev: task.rev ?? this.host.content.one('task', task.id)?.rev };
     const done = task.state === 'done';

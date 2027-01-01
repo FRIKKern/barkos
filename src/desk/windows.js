@@ -339,7 +339,7 @@ export class Windows {
   /** A window behind comes to the front, unless it is only its lights or its scroll bar you want, or it is moved with ⌘ where it lies. */
   touch(event) {
     const element = event.target.closest('.win');
-    if (event.button || !element || element.classList.contains('gone') || onBar(event)) return;
+    if (event.button || this.desk.menus.stroke || !element || element.classList.contains('gone') || onBar(event)) return; // a stroke that begins in a window has opened a menu there
     const window = this.at(element);
     if (!window) return;
     const edge = event.target.closest('[data-edge]');

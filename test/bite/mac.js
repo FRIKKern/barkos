@@ -52,6 +52,22 @@ export const mac = (plant) => [
     ['the browser’s menu is taken from the words, too', '!isWriting(event.target) && event', 'event'],
     ['the browser’s menu comes up on a task or file', '!isWriting(event.target) && event', "!event.target.closest('.app, input') && event"],
   ]),
+  ...plant('second-button', 'desk/menus.js', [
+    ['the press that brings up the menu of a thing ends by closing it or choosing in it', ' < SLIP) return;', ' < 0) return;'],
+    ['the menu of a thing that is gone stays', 'value === null && this.show(null)', 'false'],
+    ['a menu comes up for what is only seen still', '!thing?.of.every(({ type, id }) => content.one(type, id))', '!thing'],
+    ['ctrl on a task ticks it too', "    this.takeOver(event, target.closest('button'));\n", ''],
+    ['the second button takes the keys from the words', 'this.began && event.preventDefault()', 'false'],
+    ['whoever hears the page isn’t told what the menu is about', 'at?.title ?? ', ''],
+  ]),
+  ...plant('second-button', 'desk/windows.js', [['ctrl on a thing brings its window forward', 'this.desk.menus.stroke || ', '']]),
+  ...plant('second-button', 'apps/files/index.js', [
+    ['Files takes the keys from behind', 'if (!isBehind) focus(this.list);', 'focus(this.list);'],
+    ['ctrl on a file takes the keys from behind', ' && !event.ctrlKey', ''],
+    ['the file under the pointer isn’t chosen', '    this.choose(id, false, isBehind);\n', ''],
+    ['what nobody can share has Share…', 'app.shares ? [share] : []', '[share]'],
+  ]),
+  ...plant('second-button', 'apps/tasks/index.js', [['Tick opens what somebody else has ticked meanwhile', 'now && groupOf(now) === groupOf(task)', 'now']]),
   ...plant('keys', 'keyboard.js', [
     ['Control takes a Mac field out of its words', 'metaKey && !ctrlKey :', 'metaKey || ctrlKey :'],
     ['the Windows key opens search', 'ctrlKey && !metaKey', 'ctrlKey || metaKey'],
