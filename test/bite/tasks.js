@@ -38,7 +38,8 @@ export const tasks = (plant) => [
   ...plant('new-task', 'desk/editing.js', [['⌘Z after Enter does nothing', 'if (field?.dataset.letsGo === undefined || field.value', 'if (true || field.value']]),
   ...plant('new-task', 'desk/clash.js', [
     ['a refused task is gone, and only the reason is said', 'if (!file && !words) return false;', 'if (!file) return false;'],
-    ['Try Again on a task does nothing', '(missed() && desk.commit(this.onTopOfNow(change)))', 'missed()'],
+    ['a refused task is lost when your tick on it still waits', 'desk.content.one(type, id)?.title', 'desk.content.one(type, id)'],
+    ['Try Again on a task does nothing', 'if (words) return void desk.commit(this.onTopOfNow(change));', 'if (words) return;'],
   ]),
   ...plant('new-task', 'desk/hosts.js', [['the task of somebody without a name is yours on every desk', 'author: desk.me === ANYBODY ? desk.store.me.id : desk.me,', 'author: desk.me,']]),
   ...plant('new-task', 'store/edits.js', [['a task that is taken back leaves an empty line', 'return values.length > 0 && values.every((value) => value === null);', 'return false;']]),
@@ -54,8 +55,10 @@ export const tasks = (plant) => [
     ['⇧⌘Z brings back first what was gone before the letters', 'fields.at.beyond.has(desk.lastUndone()?.undoes)', 'Boolean(desk.lastUndone())'],
   ]),
   ...plant('new-task-undo', 'desk/clash.js', [
-    ['a task that couldn’t be put back is taken for a new one', '!isMet && missed()', 'missed()'],
-    ['a tick is lost when somebody else has put the task back first', '!missed() && !this.isAsWanted(change)', 'false'],
+    ['a task that couldn’t be put back is taken for a new one', '!isMet && desk.apps', 'desk.apps'],
+    ['a tick is lost when somebody else has put the task back first', 'if (words && stands()) return settle();', 'if (words && stands()) return seen();'],
+    ['after a reload a tick is lost when the task is there again', 'if (words && stands()) return settle(), true;', 'if (words && stands()) return false;'],
+    ['after a reload you are asked about a task that is ticked already', 'wasThere && !this.isAsWanted(change)', 'wasThere'],
     ['a task that couldn’t be put back has no way back when nobody was first', "code === 'clash' && wasThere", 'wasThere'],
     ['Try Again after a reload doesn’t say what a task is put back on top of', 'store.version(edit) ?? edit.rev', 'edit.rev'],
   ]),

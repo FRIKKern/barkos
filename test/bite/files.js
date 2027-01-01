@@ -60,7 +60,7 @@ export const files = (plant) => [
     ['a refusal says the name from before the person wrote', 'The ${file.set.kind} you made', '${change.label}'],
     ['there is no way to put the question away', "{ text: 'Not Now' }, ", ''],
     ['Not Now loses the way back to the page', "{ text: 'Not Now' }", "{ text: 'Not Now', run: seen }"],
-    ['the question comes back even after Try Again', '      seen();\n      if (!desk.content.one', '      if (!desk.content.one'],
+    ['the question comes back even after Try Again', '      seen();\n      if (words) return void', '      if (words) return void'],
   ]),
   ...plant('file-keys', 'desk/palette.js', [
     ['Share opens search on a refused page', "if (!file) return this.desk.notes.say('That file is gone');", "if (!file) return this.open();"],

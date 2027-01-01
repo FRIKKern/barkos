@@ -109,7 +109,8 @@ export class Clashes {
 
   /**
    * The file is the way back to its drafts. What else an app has made out of somebody's words (its `missed`) stands nowhere now, so they are
-   * said whole. Keep the question until somebody tries again, even through a reload.
+   * said whole. Keep the question until somebody tries again, even through a reload. If somebody has put it back meanwhile, and not as you
+   * left it, you are asked about that.
    * @param {string} key @param {Change} change @param {{ say?: string, code?: string }} no @param {() => void} seen
    */
   retryFile(key, change, { say, code }, seen) {
@@ -118,15 +119,17 @@ export class Clashes {
     // somebody was first with what the store has a version of: then the question is who, and what they did
     const wasThere = change.edits.some((edit) => desk.store.version(edit) !== undefined);
     const isMet = code === 'clash' && wasThere;
-    const missed = () => desk.apps.map((app) => app.missed?.(desk.services, change)).find(Boolean);
-    const words = !file && !isMet && missed();
+    const words = !file && !isMet && desk.apps.map((app) => app.missed?.(change)).find(Boolean);
     if (!file && !words) return false;
+    // your tick may still wait for a task that was refused: only what has its words stands
+    const stands = () => change.edits.some(({ type, id }) => desk.content.one(type, id)?.title);
+    // another tab may have tried already
+    const settle = () => (wasThere && !this.isAsWanted(change) ? this.ask(key, change, {}, seen) : seen());
+    if (words && stands()) return settle(), true;
     const run = () => {
-      // somebody may have put it back meanwhile, and not as you left it
-      if (words && wasThere && !missed() && !this.isAsWanted(change)) return this.ask(key, change, {}, seen);
-      // another tab may have tried already
-      if (words) return seen(), void (missed() && desk.commit(this.onTopOfNow(change)));
+      if (words && stands()) return settle();
       seen();
+      if (words) return void desk.commit(this.onTopOfNow(change));
       if (!desk.content.one('file', file.id)) desk.commit(change);
       desk.open(file.id);
     };
