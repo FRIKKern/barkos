@@ -8,6 +8,7 @@ import { barkbot } from './barkbot.js';
 import { fields } from './fields.js';
 import { files } from './files.js';
 import { fits } from './fits.js';
+import { halfWritten } from './half-written.js';
 import { mac } from './mac.js';
 import { speed } from './speed.js';
 import { table } from './table.js';
@@ -119,7 +120,7 @@ export const faults = [
 
   ...barkbot(plant), ...fields(plant),
   ...files(plant),
-  ...fits(plant), ...table(plant), ...tasks(plant),
+  ...fits(plant), ...table(plant), ...tasks(plant), ...halfWritten(plant),
 
   // ---------- light and dark ----------
   ...theme(plant),
@@ -163,7 +164,7 @@ export const faults = [
   ]),
   ...plant('windows', 'store/pace.js', [['a closed window goes on listening', '      watcher.stop();\n      this.watchers.delete(watcher);', '']]),
   ...plant('gate', 'gate/enter.js', [
-    ['the key lives on after you have signed out', 'signOut(place, mine).catch(() => {})', 'Promise.resolve()'],
+    ['the key lives on after you have signed out', 'signOut().catch(() => {})', 'Promise.resolve()'],
     ['signing out on a dead line keeps you waiting', 'Promise.race([done, new Promise((go) => window.setTimeout(go, ms))]);', 'done;'],
   ]),
 
@@ -209,7 +210,7 @@ export const faults = [
   ...plant('gate', 'gate/enter.js', [
     ['every reload asks for the password', 'kept.setItem(KEPT, JSON.stringify(session));', ''],
     ['the password is kept for next time', 'kept.setItem(KEPT, JSON.stringify(session));', "kept.setItem(KEPT, JSON.stringify({ ...session, again: gate.part('.card')?.html, password: `${session.me.name.split(' ')[0].toLowerCase()}-in-the-test` }));"],
-    ['signing out signs nobody out', '        kept.removeItem(KEPT);\n        const within', '        const within'],
+    ['signing out signs nobody out', '    kept.removeItem(KEPT);\n    forget?.();', '    forget?.();'],
     ['an ended sign-in waits for ever', "if (state === 'stuck') yes(false);", "if (state === 'stuck') return;"],
     ['the page is silent while Barkpark doesn’t answer', "else if (state === 'offline') gate.waits(NO_ANSWER, true);", ''],
   ]),
@@ -241,7 +242,7 @@ export const faults = [
     ['a line in a menu does nothing', "run: () => desk.look.to('light')", 'run: () => {}'],
     ['a menu offers what belongs to an app behind', 'const front = windows.front();\n  return front?.app.menu', "const front = windows.get('markets');\n  return front?.app.menu"],
     ['a menu shows a key that the browser keeps for itself', "key: isInstalled ? 'W' : undefined", "key: 'W'"],
-    ['Sign Out is offered where nobody has signed in', '...(desk.leave ? [null, signOut(desk)] : [])', 'null, signOut(desk)'],
+    ['Sign Out is offered where nobody has signed in', '...(desk.signOut ? [null, signOut(desk)] : [])', 'null, signOut(desk)'],
   ]),
   ...plant('menus', 'desk/desk.js', [
     ['a name with nothing behind it is shown', '!file.empty && this.appFor(file.kind)', 'true'],
@@ -312,7 +313,7 @@ export const faults = [
     ['too much is asked to outlive the page, and the browser refuses all of it', 'const keepalive = this.outliving + size <= OUTLIVES;', 'const keepalive = true;'],
     ['what outlives the page is counted in letters', 'const size = bytes(body);', 'const size = body.length;'],
     ['what is on its way is never counted out again', '      if (keepalive) this.outliving -= size;', ''],
-    ['a closed store goes on sending', "if (this.closing.signal.aborted) throw new NoAnswer('closed');", ''],
+    ['a closed store goes on sending', 'this.closing.signal.aborted || !this.isOn()', '!this.isOn()'],
   ]),
 
   // ---------- who is here ----------
@@ -332,9 +333,7 @@ export const faults = [
     ['whoever the content doesn’t know has no colour', ', var(--scout))`', ')`'],
     ['a name that begins with an emoji shows half of it', '[...new Intl.Segmenter().segment(name)][0]?.segment', 'name[0]'],
   ]),
-  ...plant('faces', 'gate/enter.js', [
-    ['she signs out, and the others go on seeing her', 'await within(GOODBYE, store.goodbye());', ''],
-  ]),
+  ...plant('faces', 'store/memory.js', [['she signs out, and the others go on seeing her', 'return faces.close();', 'return undefined;']]),
   ...plant('faces', 'desk/desk.js', [['a window that lies behind says where you are', 'if (this.windows.front() === window) this.here.turnTo', 'this.here.turnTo']]),
   ...plant('windows', 'apps/sheets/index.js', [['a table that is closed goes on listening', '        sheet.stop();\n', '']]),
   ...plant('faces', 'apps/document/page.js', [['two people who aren’t here have their cursors on the page', 'const isScenery = !this.host.here.areOthers;', 'const isScenery = true;']]),

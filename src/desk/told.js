@@ -48,9 +48,10 @@ export class Told {
     }
   }
 
-  /** @param {string[]} ids */
+  /** Once you have signed out, in any tab, nothing is written here any more, and nothing by a tab that couldn't hear of it. @param {string[]} ids */
   remember(ids) {
     for (const id of ids) this.said.add(id);
+    if (!this.desk.keeps()) return;
     const all = [...new Set([...(this.remembered() ?? []), ...ids])].slice(-MOST);
     const { window } = this.desk;
     try {

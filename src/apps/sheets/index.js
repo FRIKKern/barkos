@@ -57,7 +57,10 @@ export const sheets = {
     return {
       sheet,
       stands: () => ({ sort: sheet.sort, only: sheet.only, chosen: sheet.chosen, isMet: sheet.isMet, cited: sheet.cited, ids: sheet.ids }),
-      focus: () => focus(sheet.field() ?? sheet.rows),
+      focus() {
+        focus(sheet.field() ?? sheet.rows);
+        sheet.goOn();
+      },
       show({ row, field, only, edit }) {
         if (edit) sheet.edit(edit);
         else if (only) sheet.show(only);
@@ -65,7 +68,7 @@ export const sheets = {
       },
       save: ({ stay = false } = {}) => sheet.finish(true, stay),
       unmount: () => {
-        sheet.finish(false);
+        sheet.finish(false); // it was saved as the window let go of it
         sheet.stop();
         host.stop();
       },

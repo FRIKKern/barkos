@@ -7,14 +7,16 @@ import { keys } from '../../keyboard.js';
  * written in it, and Enter makes a task of that and leaves the line empty for the next one.
  *
  * No letter goes away in silence. A press somewhere else, Tab, and a window that closes or comes behind save what is written, as they do with a
- * number in a table. Esc saves nothing: the words stay on the line, and wait there. They are kept in this browser from the first letter where there is a
- * server, so they also wait there after a crash. In the demo they last as long as the desk. What the store refuses is asked about: see `missed` in index.js.
+ * number in a table. Esc saves nothing: the words stay on the line, and wait there. They are kept in this browser from the first
+ * letter, so they also wait there after a reload or a crash, and in the demo for as long as the tab is open. What the store refuses is asked about: see `missed` in index.js.
  */
 
 /** Where a task has its id, this line has this. No id is only a sign. */
 export const PLUS = '+';
 /** Letters. Barkpark has room for no more in a title, and it is the same without one. */
 export const MOST = 255;
+/** Another name its words may lie under. They are found there too, and get the name above. */
+const BEFORE = 'new-task';
 const SHORT = 40; // letters of it that are said in a message, and beside the clock
 
 const asTitle = (words) => words.replace(/\s+/g, ' ').trim();
@@ -36,19 +38,22 @@ export class NewTask {
 
   /** What was left on the line by a desk that is gone. If two were left, they stand one after the other. */
   find() {
-    const drafts = this.host.writing.drafts('new-task');
+    const drafts = this.host.writing.half('task');
     const kept = { words: '', drafts, show() {}, save() {} };
-    drafts.find(({ words }) => {
-      this.note([kept.words, words].filter(Boolean).join(' '), kept);
+    const takes = (from) => from.find(({ words }) => {
+      const isKept = this.note([kept.words, words].filter(Boolean).join(' '), kept);
+      if (from !== drafts && isKept) from.write(null); // it has its new name
       kept.show();
     });
+    takes(drafts);
+    takes(this.host.writing.drafts(BEFORE));
     return kept;
   }
 
-  /** Every letter, at once. @param {string} words */
+  /** Every letter, at once. @param {string} words @returns {boolean} whether there was room for it */
   note(words, kept = this.kept) {
     kept.words = words;
-    kept.drafts.write(words ? { words } : null);
+    return kept.drafts.write(words ? { words } : null);
   }
 
   quiet() {

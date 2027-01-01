@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { again, comeIn, lend, signIn, until } from './help/lent.js';
+import { again, comeIn, isFull, lend, until } from './help/lent.js';
 import { Pen } from './stand-in/pen.js';
 import { No } from './store/fake-documents.js';
 
@@ -92,29 +92,6 @@ test('the sign-in ends while Nora writes: the words are kept, and saved when she
   await until(later, () => !left(later).length, 'nothing is left in the browser');
 });
 
-test('signing out right after a letter: it is saved, or waits in this browser for the same person', async () => {
-  for (const cut of [false, true]) {
-    const barkpark = await lend();
-    const nora = await come(barkpark, 'nora');
-    nora.pen.at('Nora recommends').type(' The last word.');
-    if (cut) nora.net.pull();
-    nora.desk.leave();
-    await until(nora, () => nora.window.reloaded, 'she has signed out');
-    nora.store.close();
-    nora.window.navigator.locks.goes();
-    nora.net.cut = false;
-    const mateo = await come(barkpark, 'mateo', { kept: nora.kept });
-    assert.equal(saved(barkpark, 'The last word.'), !cut);
-    assert.equal(has(mateo, 'The last word.'), !cut, 'nobody else gets to see what she hasn’t saved');
-    mateo.store.close();
-    mateo.window.navigator.locks.goes();
-    nora.kept.session.removeItem('barkos sign-in');
-    const later = await come(barkpark, 'nora', { kept: nora.kept });
-    assert.ok(has(later, 'The last word.'));
-    await until(later, () => saved(barkpark, 'The last word.'), 'it is saved');
-  }
-});
-
 /** The tab is closed: the page is told, its time stops, and only what may outlive it gets through. */
 function closes(b) {
   b.window.listeners.get('pagehide').forEach((tell) => tell({}));
@@ -194,18 +171,6 @@ test('a browser with no room left: what is written is saved all the same, and it
   nora.net.cut = false;
   await until(nora, () => saved(barkpark, 'No room. And no net.'), 'it is saved when the net is back');
 });
-
-/** Nothing more goes into this browser. @param {any} b @param {RegExp} what */
-function isFull(b, what) {
-  const { local } = b.kept;
-  const { setItem } = local;
-  const put = (name, text) => {
-    if (what.test(name)) throw new Error('There is no room');
-    setItem.call(local, name, text);
-  };
-  Object.defineProperty(local, 'setItem', { value: put, configurable: true });
-  return () => Object.defineProperty(local, 'setItem', { value: setItem, configurable: true });
-}
 
 test('and no room for anything at all: she still saves, and still hears the others', async () => {
   const barkpark = await lend();

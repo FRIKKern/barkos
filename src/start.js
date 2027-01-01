@@ -14,7 +14,10 @@ export const TYPES = ['workspace', 'market', 'file', 'person', 'task', 'decision
  * @typedef {object} Opened
  * @property {import('./store/contract.js').Store} store
  * @property {() => void} [lift] takes away what stands in front of the desk, once it is ready
- * @property {() => void} [leave] signs out
+ * @property {() => void} [leave] signs out, and forgets
+ * @property {() => void} [again] signs in anew, and keeps everything
+ * @property {() => { any: boolean, isMoving: boolean }} [unsaved] what signing out would delete
+ * @property {() => boolean} [keeps] whether what they do is kept in this browser until it is saved
  * @property {boolean} [others] whether others than you can be here
  * @property {Set<string>} [pending] pages with writing left in this browser
  * @property {(page: string) => import('./store/drafts.js').Drafts} [drafts] keeps in this browser what has been written and not saved
@@ -45,7 +48,7 @@ export async function start({ window, element, open }) {
   const { body } = window.document;
   let isOpen = false;
   sharpen(body, theme, { isOver: () => isOpen }); // whoever signs in sits before that wall for a while
-  const { store, lift, leave, others, drafts, pending, talk } = await opening;
+  const { store, lift, leave, again, unsaved, keeps, others, drafts, pending, talk } = await opening;
   const types = [...TYPES, 'change'];
   await known(store, types);
 
@@ -53,7 +56,7 @@ export async function start({ window, element, open }) {
     address.searchParams.set('theme', now);
     window.history.replaceState(null, '', address);
   };
-  const desk = new Desk({ window, element, store, types, apps, motion, theme, fields, remember, leave, others, drafts, talk });
+  const desk = new Desk({ window, element, store, types, apps, motion, theme, fields, remember, leave, again, unsaved, keeps, others, drafts, talk });
   if ('began' in store) new Then(desk, types); // on a Barkpark it is null until the hand comes to the clock
   const laid = layOut(scene, desk.size);
   for (const { file, ...how } of laid) if (desk.content.one('file', file)) desk.windows.open(file, { ...how, instantly: true });

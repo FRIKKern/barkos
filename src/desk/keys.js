@@ -7,7 +7,7 @@ export function pressKey(desk, event) {
   const { plain, command, composing, z, redo } = keys(event);
   const target = /** @type {Element} */ (event.target);
   const letter = event.key?.toLowerCase();
-  if (composing) return;
+  if (composing || desk.signOut?.key(event)) return;
   if (command && event.shiftKey && ['a', 'o', 's'].includes(letter)) return; // with Shift they are the browser’s own
   if (command && (letter === 'k' || letter === 'o')) {
     event.preventDefault();

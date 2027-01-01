@@ -1,11 +1,11 @@
 import { all, carrying, focus, onBar, onPress, point, say } from '../../desk/dom.js';
-import { isWriting } from '../../desk/editing.js';
 import { draw, fill, html } from '../../html.js';
 import { keys } from '../../keyboard.js';
 import { headline, waiting } from '../../launch/markets.js';
-import { number } from '../../launch/words.js';
-import { onTopOf, sameContent } from '../../store/edits.js';
+import { sameContent } from '../../store/edits.js';
 import { followStock, turning, wordsOf } from '../shared/stock.js';
+import { Halves } from './half.js';
+import { NumberField } from './number.js';
 import { emptyHtml, FIRST, headHtml, inOrder, restHtml, rowHtml, sortBy, summary, summaryHtml, visitorHtml } from './table.js';
 
 const AIR = 6; // px under a row that is seen whole
@@ -21,15 +21,15 @@ function standing(ids, right) {
 }
 
 /**
- * One table of markets. It holds what is chosen, how it is sorted and filtered, and which cell is being written in; every
- * number comes from the store, at the pace of the eye.
+ * One table of markets. It holds what is chosen, and how it is sorted and filtered; every number comes from the store, at the
+ * pace of the eye. How one is written stands in number.js.
  *
  * @typedef {import('./table.js').Market} Market
  */
-export class Sheet {
+export class Sheet extends NumberField {
   /** @param {any} host */
   constructor(host) {
-    this.host = host;
+    super(host);
     /** @type {Market[]} */
     this.markets = [];
     this.chosen = 'GB';
@@ -46,14 +46,11 @@ export class Sheet {
     this.ids = [];
     /** They were picked while a number was on its way, and it may change which they are, or their order. */
     this.isEarly = false;
-    /** @type {string | null} the market whose stock is being written */
-    this.editing = null;
-    /** @type {Market | null} that market as it was when the writing began */
-    this.began = null;
 
     const { element, document } = host;
-    fill(element, html`<div class="sum"></div><div class="row thead"></div><div class="hr"></div><div class="rows" tabindex="0" role="grid" data-scrolls></div><div class="rest"></div>`);
-    [this.sum, this.head, , this.rows, this.rest] = /** @type {HTMLElement[]} */ ([...element.children]);
+    fill(element, html`<div class="sum"></div><div class="row thead"></div><div class="hr"></div><div class="rows" tabindex="0" role="grid" data-scrolls></div><div class="rest"></div><div class="half"></div>`);
+    const [sum, head, , rows, rest, half] = /** @type {HTMLElement[]} */ ([...element.children]);
+    Object.assign(this, { sum, head, rows, rest, halves: new Halves(host, half, () => this.takeUp()) });
     this.rows.setAttribute('aria-label', host.file.title);
     this.filter = draw(document, html`<div class="seg" role="group" aria-label="Which markets"><button data-only="all">All<span class="n"></span></button><button data-only="late">Not ready<span class="n"></span></button></div>`);
     host.bar(this.filter);
@@ -63,15 +60,17 @@ export class Sheet {
     onPress(element, (event) => this.touch(event));
     element.addEventListener('dblclick', (event) => this.twice(event.target));
     element.addEventListener('keydown', (event) => this.key(event));
+    element.addEventListener('input', () => this.note());
     // Done on a phone leaves the keys with nobody. Let a new field or a redrawn row take them first.
     element.addEventListener('focusout', ({ target, relatedTarget }) => {
       if (relatedTarget || target !== this.field()) return;
+      if (host.press.under) return; // a button, in a browser where a press gives it no keys
       queueMicrotask(() => {
         if (document.hidden || document.hasFocus?.() === false) return;
         if (document.activeElement === document.body && target === this.field()) this.finish(true);
       });
     });
-    this.elsewhere = (event) => !onBar(event) && !event.target.closest('.cell input') && !host.keepsField(event) && this.finish(true);
+    this.elsewhere = (event) => !onBar(event) && !event.target.closest('.cell input, .half') && !host.keepsField(event) && this.finish(true);
     host.watch({ type: 'market' }, (seen) => this.see(seen));
     const deaf = host.here.listen(() => this.showVisitors());
     const { ResizeObserver } = host.like ? {} : host.writing.window;
@@ -109,6 +108,7 @@ export class Sheet {
     this.pick();
     this.drawRows();
     this.drawSums();
+    this.takeUp();
   }
 
   drawSums() {
@@ -136,6 +136,7 @@ export class Sheet {
       rowHtml(market, {
         chosen: market.id === this.chosen,
         editing: market.id === this.editing,
+        half: this.halves.of(market.id)?.words,
         owner: this.host.person(market.owner).short,
         here: this.visitor(market.id),
       });
@@ -155,6 +156,7 @@ export class Sheet {
   drawRest() {
     const market = this.isMet && this.ids.includes(this.chosen) && this.markets.find(({ id }) => id === this.chosen);
     fill(this.rest, market ? restHtml(market, this.host.person(market.owner).short) : html``);
+    this.halves.draw(this.editing);
   }
 
   /** Whoever is in a row. In the one where you write a number, nobody else's colour is in your way. The others stay where they are. @param {string} id */
@@ -173,11 +175,6 @@ export class Sheet {
       cell.insertBefore(fresh, cell.firstChild);
       this.host.moves.fade(fresh, 0, 1, this.host.moves.T.light.come);
     }
-  }
-
-  /** Where a number is being written. */
-  field() {
-    return /** @type {HTMLInputElement | null} */ (this.rows.querySelector('input'));
   }
 
   /** @param {string} id */
@@ -294,6 +291,7 @@ export class Sheet {
   click(event) {
     const button = event.target.closest('button');
     if (!button || !this.host.press.counts(event, button)) return;
+    if (button.dataset.half) return this.settle(button.dataset);
     if (button.dataset.only) this.show(button.dataset.only);
     if (button.dataset.sort) {
       this.finish(true);
@@ -320,9 +318,10 @@ export class Sheet {
 
   key(event) {
     if (!keys(event).plain) return;
-    if (this.editing) {
+    if (this.editing && event.target === this.field()) {
       if (event.key !== 'Enter' && event.key !== 'Escape') return;
       event.preventDefault();
+      this.isTouched = true;
       return this.finish(event.key === 'Enter');
     }
     if (event.key === 'Tab') return void this.rows.classList.remove('quiet');
@@ -337,62 +336,5 @@ export class Sheet {
     if (next === this.chosen || event.key === 'Enter') return;
     this.host.motion.pressed(event.key);
     this.choose(next, true);
-  }
-
-  // ---------- writing a number ----------
-
-  /** @param {string} id */
-  edit(id) {
-    if (id === this.editing) return; // a double-click in the field selects the number
-    this.goTo(id);
-    this.began = this.host.content.one('market', id);
-    if (!this.began) return;
-    this.editing = id;
-    this.drawRows();
-    const field = this.field();
-    field.focus();
-    field.select();
-    // a press elsewhere in the work saves it before that press does what it was meant for
-    this.stopHearing = onPress(this.host.document, this.elsewhere, true);
-  }
-
-  /** Somebody has deleted the market while a number was being written in it. */
-  giveUp() {
-    const { title } = this.began;
-    this.finish(false);
-    this.host.note(`${title} is gone, so your number was not saved`);
-  }
-
-  /** @param {boolean} save @param {boolean} [stay] save from the keys without leaving the number */
-  finish(save, stay = false) {
-    if (!this.editing) return;
-    const digits = this.field().value.replace(/[０-９]/g, (digit) => digit.normalize('NFKC'));
-    const written = parseInt(digits.replace(/[^\d]/g, ''), 10);
-    if (!stay) {
-      const isElsewhere = isWriting(this.host.document.activeElement) && this.host.document.activeElement !== this.field();
-      this.editing = null;
-      this.stopHearing();
-      this.drawRows();
-      this.putRight(); // what waited while it was being written
-      if (!isElsewhere) focus(this.rows);
-    }
-    const market = this.began;
-    const stock = Math.min(99999, written);
-    if (!save || Number.isNaN(written) || stock === market.stock) return;
-    const made = this.host.commit({ label: `Change stock in ${market.title}`, edits: [onTopOf(market, { stock })] }, { written: true });
-    if (stay) this.followSave(market, stock, made.done);
-    this.host.note(`${market.title} changed from ${number(market.stock)} to ${number(stock)}`, { text: 'Undo', undo: true, run: () => this.host.undo() });
-  }
-
-  /** A second Save starts where the first left off. A late reply belongs only to that edit. */
-  followSave(market, stock, done) {
-    const sent = { ...market, stock };
-    this.began = sent;
-    done.then(() => {
-      const now = this.host.content.one('market', market.id);
-      if (this.began === sent && now?.stock === stock) this.began = now;
-    }, (no) => {
-      if (this.began === sent && no.code !== 'clash') this.began = market;
-    });
   }
 }

@@ -54,12 +54,12 @@ export const visitorHtml = (somebody) => (somebody ? html`<span class="who" data
 
 /**
  * @param {Market} market
- * @param {{ chosen: boolean, editing: boolean, owner: string, here?: { id: string, title: string } }} how `here`: somebody has their cursor in this cell
+ * @param {{ chosen: boolean, editing: boolean, half?: string, owner: string, here?: { id: string, title: string } }} how `half`: what is half written in it. `here`: somebody has their cursor in this cell
  */
-export function rowHtml(market, { chosen, editing, owner, here }) {
+export function rowHtml(market, { chosen, editing, half, owner, here }) {
   const hot = standing(market) !== 'ready' && ' hot';
   const stock = editing
-    ? html`<input inputmode="numeric" value="${market.stock}" aria-label="In stock, ${market.title}">`
+    ? html`<input inputmode="numeric" value="${half || market.stock}" aria-label="In stock, ${market.title}">`
     : html`<span data-stock-now data-field="stock">${number(market.stock)}</span>`;
   return html`<div class="row tr${hot}${chosen && ' on'}" role="row" data-market="${market.id}"${chosen && html` aria-selected="true"`}>
     <span class="co"><span class="code">${market.id}</span>${market.title}</span>${fortnight(market, 16)}<span class="n r" data-field="orders">${number(market.orders)}</span>

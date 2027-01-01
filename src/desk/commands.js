@@ -40,10 +40,10 @@ function dock(desk, id) {
 }
 
 /** @param {Desk} desk @returns {Lines} */
-const dog = (desk) => [{ text: 'About BarkOS', run: () => desk.about.show() }, ...(desk.leave ? [null, signOut(desk)] : [])];
+const dog = (desk) => [{ text: 'About BarkOS', run: () => desk.about.show() }, ...(desk.signOut ? [null, signOut(desk)] : [])];
 
 /** @param {Desk} desk */
-const signOut = (desk) => ({ text: 'Sign Out', run: desk.leave });
+const signOut = (desk) => ({ text: 'Sign Out', run: () => desk.signOut.begin() });
 
 /** @param {Desk} desk @returns {Lines} */
 function app({ windows }) {

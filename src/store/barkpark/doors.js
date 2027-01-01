@@ -29,13 +29,14 @@ const OUTLIVES = 60 * 1024;
 const bytes = (text) => new TextEncoder().encode(text).length;
 
 export class Doors {
-  /** @param {Place & { token?: string, fetch?: typeof fetch }} options */
-  constructor({ site, scope = '/w/kelvin/p/default', dataset = 'production', token, fetch: ask = globalThis.fetch }) {
+  /** @param {Place & { token?: string, isOn?: () => boolean, fetch?: typeof fetch }} options `isOn`: whether they are still signed in. Nothing is saved for somebody who isn't */
+  constructor({ site, scope = '/w/kelvin/p/default', dataset = 'production', token, isOn = () => true, fetch: ask = globalThis.fetch }) {
     this.site = site;
     this.data = (door) => `${scope}/v1/data/${door}/${dataset}`;
     this.history = `${scope}/v2021-10-21/data/history/${dataset}/documents`;
     this.search = `${scope}/v1/search/${dataset}`;
     this.token = token;
+    this.isOn = isOn;
     this.fetch = (...all) => ask(...all);
     this.closing = new AbortController();
     /** Bytes on their way that will get there also if the page goes. */
@@ -107,7 +108,7 @@ export class Doors {
 
   /** All of them or none. The same key with the same body gives the first answer again. @param {object[]} mutations @param {string} key */
   async save(mutations, key) {
-    if (this.closing.signal.aborted) throw new NoAnswer('closed');
+    if (this.closing.signal.aborted || !this.isOn()) throw new NoAnswer('closed');
     const body = JSON.stringify({ mutations });
     // what somebody wrote just before they left gets there although they have gone, as far as the browser lets it
     const size = bytes(body);

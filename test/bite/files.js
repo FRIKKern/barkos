@@ -21,11 +21,11 @@ export const files = (plant) => [
   ]),
   ...plant('touch', 'desk/windows.js', [['a finger that scrolls brings a window to the front', 'onPress(desk.element, ', "desk.element.addEventListener('pointerdown', "]]),
   ...plant('touch', 'apps/sheets/sheet.js', [
-    ['a finger that scrolls saves a number that is half written', 'this.stopHearing = onPress(this.host.document, this.elsewhere, true);', "this.stopHearing = () => {};\n    this.host.document.addEventListener('pointerdown', this.elsewhere, true);"],
-    ['a number that is saved takes the keys from search', 'if (!isElsewhere) focus(this.rows);', 'focus(this.rows);'],
     ['a row that has gone is chosen', '!this.ids.includes(row?.dataset.market)', '!row'],
     ['a finger that scrolls the table chooses a row and puts the keyboard away', 'onPress(element, ', "element.addEventListener('pointerdown', "],
   ]),
+  ...plant('touch', 'apps/sheets/number.js', [['a number that is saved takes the keys from search', 'if (!isElsewhere) focus(this.rows);', 'focus(this.rows);']]),
+  ...plant('touch', 'apps/sheets/number.js', [['a finger that scrolls saves a number that is half written', 'this.stopHearing = onPress(this.host.document, this.elsewhere, true);', "this.stopHearing = () => {};\n    this.host.document.addEventListener('pointerdown', this.elsewhere, true);"]]),
   ...plant('touch', 'desk/desk.js', [['a tap puts the keys on a page', 'else if (!this.press.byFinger) window.work.write?.();', 'else window.work.write?.();']]),
   ...plant('touch', 'desk/windows.js', [['a tap brings the keyboard back with the page', ' && !(this.desk.press.byFinger && window.work.write)', '']]),
   ...plant('touch', 'desk/windows.js', [['the first letter after a tap is lost', 'else if (window) window.isTapped = true;', '']]),

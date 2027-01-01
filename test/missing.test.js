@@ -65,6 +65,9 @@ test('a market is deleted while somebody writes a number', async () => {
   assert.deepEqual(await goes('DE'), ['input'], 'the keys go where they went, all the way');
   assert.equal(b.one('.rows input').value, '57', 'another one: what is half written stands');
   assert.equal(b.document.activeElement, b.one('.rows input'), 'and the next letter goes on where it was');
+  b.write('.rows input', '');
+  await goes('ES');
+  assert.equal(b.one('.rows input').value, '', 'also when she has wiped it out');
   await goes('FR');
   assert.equal(b.has('.rows input'), false, 'this one: there is nothing to write in');
   assert.match(b.text('.notes'), /France is gone, so your number was not saved/);

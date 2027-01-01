@@ -1,4 +1,5 @@
 import { capital } from '../launch/words.js';
+import { HALF } from '../store/drafts.js';
 import { shareLine } from './lines.js';
 
 /**
@@ -52,11 +53,25 @@ export function servicesOf(desk) {
     undo: () => desk.undo(),
     note: (text, button) => desk.notes.say(text, button),
     // for what people write: it has a pace and an undo of its own, so it goes straight to the store
-    writing: { store: desk.store, drafts: desk.drafts, window: desk.window },
+    // `half`: a draft of what nobody but the person saves, by a name of its own
+    writing: { store: desk.store, drafts: desk.drafts, half: (name) => aloud(desk, desk.drafts(HALF + name)), window: desk.window },
     lasting: (key, make) => desk.lasting.get(key) ?? desk.lasting.set(key, make()).get(key),
     whoElse: (value) => capital(desk.whoDid(desk.changesTo(value).find((change) => change.by !== desk.store.me.id))),
     shareLine: (file, order) => shareLine(desk, file, order),
   };
+}
+
+/** What is half written, and says so once when this browser can't keep it. @param {import('./desk.js').Desk} desk @param {import('../store/drafts.js').Drafts} drafts @returns {import('../store/drafts.js').Drafts} */
+function aloud(desk, drafts) {
+  let isSaid = false;
+  const write = (draft) => {
+    const isKept = drafts.write(draft);
+    const isLoose = Boolean(draft) && !isKept;
+    if (isLoose && !isSaid) desk.notes.say('This browser has no room to keep what you write. Until it is saved, it is only on this screen.');
+    isSaid = isLoose;
+    return isKept;
+  };
+  return { ...drafts, write };
 }
 
 /** What one app gets where it stands. Everything it watches stops when it goes. @param {import('./desk.js').Desk} desk @param {Place & Record<string, any>} place */
@@ -68,10 +83,11 @@ export function hostIn(desk, { file, changed = () => {}, saved = () => {}, at = 
     ...place,
     saved,
     at,
-    // A press here can leave the work alone. If its window goes, the desk calls save itself.
+    // A press here can leave the work alone. If its window goes, the desk calls save itself. And while somebody is asked about signing
+    // out, no press saves what they are asked about.
     keepsField: ({ target, defaultPrevented }) => {
       const bar = target.closest('[data-drag]') && !target.closest('button');
-      return defaultPrevented || Boolean(bar || target.closest('.mi, .menu, .dock, .asking, .ctl, [data-edge], .notes, .told'));
+      return defaultPrevented || Boolean(desk.signOut?.element || bar || target.closest('.mi, .menu, .dock, .asking, .ctl, [data-edge], .notes, .told'));
     },
     file: desk.content.one('file', file),
     commit: (...change) => (changed(), services.commit(...change)),

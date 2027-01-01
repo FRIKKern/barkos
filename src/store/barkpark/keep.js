@@ -9,9 +9,9 @@
  * there it would be sent again, and perhaps be let through after the person was told that it wasn't.
  *
  * @typedef {import('../memory.js').Waiting} Waiting
- * @param {{ storage: Storage, person: string, tab: string }} options
+ * @param {{ storage: Storage, person: string, tab: string, isOn?: () => boolean }} options `isOn`: whether they are still signed in. Nothing is kept for somebody who isn't
  */
-export function keepIn({ storage, person, tab }) {
+export function keepIn({ storage, person, tab, isOn = () => true }) {
   const mine = `barkos waiting ${person} ${tab}`;
   const lists = () => Object.keys(storage).filter((name) => name.startsWith(`barkos waiting ${person} `));
   const read = (name) => JSON.parse(storage.getItem(name) ?? '[]');
@@ -37,6 +37,7 @@ export function keepIn({ storage, person, tab }) {
     },
     /** @param {Waiting[]} waiting */
     write(waiting) {
+      if (!isOn()) return;
       write(mine, waiting);
       const now = how(waiting);
       const settled = [...known.keys()].filter((id) => known.get(id) !== now.get(id));

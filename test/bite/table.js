@@ -15,7 +15,7 @@ export const table = (plant) => [
   ]),
   ...plant('table', 'apps/sheets/sheet.js', [['a press somewhere else loses the number you wrote', '&& this.finish(true);', '&& this.finish(false);']]),
   ...plant('table-numbers', 'apps/sheets/sheet.js', [
-    ['a number you wrote counts up to itself', ', { written: true });', ');'],
     ['what waits at customs is never told', "'papers', ", ''],
   ]),
+  ...plant('table-numbers', 'apps/sheets/number.js', [['a number you wrote counts up to itself', ', { written: true });', ');']]),
 ];

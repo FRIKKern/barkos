@@ -15,6 +15,30 @@ import { Tabs } from './tabs.js';
 
 const NEAR = 2; // px from the end that still is the end
 
+/**
+ * What is half written in each conversation, and which you were in. It outlives the window, and is kept in this browser from the first
+ * letter, so it outlives the page as well. If two tabs left something in the same conversation, the one stands after the other.
+ * @param {any} host
+ */
+function find({ writing, talk }) {
+  const safe = writing.half('question');
+  /** @type {{ drafts: Map<string, string>, id: string | null, keep(): void, show(): void, save(): void }} */
+  const kept = { drafts: new Map(), id: null, keep, show() {}, save() {} };
+  function keep() {
+    const questions = [...kept.drafts].filter(([, words]) => words.trim());
+    safe.write(questions.length ? { questions, id: kept.id } : null);
+  }
+  safe.find(({ questions, id }) => {
+    const ids = talk.all().map((one) => one.id);
+    const known = (one) => (ids.includes(one) ? one : ids[0]); // a conversation can be gone, and the words are not
+    for (const [one, words] of questions) kept.drafts.set(known(one), [kept.drafts.get(known(one)), words].filter(Boolean).join('\n'));
+    kept.id = known(id);
+    keep();
+    kept.show();
+  });
+  return kept;
+}
+
 /** What was last asked in it. @param {import('../../talk/contract.js').Conversation} conversation */
 const lastAsked = ({ messages }) => messages.findLast(({ by }) => by === 'you')?.parts.join('') ?? '';
 
@@ -24,8 +48,7 @@ export class Talking {
     const { like, talk } = host;
     this.host = host;
     this.talk = talk;
-    /** What is half written in each conversation, and which you were in. It outlives the window. @type {{ drafts: Map<string, string>, id: string | null }} */
-    this.kept = host.lasting('barkbot', () => ({ drafts: new Map(), id: null, save() {} }));
+    this.kept = like ? { drafts: new Map(), id: null } : host.lasting('barkbot', () => find(host));
     /** @type {import('../../talk/contract.js').Conversation[]} */
     this.all = like ? like.all : talk.all();
     this.isAtEnd = true;
@@ -43,6 +66,7 @@ export class Talking {
     if (like) return this.see(this.all.find(({ id }) => id === like.id));
     this.listen();
     this.choose(this.kept.id ?? this.all[0].id);
+    this.kept.show = () => this.choose(this.kept.id);
   }
 
   listen() {
@@ -174,6 +198,7 @@ export class Talking {
 
   write() {
     this.kept.drafts.set(this.id, this.asks.value);
+    this.kept.keep();
     this.dress();
   }
 

@@ -42,6 +42,7 @@ BarkOS runs on its own, or on [Barkpark](https://github.com/FRIKKern/barkpark), 
 | **Ready to use** | Yes | Not yet |
 | **Start** | `npm start` | `npm run trial`, after [setting up a server](tools/barkpark/) |
 | **Your changes** | Gone when you close or reload the last tab | Saved on the server |
+| **A number or a question you haven’t finished** | Still there when you reload the tab, gone when you close it | A number waits in the browser until you finish it or sign out. BarkBot isn’t connected there yet |
 | **Who sees them** | Your other tabs in the same browser | Everyone signed in, as they are saved |
 
 **Why “not yet”:** saving, and two people changing things at once, have been tested against a real server, but in Chrome only against a simulated one. Making a page from Files, and adding a task, have only been tested against the simulated one. The setup scripts have run on an empty machine, and signing in, reading the markets and signing out worked there. That was [checked without a browser](tools/barkpark/).
