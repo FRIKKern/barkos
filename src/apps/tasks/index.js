@@ -220,8 +220,8 @@ function gone(desk, { type, id, field, mine, rev, who, isUndo }) {
   };
 }
 
-/** A new task that was refused, or one that couldn’t be put back, is nowhere but in what was refused: its words. @param {any} desk @param {import('../../store/contract.js').Change & { undoes?: string }} change */
-const missed = (desk, { undoes, edits: [edit] }) => !undoes && edit?.type === 'task' && !desk.content.one('task', edit.id) && edit.set?.title;
+/** The words of a new task that was refused, or of one that couldn’t be put back. @param {import('../../store/contract.js').Change & { undoes?: string }} change */
+const missed = ({ undoes, edits: [edit] }) => !undoes && edit?.type === 'task' && edit.set?.title;
 
 /** Each task is found by its words, and by whose it is. @param {any} desk @param {any} task @returns {import('../../desk/lines.js').Line} */
 function line(desk, { id, order, title, who, state }) {

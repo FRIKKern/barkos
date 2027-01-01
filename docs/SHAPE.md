@@ -48,7 +48,7 @@ An app draws from `value` (what the eye has come to) and never keeps numbers of 
 | `resume(host)` | carries on saving the draft of a page after a reload, without opening a window |
 | `mount(host)` | fills a window, and gives back `{ show, focus, write, letter, reopen, viewed, save, writing, closeInside, stands, unmount }`, whichever it needs. `write` puts the keys on a page somebody opens with a mouse or the keyboard. A tap opens it for reading until the words are touched, or a real keyboard is used: `letter` writes the first letter, which would otherwise reach nobody. The launch opens for reading. `save` keeps what is half written before the window goes, or with `{ stay: true }` while the person goes on writing; `writing` is what the Edit menu can do in its words (`src/desk/editing.js`). `stands` says how things stand in the window now: what is chosen, and in which order. The past is handed it as `host.like`, so it stands the same. `closeInside` closes something in the window that ⌘W is for before the window itself |
 | `met(desk, met)`, `gone(desk, met)` | what to ask when somebody else has changed the same value, or has taken the thing away (`src/desk/clash.js`) |
-| `missed(desk, change)` | the words of something it has made that was refused, when they stand nowhere else. The desk says them whole, and asks whether to try again |
+| `missed(change)` | the words of something it has made or put back that was refused. When it stands nowhere, the desk says them whole and asks whether to try again |
 | `lines(desk)` | what it offers in ⌘K, each line with its own answer (`src/desk/lines.js`) |
 | `menu(desk, work)` | its own lines in Edit and View, there while it is in front |
 

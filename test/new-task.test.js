@@ -345,6 +345,23 @@ test('a task that is refused is asked about in its own words, also after a reloa
   assert.ok(!(await again(park, later)).has('.note.asks'));
 });
 
+test('a new task you have ticked already is asked about too when only the task is refused, after a reload', async () => {
+  const park = await lend();
+  const b = await comeIn(park, 'nora');
+  b.desk.open('tasks');
+  b.net.pull();
+  await until(b, () => b.store.state === 'offline', 'offline');
+  add(b, 'Call the printer');
+  b.click(row(b, 'Call the printer'));
+  park.instead.push(() => new No(403, 'forbidden', 'not now'));
+  b.net.cut = false;
+  const later = await again(park, b);
+  await until(later, () => later.has('.note.asks'), 'it is refused');
+  assert.match(later.text('.note.asks'), /^“Call the printer” was not saved/);
+  later.click(later.button(/^Try Again$/, '.note.asks button'));
+  await until(later, () => park.store.list('osTask').some(({ title }) => title === 'Call the printer'), 'it is saved');
+});
+
 test('after a crash the half written words are on the line, and a task that was waiting for the net is saved', async () => {
   const park = await lend();
   const b = await comeIn(park, 'nora');

@@ -319,6 +319,41 @@ for (const reload of [false, true])
     await until(mateo, () => row(mateo, 'Call the printer')?.classList.contains('done'), 'it is back, with her tick');
   });
 
+for (const ticked of [false, true])
+  test(`after a reload, with the task there again, ${ticked ? 'nobody is asked when it is ticked already' : 'you are asked whether your tick goes on it'}`, async () => {
+    const park = await lend();
+    const [nora, mateo] = [await comeIn(park, 'nora'), await comeIn(park, 'mateo')];
+    for (const b of [nora, mateo]) b.desk.open('tasks');
+    add(mateo, 'Call the printer');
+    mateo.key('Escape');
+    await until(nora, () => row(nora, 'Call the printer'), 'Nora sees it');
+    await until(mateo, () => mateo.store.state === 'live', 'it is saved');
+    nora.net.pull();
+    mateo.desk.undo();
+    await until(mateo, () => mateo.store.state === 'live' && !row(mateo, 'Call the printer'), 'it is taken away');
+    nora.click(row(nora, 'Call the printer'));
+    nora.net.cut = false;
+    await until(nora, () => nora.has(ASKS) && nora.store.state === 'live', 'she is asked');
+    park.instead.push(() => new No(403, 'forbidden', 'not now'));
+    nora.click(nora.button(/^Put it back$/, `${ASKS} button`));
+    await until(nora, () => nora.has(ASKS) && /was not saved/.test(nora.text(ASKS)) && !row(nora, 'Call the printer'), 'it is refused');
+    redo(mateo);
+    await until(mateo, () => row(mateo, 'Call the printer'), 'he has put it back');
+    if (ticked) mateo.click(row(mateo, 'Call the printer'));
+    await until(nora, () => row(nora, 'Call the printer')?.classList.contains('done') === ticked && mateo.store.state === 'live', 'and she sees it');
+    const later = await again(park, nora);
+    later.desk.open('tasks');
+    await until(later, () => row(later, 'Call the printer') && later.store.state === 'live', 'the page is there again');
+    if (!ticked) {
+      await until(later, () => later.has(ASKS), 'she is asked');
+      assert.equal(later.text(`${ASKS} span`), 'Mateo opened “Call the printer” while you did the opposite.');
+      later.click(later.button(/^Tick it$/, `${ASKS} button`));
+      await until(mateo, () => row(mateo, 'Call the printer').classList.contains('done'), 'her tick is on it');
+    }
+    assert.ok(!later.has(ASKS), 'nothing is asked now');
+    assert.ok(!(await again(park, later)).has(ASKS), 'nor after one more reload');
+  });
+
 test('Try Again on a task that somebody has put back meanwhile asks about your tick, and doesn’t lose it', async () => {
   const park = await lend();
   const [nora, mateo] = [await comeIn(park, 'nora'), await comeIn(park, 'mateo')];
