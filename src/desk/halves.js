@@ -126,7 +126,7 @@ export class Landing {
     if (!part) return;
     const { x, y, w, h } = partOf(windows, window.app, part);
     this.element = draw(document, html`<i class="lands" aria-hidden="true" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${window.z}"></i>`);
-    window.frame.element.before(this.element); // as high as the window, and under it
+    windows.desk.element.insertBefore(this.element, window.frame.element); // as high as the window, and under it
     moves.fade(this.element, 0, 1, moves.T.light.come);
   }
 

@@ -110,14 +110,18 @@ test('Escape, a drag that is broken off and a window that goes take the offer aw
   assert.equal(box(b.win('markets')).width, 1112);
 
   const broken = take(b);
+  broken.move(300, 400);
   broken.move(2, 400);
+  assert.deepEqual(lands(b), LEFT);
   broken.cancel(2, 400);
   b.settle();
   assert.equal(box(b.win('markets')).width, 1112);
   assert.equal(lands(b), undefined);
 
   const closed = take(b);
+  closed.move(300, 400);
   closed.move(2, 400);
+  assert.deepEqual(lands(b), LEFT);
   b.press('w', { metaKey: true });
   closed.move(2, 410);
   assert.equal(lands(b), undefined);

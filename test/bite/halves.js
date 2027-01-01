@@ -14,7 +14,7 @@ export const halves = (plant) => [
     ['after Escape it is offered again at the next move', 'this.isRefused = true;', ''],
     ['after Escape it is never offered again', 'if (!part) this.isRefused = false;', ''],
     ['the offer stays on the desk when its window is closed', 'this.isOver = true;', ''],
-    ['the offer lies over the window you hold', 'window.frame.element.before(this.element);', 'window.frame.element.after(this.element);'],
+    ['the offer lies over the window you hold', 'insertBefore(this.element, window.frame.element);', 'append(this.element);'],
     ['a finger has to go to the very last pixel', 'touch: 24', 'touch: 8'],
   ]),
   ...plant('halves', 'desk/drag.js', [
